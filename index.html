@@ -964,6 +964,7 @@
           <span class="loc-lbl">ЛОКАЦИЯ:</span>
           <button id="locBirja" class="loc-btn active" data-loc="birja" type="button">🏛️ БИРЖА</button>
           <button id="locBuro" class="loc-btn" data-loc="buro" type="button">🍸 БЮРО</button>
+          <button id="locPoddon" class="loc-btn" data-loc="poddon" type="button">🪵 PODDON</button>
         </div>
       </div>
 
@@ -2474,10 +2475,11 @@ function part(parent, geo, mat, sx, sy, sz, x = 0, y = 0, z = 0, cast = true, re
   return m;
 }
 
-// ---------- Multi-Location Arena System: БИРЖА & БЮРО ----------
+// ---------- Multi-Location Arena System: БИРЖА, БЮРО & PODDON ----------
 const LOCATIONS = [
-  { id: 'birja', name: 'БИРЖА', icon: '🏛️', desc: 'Лестница, сквер и подвал BIRJA²' },
-  { id: 'buro',  name: 'БЮРО',  icon: '🍸', desc: 'Каменная арка, люстра и бар BURO' }
+  { id: 'birja',  name: 'БИРЖА',  icon: '🏛️', desc: 'Лестница, сквер и подвал BIRJA²' },
+  { id: 'buro',   name: 'БЮРО',   icon: '🍸', desc: 'Каменная арка, люстра и бар BURO' },
+  { id: 'poddon', name: 'PODDON', icon: '🪵', desc: 'Поддон с краской, арка в стикерах и двор PODDON' }
 ];
 let selectedLocation = 'birja';
 const stageGroups = {};
@@ -3255,11 +3257,501 @@ function buildBuroStage() {
   return stage;
 }
 
+// Stage 3: «PODDON» — Iconic Old-Tbilisi Pallet-Sign Bar, Stickered Arched Door & Courtyard Steps
+function buildPoddonStage() {
+  const stage = new THREE.Group();
+  scene.add(stage);
+
+  // 1. Blue-grey stone courtyard paving tiles (InstancedMesh matching photo)
+  const cols = 30, rows = 9;
+  const tileGeo = new THREE.BoxGeometry(0.76, 0.14, 0.62);
+  const tileMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const tiles = new THREE.InstancedMesh(tileGeo, tileMat, cols * rows);
+  tiles.receiveShadow = true;
+  const tilePal = [0x878f9a, 0x7c8490, 0x9198a3, 0x737b86, 0x8b929d];
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const h = hash(c + 41, r + 13);
+      const x = (c - (cols - 1) / 2) * 0.78 + (r % 2) * 0.18;
+      const z = -2.55 + r * 0.64;
+      dummy.position.set(x, -0.07 + (h % 3) * 0.004, z);
+      dummy.updateMatrix();
+      tiles.setMatrixAt(idx, dummy.matrix);
+      col.setHex(tilePal[h % tilePal.length]);
+      tiles.setColorAt(idx, col);
+      idx++;
+    }
+  }
+  tiles.instanceMatrix.needsUpdate = true;
+  if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
+  stage.add(tiles);
+
+  // Foreground street continuation & side asphalt roadway
+  part(stage, BOX1, lambert(0x7c8086), 44, 0.20, 12, 0, -0.14, 8.2, false, true);
+  part(stage, BOX1, lambert(0x9ea2a6), 16, 0.28, 20, -13.5, 0.05, -2.0, false, true);
+
+  // Curved concrete retaining curb on the left (curving around the sunken courtyard)
+  const curbMat = lambert(0x989996);
+  const curbCap = lambert(0xb4b3ae);
+  for (let i = 0; i < 9; i++) {
+    const a = -0.35 + i * 0.24;
+    const cx = -6.15 + Math.cos(a) * 1.65;
+    const cz = -1.65 + Math.sin(a) * 3.15;
+    const seg = part(stage, BOX1, curbMat, 0.34, 0.56, 0.92, cx, 0.24, cz, true, true);
+    seg.rotation.y = -a * 0.72;
+    const cap = part(stage, BOX1, curbCap, 0.40, 0.10, 0.94, cx, 0.54, cz, false, true);
+    cap.rotation.y = -a * 0.72;
+  }
+
+  // 2. Main Old-Tbilisi Warm Sandy-Beige Stone Facade (z = -2.95)
+  const wallZ = -2.95;
+  const stoneMain = lambert(0xcab59e);
+  const stoneAlt = lambert(0xbfa992);
+  const stoneLight = lambert(0xd4c1ab);
+  const stoneJoint = lambert(0x7e6d5b);
+  const plinthMat = lambert(0x787672);
+  const corniceMat = lambert(0xebe4d6);
+  const upperPlaster = lambert(0xede6d8);
+
+  // Base continuous stone backing wall + bright creamy upper floor
+  part(stage, BOX1, stoneMain, 26, 3.85, 0.65, 1.5, 1.925, wallZ - 0.35, false, true);
+  part(stage, BOX1, upperPlaster, 28, 7.5, 0.70, 1.5, 7.65, wallZ - 0.30, false, true);
+  // Protruding creamy-white horizontal cornice ledge above the stone blocks
+  part(stage, BOX1, corniceMat, 27, 0.24, 0.36, 1.5, 3.92, wallZ + 0.08, true, true);
+  part(stage, BOX1, lambert(0xd8cfc0), 27, 0.10, 0.28, 1.5, 3.76, wallZ + 0.05, false, true);
+  // Dark grey bottom stone plinth along ground
+  part(stage, BOX1, plinthMat, 24, 0.32, 0.12, 1.5, 0.16, wallZ + 0.03, false, true);
+
+  // Sculpted ashlar stone blocks & mortar joints matching the photo's masonry
+  const blocks = [
+    // Left pier next to drainpipe & door
+    [-3.75, 2.05, 1.55, 3.45, stoneAlt],
+    [-2.42, 1.95, 0.92, 3.50, stoneLight],
+    // Above door arch
+    [-1.20, 3.36, 1.72, 0.72, stoneMain],
+    // Right of door / behind & above PODDON pallet
+    [0.85,  2.95, 2.25, 1.48, stoneLight],
+    [3.18,  2.95, 2.25, 1.48, stoneMain],
+    [5.55,  2.95, 2.35, 1.48, stoneAlt],
+    [0.85,  1.25, 2.25, 1.78, stoneAlt],
+    [3.18,  1.25, 2.25, 1.78, stoneLight],
+    [5.55,  1.25, 2.35, 1.78, stoneMain],
+    [8.20,  2.05, 2.80, 3.45, stoneAlt]
+  ];
+  for (const [bx, by, bw, bh, mat] of blocks) {
+    part(stage, BOX1, mat, bw - 0.04, bh - 0.04, 0.08, bx, by, wallZ + 0.02, false, true);
+  }
+  // Subtle dark horizontal & vertical seam lines
+  part(stage, BOX1, stoneJoint, 11.5, 0.03, 0.04, 3.5, 2.18, wallZ + 0.05, false, false);
+  for (const jx of [-2.88, -0.32, 2.02, 4.35, 6.75]) {
+    part(stage, BOX1, stoneJoint, 0.03, 3.65, 0.04, jx, 1.90, wallZ + 0.05, false, false);
+  }
+
+  // 3. Arched Wooden Door Covered in Stickers + Black Wrought-Iron Scrollwork (doorX = -1.20)
+  const doorX = -1.20;
+  const doorGrp = new THREE.Group();
+  doorGrp.position.set(doorX, 0, wallZ + 0.02);
+  stage.add(doorGrp);
+
+  const woodDark = lambert(0x523722);
+  const woodMid = lambert(0x6e4b30);
+  const woodTrim = lambert(0x825a39);
+  const ironBlack = lambert(0x18191e);
+
+  // Recessed stone arch jamb shadow
+  part(doorGrp, BOX1, lambert(0x3a322c), 1.66, 2.32, 0.14, 0, 1.16, -0.02, false, true);
+  const jambArch = new THREE.Mesh(new THREE.CircleGeometry(0.83, 24, 0, Math.PI), lambert(0x3a322c));
+  jambArch.position.set(0, 2.32, 0.04);
+  doorGrp.add(jambArch);
+
+  // Wooden arched door surround
+  part(doorGrp, BOX1, woodMid, 1.48, 2.30, 0.10, 0, 1.15, 0.02, false, true);
+  const doorTopWood = new THREE.Mesh(new THREE.CircleGeometry(0.74, 24, 0, Math.PI), woodMid);
+  doorTopWood.position.set(0, 2.30, 0.072);
+  doorGrp.add(doorTopWood);
+  // Sculpted wooden outer arch molding
+  const archRim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.065, 8, 24, Math.PI), woodTrim);
+  archRim.position.set(0, 2.30, 0.08);
+  doorGrp.add(archRim);
+  // Side wooden door stiles & mid horizontal rail
+  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.12, -0.68, 1.15, 0.04, true, true);
+  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.12,  0.68, 1.15, 0.04, true, true);
+  part(doorGrp, BOX1, woodTrim, 1.48, 0.11, 0.14,  0,    1.04, 0.06, true, true);
+
+  // Lower carved wooden door panel with recessed molding & diamond boss
+  part(doorGrp, BOX1, woodDark, 1.12, 0.84, 0.05, 0, 0.52, 0.075, false, true);
+  part(doorGrp, BOX1, woodMid,  0.90, 0.64, 0.05, 0, 0.52, 0.095, false, true);
+  const boss = part(doorGrp, BOX1, woodTrim, 0.38, 0.38, 0.04, 0, 0.52, 0.11, false, false);
+  boss.rotation.z = Math.PI / 4;
+  // Brass keyhole & tiny vintage knobs
+  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06, -0.14, 0.96, 0.12, false, false).rotation.x = Math.PI / 2;
+  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06,  0.14, 0.96, 0.12, false, false).rotation.x = Math.PI / 2;
+
+  // Procedural CanvasTexture: Colorful sticker-bombed arched glass + black wrought-iron scrollwork grille!
+  const doorTexCanvas = document.createElement('canvas');
+  doorTexCanvas.width = 512; doorTexCanvas.height = 640;
+  const dctx = doorTexCanvas.getContext('2d');
+  dctx.clearRect(0, 0, 512, 640);
+  // Clip to arched glass silhouette
+  dctx.save();
+  dctx.beginPath();
+  dctx.moveTo(26, 624);
+  dctx.lineTo(26, 256);
+  dctx.arc(256, 256, 230, Math.PI, 0, false);
+  dctx.lineTo(486, 624);
+  dctx.closePath();
+  dctx.clip();
+
+  // Translucent bright frosted glass backing
+  const gBg = dctx.createLinearGradient(0, 0, 0, 640);
+  gBg.addColorStop(0, '#eef1f6');
+  gBg.addColorStop(1, '#d7dde6');
+  dctx.fillStyle = gBg;
+  dctx.fillRect(0, 0, 512, 640);
+
+  // 130 layered colorful street stickers covering the door glass!
+  const stickerCols = ['#ffffff', '#ff3b5c', '#ffd43b', '#38d9ff', '#ff7b29', '#70e052', '#c855ff', '#1c1d22', '#ff85b3', '#f4f1de'];
+  for (let i = 0; i < 135; i++) {
+    const sx = 28 + (hash(i, 3) % 440);
+    const sy = 34 + (hash(i, 7) % 575);
+    const sw = 24 + (hash(i, 11) % 48);
+    const sh = 18 + (hash(i, 17) % 38);
+    const ang = ((hash(i, 23) % 40) - 20) * 0.025;
+    dctx.save();
+    dctx.translate(sx, sy);
+    dctx.rotate(ang);
+    dctx.fillStyle = stickerCols[hash(i, 29) % stickerCols.length];
+    if (i % 4 === 0) {
+      dctx.beginPath();
+      dctx.arc(0, 0, sw * 0.36, 0, Math.PI * 2);
+      dctx.fill();
+      dctx.strokeStyle = '#18181b';
+      dctx.lineWidth = 2;
+      dctx.stroke();
+    } else {
+      dctx.fillRect(-sw / 2, -sh / 2, sw, sh);
+      dctx.strokeStyle = 'rgba(20,20,25,0.45)';
+      dctx.lineWidth = 1.8;
+      dctx.strokeRect(-sw / 2, -sh / 2, sw, sh);
+      // Tiny bold stripe/glyph inside sticker
+      dctx.fillStyle = stickerCols[hash(i + 5, 31) % stickerCols.length];
+      dctx.fillRect(-sw * 0.32, -sh * 0.14, sw * 0.64, sh * 0.28);
+    }
+    dctx.restore();
+  }
+
+  // Ornate black wrought-iron grille scrollwork over the stickers (matching the photo!)
+  dctx.strokeStyle = '#121318';
+  dctx.lineCap = 'round';
+  dctx.lineWidth = 11;
+  // Outer arch frame + vertical & horizontal muntins
+  dctx.beginPath();
+  dctx.moveTo(42, 616); dctx.lineTo(42, 256);
+  dctx.arc(256, 256, 214, Math.PI, 0, false);
+  dctx.lineTo(470, 616); dctx.closePath();
+  dctx.stroke();
+  dctx.lineWidth = 9;
+  for (const xBar of [150, 256, 362]) {
+    dctx.beginPath(); dctx.moveTo(xBar, 52); dctx.lineTo(xBar, 616); dctx.stroke();
+  }
+  for (const yBar of [256, 440]) {
+    dctx.beginPath(); dctx.moveTo(42, yBar); dctx.lineTo(470, yBar); dctx.stroke();
+  }
+  // Decorative wrought-iron S-scrolls & central medallions
+  dctx.lineWidth = 10;
+  for (const cy of [175, 348, 525]) {
+    dctx.beginPath(); dctx.arc(256, cy, 48, 0, Math.PI * 2); dctx.stroke();
+    for (const s of [-1, 1]) {
+      dctx.beginPath();
+      dctx.arc(256 + s * 96, cy - 22, 34, 0, Math.PI * 1.55);
+      dctx.stroke();
+      dctx.beginPath();
+      dctx.arc(256 + s * 96, cy + 28, 30, Math.PI * 0.4, Math.PI * 1.9);
+      dctx.stroke();
+    }
+  }
+  dctx.restore();
+
+  const doorGlassTex = new THREE.CanvasTexture(doorTexCanvas);
+  doorGlassTex.colorSpace = THREE.SRGBColorSpace;
+  const doorGlass = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.18, 1.80),
+    new THREE.MeshBasicMaterial({ map: doorGlassTex, transparent: true })
+  );
+  doorGlass.position.set(0, 1.96, 0.095);
+  doorGrp.add(doorGlass);
+
+  // Two small red-and-white round stickers flanking the top of the door arch (exact photo detail!)
+  for (const sx of [-0.66, 0.62]) {
+    const stOuter = new THREE.Mesh(new THREE.CircleGeometry(0.10, 14), new THREE.MeshBasicMaterial({ color: 0xe6293d }));
+    stOuter.position.set(sx, 3.16, 0.075);
+    doorGrp.add(stOuter);
+    const stInner = new THREE.Mesh(new THREE.CircleGeometry(0.055, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    stInner.position.set(sx, 3.16, 0.078);
+    doorGrp.add(stInner);
+  }
+
+  // 4. ICONIC WOODEN PALLET SIGN «PODDON» WITH TURQUOISE PAINT DRIPS (right of door!)
+  const palGrp = new THREE.Group();
+  palGrp.position.set(1.85, 1.74, wallZ + 0.24);
+  palGrp.rotation.z = -0.025; // slight authentic rustic tilt like on the wall!
+  stage.add(palGrp);
+
+  const palBackWood = lambert(0x705134);
+  // 3 vertical structural pallet stringers behind the planks
+  for (const bx of [-1.22, 0, 1.22]) {
+    part(palGrp, BOX1, palBackWood, 0.19, 1.54, 0.14, bx, 0, -0.08, true, true);
+  }
+  // 4 wide horizontal wooden pallet slats with procedural turquoise paint drips!
+  function makePalletPlankMat(seed) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    // Aged raw pallet pine wood base
+    const wg = ctx.createLinearGradient(0, 0, 512, 128);
+    wg.addColorStop(0, '#9e7a50');
+    wg.addColorStop(0.5, '#ad885d');
+    wg.addColorStop(1, '#8c6943');
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, 512, 128);
+    // Horizontal wood grain streaks & nails
+    for (let i = 0; i < 36; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(65, 42, 20, 0.16)' : 'rgba(220, 185, 140, 0.12)';
+      ctx.fillRect(0, (hash(i, seed) % 124), 512, 2 + (i % 4));
+    }
+    // Signature dripping turquoise/mint paint along the top of every plank!
+    const dripTop = 26 + (seed % 2) * 8;
+    ctx.fillStyle = '#6fe3e8';
+    ctx.fillRect(0, 0, 512, dripTop);
+    for (let x = 0; x < 512; x += 6) {
+      const h1 = hash(x, seed * 19 + 5) % 92;
+      const dripLen = dripTop + (h1 > 38 ? h1 : 10 + (h1 % 22));
+      const w = 3 + (hash(x, seed * 7) % 5);
+      ctx.fillStyle = (x % 18 === 0) ? '#9cf5f8' : ((x % 12 === 0) ? '#4ac0c8' : '#6ce0e5');
+      ctx.fillRect(x, dripTop - 4, w, Math.min(126 - dripTop, dripLen - dripTop));
+      // Rounded paint droplet tip
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, Math.min(124, dripLen - 3), w * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Subtle dark nail heads over the 3 stringers
+    ctx.fillStyle = '#2d231b';
+    for (const nx of [46, 256, 466]) {
+      ctx.beginPath(); ctx.arc(nx, 38, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(nx, 92, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshLambertMaterial({ map: tex });
+  }
+  const plankYs = [0.60, 0.20, -0.20, -0.60];
+  plankYs.forEach((py, i) => {
+    part(palGrp, BOX1, makePalletPlankMat(i + 1), 3.02, 0.29, 0.06, 0, py, 0.02, true, true);
+  });
+
+  // Black painted sign board with bold white stencil letters «PODDON» centered on plank 3!
+  const podSignCanvas = document.createElement('canvas');
+  podSignCanvas.width = 512; podSignCanvas.height = 128;
+  const pctx = podSignCanvas.getContext('2d');
+  pctx.fillStyle = '#15161a';
+  pctx.fillRect(0, 0, 512, 128);
+  // Subtle weathered wooden-board border & paint flecks
+  pctx.strokeStyle = '#33363e';
+  pctx.lineWidth = 6;
+  pctx.strokeRect(4, 4, 504, 120);
+  for (let i = 0; i < 24; i++) {
+    pctx.fillStyle = 'rgba(120, 230, 236, 0.25)';
+    pctx.fillRect(hash(i, 5) % 500, hash(i, 11) % 24, 5, 10 + (hash(i, 17) % 14));
+  }
+  pctx.fillStyle = '#f6f5ef';
+  pctx.font = '900 84px "Russo One", "Arial Black", sans-serif';
+  pctx.textAlign = 'center';
+  pctx.textBaseline = 'middle';
+  pctx.fillText('PODDON', 256, 68);
+  const podSignTex = new THREE.CanvasTexture(podSignCanvas);
+  podSignTex.colorSpace = THREE.SRGBColorSpace;
+  part(palGrp, BOX1, new THREE.MeshBasicMaterial({ map: podSignTex }), 1.68, 0.34, 0.04, -0.05, -0.18, 0.065, false, false);
+
+  // Hanging metal chains suspending the pallet to the stone wall above (exact photo detail!)
+  const chainMat = lambert(0x4b4e54);
+  for (const [x1, x2] of [[-1.08, -0.58], [-0.58, -0.08]]) {
+    const ch = part(palGrp, CYL6, chainMat, 0.025, 0.68, 0.025, (x1 + x2) * 0.5, 1.02, -0.04, false, false);
+    ch.rotation.z = Math.atan2(x2 - x1, 0.45);
+  }
+  for (const [x1, x2] of [[-1.08, -0.82], [-0.08, -0.34]]) {
+    const ch2 = part(palGrp, CYL6, chainMat, 0.022, 0.58, 0.022, (x1 + x2) * 0.5, 0.98, -0.04, false, false);
+    ch2.rotation.z = -Math.atan2(x2 - x1, 0.45) * 0.85;
+  }
+
+  // 5. Wall Street-Art Above the Pallet (Iconic Black-and-White Pacman/QR Sticker + Black Spray Blobs!)
+  const artCanvas = document.createElement('canvas');
+  artCanvas.width = 512; artCanvas.height = 256;
+  const actx2 = artCanvas.getContext('2d');
+  actx2.clearRect(0, 0, 512, 256);
+  // Two sprayed black cover-up graffiti blotches along top right (matching photo!)
+  for (const [gx, gy, rx, ry] of [[155, 58, 72, 22], [190, 82, 34, 18], [365, 62, 68, 22], [352, 86, 26, 20]]) {
+    const gr = actx2.createRadialGradient(gx, gy, 6, gx, gy, rx);
+    gr.addColorStop(0, 'rgba(22, 22, 25, 0.92)');
+    gr.addColorStop(0.68, 'rgba(26, 26, 30, 0.78)');
+    gr.addColorStop(1, 'rgba(26, 26, 30, 0)');
+    actx2.fillStyle = gr;
+    actx2.beginPath();
+    actx2.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+    actx2.fill();
+  }
+  // Iconic white-outlined black Pacman-style sticker with inner light QR square!
+  actx2.save();
+  actx2.translate(155, 168);
+  actx2.fillStyle = '#f2f3f5';
+  actx2.beginPath();
+  actx2.arc(0, 0, 62, 0.42, Math.PI * 2 - 0.42);
+  actx2.lineTo(14, 4);
+  actx2.closePath();
+  actx2.fill();
+  actx2.fillStyle = '#181a1f';
+  actx2.beginPath();
+  actx2.arc(0, 0, 52, 0.46, Math.PI * 2 - 0.46);
+  actx2.lineTo(18, 4);
+  actx2.closePath();
+  actx2.fill();
+  // Small QR-like white square inside the sticker
+  actx2.fillStyle = '#e8ebef';
+  actx2.fillRect(-30, -14, 24, 26);
+  actx2.fillStyle = '#25272d';
+  for (let q = 0; q < 14; q++) {
+    actx2.fillRect(-27 + (hash(q, 2) % 18), -11 + (hash(q, 9) % 20), 4, 4);
+  }
+  actx2.restore();
+  const artTex = new THREE.CanvasTexture(artCanvas);
+  artTex.colorSpace = THREE.SRGBColorSpace;
+  const wallArt = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.4, 1.65),
+    new THREE.MeshBasicMaterial({ map: artTex, transparent: true })
+  );
+  wallArt.position.set(2.75, 3.06, wallZ + 0.08);
+  stage.add(wallArt);
+
+  // 6. Sticker-Bombed White Drainpipe + Dark-Grey Metal Trash Bin (left of door!)
+  const pipeCanvas = document.createElement('canvas');
+  pipeCanvas.width = 256; pipeCanvas.height = 1024;
+  const dpCtx = pipeCanvas.getContext('2d');
+  dpCtx.fillStyle = '#e6e4de';
+  dpCtx.fillRect(0, 0, 256, 1024);
+  for (let i = 0; i < 160; i++) {
+    const sy = 140 + (hash(i, 7) % 860);
+    const sx = hash(i, 3) % 220;
+    const sw = 24 + (hash(i, 13) % 52);
+    const sh = 16 + (hash(i, 19) % 34);
+    dpCtx.fillStyle = stickerCols[hash(i, 23) % stickerCols.length];
+    dpCtx.fillRect(sx, sy, sw, sh);
+    dpCtx.fillStyle = 'rgba(20,20,24,0.35)';
+    dpCtx.fillRect(sx + 4, sy + sh * 0.35, sw - 8, 4);
+  }
+  const pipeTex = new THREE.CanvasTexture(pipeCanvas);
+  pipeTex.colorSpace = THREE.SRGBColorSpace;
+  const pipeMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.115, 0.115, 9.4, 14),
+    new THREE.MeshLambertMaterial({ map: pipeTex })
+  );
+  pipeMesh.position.set(-2.78, 4.7, wallZ + 0.24);
+  pipeMesh.castShadow = true;
+  stage.add(pipeMesh);
+  // Pipe mounting brackets
+  for (const by of [1.2, 3.4, 5.8]) {
+    part(stage, BOX1, lambert(0x4b4d52), 0.28, 0.06, 0.24, -2.78, by, wallZ + 0.14, false, false);
+  }
+
+  // Dark grey cylindrical outdoor ashtray trash bin at base of drainpipe!
+  const binGrp = new THREE.Group();
+  binGrp.position.set(-2.52, 0, wallZ + 0.54);
+  stage.add(binGrp);
+  const binBody = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.19, 0.86, 16), lambert(0x4c5057));
+  binBody.position.y = 0.43;
+  binBody.castShadow = true;
+  binBody.receiveShadow = true;
+  binGrp.add(binBody);
+  // Metallic silver top ashtray rim + dark inner pit + front trash slot
+  const binTop = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.205, 0.06, 16), lambert(0x9ca2ac));
+  binTop.position.y = 0.86;
+  binGrp.add(binTop);
+  const binPit = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.07, 14), lambert(0x1b1d21));
+  binPit.position.y = 0.87;
+  binGrp.add(binPit);
+  part(binGrp, BOX1, lambert(0x15171b), 0.18, 0.14, 0.08, 0, 0.62, 0.18, false, false);
+
+  // 7. Wide Dark-Grey Granite Courtyard Steps (Right Side) + White Paint Bucket & Red Mop!
+  const stepDark = lambert(0x5d636c);
+  const stepTop = lambert(0x707782);
+  for (let i = 0; i < 4; i++) {
+    const sx = 2.65 + i * 0.68;
+    const sh = (i + 1) * 0.24;
+    part(stage, BOX1, stepDark, 0.72, sh, 1.35, sx, sh * 0.5, wallZ + 0.76, true, true);
+    part(stage, BOX1, stepTop,  0.74, 0.04, 1.38, sx, sh + 0.01, wallZ + 0.76, false, true);
+  }
+  // Upper landing slab continuing right
+  part(stage, BOX1, stepDark, 4.6, 0.96, 1.42, 7.2, 0.48, wallZ + 0.76, true, true);
+  part(stage, BOX1, stepTop,  4.6, 0.04, 1.44, 7.2, 0.97, wallZ + 0.76, false, true);
+
+  // Iconic white plastic paint bucket sitting right below the PODDON pallet next to the steps!
+  const bucketGrp = new THREE.Group();
+  bucketGrp.position.set(1.18, 0, wallZ + 0.74);
+  stage.add(bucketGrp);
+  const buckWall = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.44, 16), lambert(0xe4e7ea));
+  buckWall.position.y = 0.22;
+  buckWall.castShadow = true;
+  buckWall.receiveShadow = true;
+  bucketGrp.add(buckWall);
+  const buckRim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.018, 8, 18), lambert(0xf2f4f6));
+  buckRim.rotation.x = Math.PI / 2;
+  buckRim.position.y = 0.43;
+  bucketGrp.add(buckRim);
+  const buckIn = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.04, 14), lambert(0x9ea5ad));
+  buckIn.position.y = 0.41;
+  bucketGrp.add(buckIn);
+  // Small turquoise paint smudge on bucket side + yellow/blue sponge next to it
+  part(bucketGrp, BOX1, lambert(0x68dce0), 0.10, 0.14, 0.02, 0.04, 0.26, 0.21, false, false);
+  part(stage, BOX1, lambert(0xe9d842), 0.18, 0.05, 0.12, 0.78, 0.025, wallZ + 0.62, false, false);
+  part(stage, BOX1, lambert(0x2876c9), 0.18, 0.02, 0.12, 0.78, 0.055, wallZ + 0.62, false, false);
+  // Red mop handle leaning behind the left side of the pallet
+  const mop = part(stage, CYL6, lambert(0xc92c2c), 0.032, 1.45, 0.032, 0.62, 0.72, wallZ + 0.16, false, false);
+  mop.rotation.z = -0.05;
+
+  // 8. Sunny Neighboring Old-Tbilisi Building on Left (Brown Glass Door + Potted Green Bush!)
+  const neigh = new THREE.Group();
+  neigh.position.set(-8.1, 0.12, -3.55);
+  neigh.rotation.y = 0.34;
+  stage.add(neigh);
+  part(neigh, BOX1, lambert(0xebe3d3), 5.6, 8.2, 0.8, 0, 4.1, 0, true, true);
+  part(neigh, BOX1, lambert(0x5c3a22), 1.38, 2.75, 0.16, 0.25, 1.38, 0.40, false, true);
+  part(neigh, BOX1, lambert(0x282d33), 0.96, 1.75, 0.08, 0.25, 1.75, 0.46, false, false);
+  // White street planter + bright sunny spherical green bush (exact top-left photo detail!)
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.56, 14), lambert(0xe8e5dd));
+  pot.position.set(-0.92, 0.28, 0.78);
+  pot.castShadow = true;
+  neigh.add(pot);
+  part(neigh, DODEC, lambert(0x7ca63d), 0.96, 0.86, 0.92, -0.92, 0.88, 0.78, true, true);
+  part(neigh, DODEC, lambert(0x95bf4e), 0.66, 0.62, 0.66, -0.78, 1.04, 0.92, false, false);
+
+  // Upper Old-Tbilisi wooden shuttered windows & wrought-iron balcony above PODDON (great for 3D orbit!)
+  for (const wx of [-2.2, 2.2, 6.2]) {
+    part(stage, BOX1, lambert(0x4a382b), 1.55, 2.15, 0.16, wx, 6.3, wallZ + 0.04, false, false);
+    part(stage, BOX1, lambert(0x59738c), 1.24, 1.82, 0.10, wx, 6.3, wallZ + 0.10, false, false);
+    part(stage, BOX1, ironBlack, 1.85, 0.08, 0.55, wx, 5.20, wallZ + 0.30, false, false);
+    part(stage, BOX1, ironBlack, 1.85, 0.05, 0.05, wx, 5.95, wallZ + 0.55, false, false);
+  }
+
+  return stage;
+}
+
 stageGroups.birja = buildBirjaStage();
 stageGroups.buro = buildBuroStage();
+stageGroups.poddon = buildPoddonStage();
 
 function setLocation(locId, clearDecals = true) {
-  selectedLocation = (locId === 'buro') ? 'buro' : 'birja';
+  selectedLocation = (locId === 'buro' || locId === 'poddon') ? locId : 'birja';
   for (const [id, grp] of Object.entries(stageGroups)) {
     grp.visible = (id === selectedLocation);
   }
@@ -3279,6 +3771,22 @@ function setLocation(locId, clearDecals = true) {
     barGlow.color.setHex(0xffb454);
     barGlow.position.set(0.1, 2.8, -2.6);
     barGlow.intensity = 2.6;
+  } else if (selectedLocation === 'poddon') {
+    // Bright sunny Old-Tbilisi afternoon courtyard with warm stone bounce & turquoise pallet accent!
+    scene.background.setHex(0xd6e2ee);
+    scene.fog.color.setHex(0xd2dce6);
+    scene.fog.density = 0.011;
+    hemi.color.setHex(0xeef5ff);
+    hemi.groundColor.setHex(0x82786d);
+    hemi.intensity = 1.18;
+    sun.color.setHex(0xfff4de);
+    sun.intensity = 1.56;
+    rimLight.color.setHex(0xbbeeff);
+    rimLight.intensity = 0.82;
+    lampLight.intensity = 0.9;
+    barGlow.color.setHex(0x6ee6ec);
+    barGlow.position.set(1.85, 2.0, -2.0);
+    barGlow.intensity = 1.25;
   } else {
     // Cool late-afternoon Tbilisi sky matching the BIRJA reference photo!
     scene.background.setHex(0xc5cedc);
@@ -6907,6 +7415,7 @@ function renderRoster() {
   $('vsLocName').textContent = `${locObj.icon} ${locObj.name}`;
   $('locBirja').classList.toggle('active', selectedLocation === 'birja');
   $('locBuro').classList.toggle('active', selectedLocation === 'buro');
+  $('locPoddon').classList.toggle('active', selectedLocation === 'poddon');
   $('tabP1').className = 'sel-tab' + (pickingSlot === 1 ? ' active-p1' : '');
   $('tabP2').className = 'sel-tab' + (pickingSlot === 2 ? ' active-p2' : '');
 
@@ -7195,7 +7704,7 @@ function toggleMusic() {
 
 $('tabP1').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); pickingSlot = 1; renderRoster(); });
 $('tabP2').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); pickingSlot = 2; renderRoster(); });
-for (const locBtn of [$('locBirja'), $('locBuro')]) {
+for (const locBtn of [$('locBirja'), $('locBuro'), $('locPoddon')]) {
   locBtn.addEventListener('click', () => {
     unlockAudio();
     sfx.uiClick();
