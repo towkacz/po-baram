@@ -229,6 +229,57 @@
   .t-icon:active { transform: scale(0.94); }
   .t-icon.hidden { display: none; }
   .t-icon.active { border-color: rgba(55, 183, 168, 0.75); background: rgba(55, 183, 168, 0.28); }
+  .t-icon.muted-btn { opacity: 0.58; }
+
+  #musicPill {
+    position: absolute;
+    left: calc(12px + var(--safe-left));
+    top: calc(88px + var(--safe-top));
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 207, 77, 0.36);
+    background: rgba(16, 18, 26, 0.80);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--cream);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+    max-width: min(290px, 56vw);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #musicPill:hover { border-color: var(--gold); background: rgba(34, 30, 38, 0.90); }
+  #musicPill:active { transform: scale(0.96); }
+  #musicPill.pulse {
+    border-color: var(--gold);
+    animation: musicPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes musicPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 207, 77, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(255, 207, 77, 0); }
+  }
+  #musicPill.muted { opacity: 0.55; border-color: rgba(255, 255, 255, 0.16); }
+
+  #ytAudioHost {
+    position: fixed;
+    right: 4px;
+    bottom: 4px;
+    width: 240px;
+    height: 135px;
+    opacity: 0.001;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+  }
 
   /* ---------- Big Arcade Banner (ROUND / FIGHT / KO) ---------- */
   #banner {
@@ -777,6 +828,7 @@
     .hp-shell { height: 17px; }
     .timer-box { min-width: 58px; padding: 3px 8px 4px; }
     #tools { top: calc(74px + var(--safe-top)); }
+    #musicPill { top: calc(74px + var(--safe-top)); font-size: 10px; padding: 4px 8px; max-width: 46vw; }
     .moves { grid-template-columns: 1fr; gap: 6px; }
     .card { padding: 18px 16px 16px; }
   }
@@ -791,6 +843,7 @@
 <div id="app">
   <canvas id="gl"></canvas>
   <div id="flash"></div>
+  <div id="ytAudioHost" aria-hidden="true"></div>
 
   <header id="fightHud" class="hidden-hud" aria-label="Панель боя">
     <div class="fighter-bar p1">
@@ -829,9 +882,12 @@
     </div>
   </header>
 
+  <button id="musicPill" type="button" title="Включить/выключить музыку (M)">🎸 МЕТАЛЛ · НАЖМИ ДЛЯ ЗВУКА</button>
+
   <div id="tools">
     <button id="btnResetCam" class="t-icon hidden" title="Сбросить 3D-ракурс (R / двойной клик)">↺</button>
-    <button id="btnSnd" class="t-icon" title="Звук (V)">🔊</button>
+    <button id="btnMusic" class="t-icon" title="Музыка (M)">🎵</button>
+    <button id="btnSnd" class="t-icon" title="Весь звук (V)">🔊</button>
     <button id="btnQual" class="t-icon" title="Качество графики">HD</button>
     <button id="btnPause" class="t-icon" title="Пауза (P)">⏸</button>
   </div>
@@ -983,74 +1039,773 @@ function hash(a, b) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-// ---------- Web Audio API (iOS-safe Procedural Fight SFX & Drunken Voice) ----------
+// ---------- Web Audio API + Hardcore Metal Menu Music + YouTube Fight Track + Rich Fight SFX ----------
+const FIGHT_YT_ID = '-HnaSObWgGQ'; // ENZRO — Ты не бойся ночи, ведь я рядом
 let actx = null;
-let muted = false;
+let masterComp = null;
+let sfxGain = null;
+let musicGain = null;
+let noiseBuf = null;
+let metalDistCurve = null;
+let softSatCurve = null;
 
-function unlockAudio() {
-  if (!actx) {
-    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+let muted = false;
+let musicMuted = false;
+let musicDucked = false;
+let musicMode = 'none'; // 'none' | 'metal' | 'fight'
+let audioUnlocked = false;
+
+function makeDistortionCurve(amount = 300) {
+  const n = 2048;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    // Asymmetric high-gain tube clipping for gnarly hardcore metal harmonics
+    const bias = x + 0.08;
+    curve[i] = Math.tanh(bias * (amount / 28)) * 0.92;
   }
-  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+  return curve;
 }
 
-function playTone(f0, f1, dur, type = 'triangle', vol = 0.12) {
-  if (muted || !actx) return;
+function initAudioGraph() {
+  if (actx) return;
   try {
-    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    masterComp = actx.createDynamicsCompressor();
+    masterComp.threshold.value = -12;
+    masterComp.knee.value = 18;
+    masterComp.ratio.value = 6;
+    masterComp.attack.value = 0.003;
+    masterComp.release.value = 0.14;
+    masterComp.connect(actx.destination);
+
+    sfxGain = actx.createGain();
+    sfxGain.gain.value = 0.95;
+    sfxGain.connect(masterComp);
+
+    musicGain = actx.createGain();
+    musicGain.gain.value = 0.42;
+    musicGain.connect(masterComp);
+
+    // Pre-generate 1.5s white noise buffer for drums, cymbals & impacts
+    const len = Math.floor(actx.sampleRate * 1.5);
+    noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+    metalDistCurve = makeDistortionCurve(340);
+    softSatCurve = makeDistortionCurve(70);
+  } catch (e) {}
+}
+
+function syncAudioGains() {
+  if (actx && sfxGain && musicGain) {
+    const now = actx.currentTime;
+    const sfxTarget = muted ? 0.0001 : 0.95;
+    const musTarget = (muted || musicMuted) ? 0.0001 : (musicDucked ? 0.14 : 0.42);
+    try {
+      sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.03);
+      musicGain.gain.setTargetAtTime(musTarget, now, 0.05);
+    } catch (e) {}
+  }
+  if (ytPlayer && ytReady) {
+    try {
+      if (muted || musicMuted || musicMode !== 'fight') {
+        ytPlayer.mute();
+      } else {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(musicDucked ? 24 : 74);
+      }
+    } catch (e) {}
+  }
+  updateMusicPill();
+}
+
+function unlockAudio() {
+  initAudioGraph();
+  if (!actx) return;
+  if (actx.state === 'suspended') {
+    actx.resume().then(() => {
+      audioUnlocked = true;
+      syncAudioGains();
+      if (musicMode === 'metal' && !metalTimer) startMetalLoop();
+      else if (musicMode === 'fight' && !ytPlaying && !fallbackTimer && ytFailed) startNightFallback();
+      updateMusicPill();
+    }).catch(() => {});
+  } else if (actx.state === 'running') {
+    audioUnlocked = true;
+    if (musicMode === 'metal' && !metalTimer) startMetalLoop();
+    updateMusicPill();
+  }
+}
+
+// ---------- Hardcore Thrash Metal Sequencer (Plays on Game Load & Character Select) ----------
+const MIDI_HZ = m => 440 * Math.pow(2, (m - 69) / 12);
+let metalTimer = null;
+let metalStep = 0;
+let metalNextTime = 0;
+const METAL_BPM = 168;
+const METAL_STEP_DUR = 60 / METAL_BPM / 4; // 16th note (~0.0893s)
+
+// 64-step (4-bar) Drop-D / D Phrygian evil hardcore metal riff:
+// [midiNote | null, palmMuted (bool), accent (bool)]
+const METAL_RIFF = [
+  // Bar 1: Furious palm-muted gallop + evil Phrygian b2 (Eb) & tritone (Ab)
+  [38, 1, 1], [38, 1, 0], [38, 1, 0], [38, 1, 0], [39, 0, 1], [38, 1, 0], [38, 1, 0], [38, 1, 0],
+  [44, 0, 1], [43, 0, 1], [38, 1, 0], [38, 1, 0], [41, 0, 1], [39, 0, 1], [38, 1, 0], [37, 1, 0],
+  // Bar 2: Crushing power-chord breakdown slams
+  [38, 0, 1], null,       [38, 1, 0], [38, 1, 0], [39, 0, 1], null,       [38, 1, 0], [38, 1, 0],
+  [44, 0, 1], null,       [43, 0, 1], [41, 0, 1], [39, 0, 1], [38, 1, 0], [39, 0, 1], [41, 0, 1],
+  // Bar 3: Thrash assault (chugs under screaming lead)
+  [38, 1, 1], [38, 1, 0], [38, 1, 0], [38, 1, 0], [43, 0, 1], [38, 1, 0], [38, 1, 0], [38, 1, 0],
+  [45, 0, 1], [44, 0, 1], [43, 0, 1], [41, 0, 1], [39, 0, 1], [38, 1, 0], [38, 1, 0], [38, 1, 0],
+  // Bar 4: Mosh-pit hardcore breakdown with dramatic rests
+  [38, 0, 1], null,       null,       [38, 0, 1], null,       [38, 1, 0], [38, 1, 0], null,
+  [39, 0, 1], null,       [44, 0, 1], null,       [43, 0, 1], [41, 0, 1], [39, 0, 1], [37, 0, 1]
+];
+
+// Screaming high-gain lead guitar shred (bars 3 & 4)
+const METAL_LEAD = [
+  null,null,null,null, null,null,null,null, null,null,null,null, null,null,null,null,
+  null,null,null,null, null,null,null,null, null,null,null,null, 62,  63,  65,  68,
+  74,  null,75,  74,   70,  null,69,  70,   74,  75,  77,  80,   79,  77,  75,  74,
+  74,  null,null,75,   null,74,  null,null, 80,  null,79,  null, 75,  74,  69,  62
+];
+
+function playMetalGuitar(t, midi, dur, palmMuted, accent) {
+  if (!actx || !musicGain) return;
+  const f0 = MIDI_HZ(midi);
+  const f5 = MIDI_HZ(midi + 7);
+  const f8 = MIDI_HZ(midi + 12);
+
+  const pre = actx.createGain();
+  pre.gain.value = accent ? 0.85 : 0.62;
+
+  const shaper = actx.createWaveShaper();
+  shaper.curve = metalDistCurve;
+  shaper.oversample = '2x';
+
+  // Metal guitar cabinet EQ: low punch + scooped mids + crunchy cab roll-off
+  const scoop = actx.createBiquadFilter();
+  scoop.type = 'peaking';
+  scoop.frequency.value = 640;
+  scoop.Q.value = 1.2;
+  scoop.gain.value = -7.5;
+
+  const cab = actx.createBiquadFilter();
+  cab.type = 'lowpass';
+  cab.Q.value = palmMuted ? 2.6 : 1.3;
+  cab.frequency.setValueAtTime(palmMuted ? 2100 : 3700, t);
+  cab.frequency.exponentialRampToValueAtTime(palmMuted ? 520 : 2100, t + dur);
+
+  const env = actx.createGain();
+  const peak = (palmMuted ? 0.17 : 0.21) * (accent ? 1.15 : 0.88);
+  env.gain.setValueAtTime(0.001, t);
+  env.gain.linearRampToValueAtTime(peak, t + 0.006);
+  env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  pre.connect(shaper).connect(scoop).connect(cab).connect(env).connect(musicGain);
+
+  // Double-tracked power chord oscillators
+  const notes = [[f0, -6], [f0, 6], [f5, 3], [f8, -4]];
+  for (const [freq, det] of notes) {
+    const o = actx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq, t);
+    o.detune.setValueAtTime(det, t);
+    o.connect(pre);
+    o.start(t);
+    o.stop(t + dur + 0.015);
+  }
+}
+
+function playMetalLead(t, midi, dur) {
+  if (!actx || !musicGain) return;
+  const f = MIDI_HZ(midi);
+  const o1 = actx.createOscillator();
+  const o2 = actx.createOscillator();
+  const lfo = actx.createOscillator();
+  const lfoG = actx.createGain();
+  o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, t);
+  o2.type = 'square'; o2.frequency.setValueAtTime(f, t); o2.detune.value = 9;
+  lfo.frequency.value = 7.5;
+  lfoG.gain.value = 14;
+  lfo.connect(lfoG).connect(o1.detune);
+
+  const shaper = actx.createWaveShaper();
+  shaper.curve = metalDistCurve;
+  const bp = actx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1950;
+  bp.Q.value = 0.85;
+
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.linearRampToValueAtTime(0.11, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  o1.connect(shaper); o2.connect(shaper);
+  shaper.connect(bp).connect(g).connect(musicGain);
+  o1.start(t); o2.start(t); lfo.start(t);
+  o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
+}
+
+function playMetalBass(t, midi, dur) {
+  if (!actx || !musicGain) return;
+  const o = actx.createOscillator();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(MIDI_HZ(midi - 12), t);
+  const lp = actx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 260;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.linearRampToValueAtTime(0.24, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(lp).connect(g).connect(musicGain);
+  o.start(t); o.stop(t + dur + 0.01);
+}
+
+function playMetalKick(t, vol = 0.34) {
+  if (!actx || !musicGain) return;
+  // Sub punch
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(155, t);
+  o.frequency.exponentialRampToValueAtTime(38, t + 0.085);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+  o.connect(g).connect(musicGain);
+  o.start(t); o.stop(t + 0.12);
+  // Metal clicky beater transient
+  if (noiseBuf) {
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = actx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 3400; bp.Q.value = 1.8;
+    const cg = actx.createGain();
+    cg.gain.setValueAtTime(vol * 0.45, t);
+    cg.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+    src.connect(bp).connect(cg).connect(musicGain);
+    src.start(t, Math.random() * 0.4, 0.03);
+  }
+}
+
+function playMetalSnare(t, vol = 0.28) {
+  if (!actx || !musicGain) return;
+  const o = actx.createOscillator();
+  const og = actx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(215, t);
+  o.frequency.exponentialRampToValueAtTime(110, t + 0.08);
+  og.gain.setValueAtTime(vol * 0.75, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
+  o.connect(og).connect(musicGain);
+  o.start(t); o.stop(t + 0.11);
+
+  if (noiseBuf) {
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const hp = actx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 1400;
+    const ng = actx.createGain();
+    ng.gain.setValueAtTime(vol, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    src.connect(hp).connect(ng).connect(musicGain);
+    src.start(t, Math.random() * 0.5, 0.16);
+  }
+}
+
+function playMetalCymbal(t, dur = 0.22, vol = 0.11, freq = 6200) {
+  if (!actx || !musicGain || !noiseBuf) return;
+  const src = actx.createBufferSource();
+  src.buffer = noiseBuf;
+  const hp = actx.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = freq;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(hp).connect(g).connect(musicGain);
+  src.start(t, Math.random() * 0.5, dur + 0.02);
+}
+
+function scheduleMetalStep(step, t) {
+  const s = step % 64;
+  const inBar = s % 16;
+  const bar = Math.floor(s / 16);
+
+  const gNote = METAL_RIFF[s];
+  if (gNote) {
+    const [midi, pm, acc] = gNote;
+    const dur = pm ? METAL_STEP_DUR * 0.85 : METAL_STEP_DUR * 2.1;
+    playMetalGuitar(t, midi, dur, !!pm, !!acc);
+    playMetalBass(t, midi, dur * 1.15);
+  }
+
+  const lNote = METAL_LEAD[s];
+  if (lNote) {
+    playMetalLead(t, lNote, METAL_STEP_DUR * 1.9);
+  }
+
+  // Aggressive hardcore double-kick patterns!
+  const isBreakdown = bar === 3;
+  const kickHit = isBreakdown
+    ? (inBar === 0 || inBar === 3 || inBar === 5 || inBar === 6 || inBar === 8 || inBar === 10 || inBar === 12 || inBar === 14 || inBar === 15)
+    : (inBar === 0 || inBar === 1 || inBar === 2 || inBar === 6 || inBar === 8 || inBar === 9 || inBar === 10 || inBar === 14);
+  if (kickHit) playMetalKick(t, inBar % 4 === 0 ? 0.35 : 0.27);
+
+  // Brutal snare on beats 2 & 4 (plus fill at end of bar 4)
+  if (inBar === 4 || inBar === 12 || (bar === 3 && (inBar === 13 || inBar === 15))) {
+    playMetalSnare(t, inBar === 4 || inBar === 12 ? 0.30 : 0.20);
+  }
+
+  // Crash cymbal on bar starts & breakdown accents; gritty ride/hat on 8ths
+  if (inBar === 0 || (isBreakdown && (inBar === 3 || inBar === 8 || inBar === 10))) {
+    playMetalCymbal(t, 0.42, 0.14, 5200);
+  } else if (inBar % 2 === 0) {
+    playMetalCymbal(t, 0.08, 0.07, 7800);
+  }
+}
+
+function startMetalLoop() {
+  if (metalTimer || !actx || actx.state !== 'running') return;
+  metalStep = 0;
+  metalNextTime = actx.currentTime + 0.04;
+  metalTimer = setInterval(() => {
+    if (!actx || actx.state !== 'running' || musicMode !== 'metal') return;
+    while (metalNextTime < actx.currentTime + 0.15) {
+      if (!muted && !musicMuted) scheduleMetalStep(metalStep, metalNextTime);
+      metalNextTime += METAL_STEP_DUR;
+      metalStep = (metalStep + 1) % 64;
+    }
+  }, 35);
+}
+
+function stopMetalLoop() {
+  if (metalTimer) { clearInterval(metalTimer); metalTimer = null; }
+}
+
+// ---------- YouTube Fight Track (-HnaSObWgGQ: ENZRO — Ты не бойся ночи) + Seamless Deep-House Fallback ----------
+let ytPlayer = null;
+let ytReady = false;
+let ytPlaying = false;
+let ytFailed = false;
+let ytWatchdog = null;
+let ytApiLoaded = false;
+
+function loadYouTubeAPI() {
+  if (ytApiLoaded) return;
+  ytApiLoaded = true;
+  window.onYouTubeIframeAPIReady = () => {
+    try {
+      const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : undefined;
+      ytPlayer = new window.YT.Player('ytAudioHost', {
+        width: '240',
+        height: '135',
+        videoId: FIGHT_YT_ID,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          loop: 1,
+          playlist: FIGHT_YT_ID,
+          ...(originParam ? { origin: originParam } : {})
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            try { ytPlayer.setVolume(74); } catch (e) {}
+            if (musicMode === 'fight' && !muted && !musicMuted) {
+              try {
+                ytPlayer.seekTo(0, true);
+                ytPlayer.unMute();
+                ytPlayer.playVideo();
+              } catch (e) {}
+            }
+          },
+          onStateChange: (ev) => {
+            const YT = window.YT;
+            if (!YT) return;
+            if (ev.data === YT.PlayerState.PLAYING) {
+              ytPlaying = true;
+              ytFailed = false;
+              if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+              stopNightFallback();
+              if (musicMode !== 'fight') {
+                try { ytPlayer.pauseVideo(); } catch (e) {}
+                ytPlaying = false;
+              } else {
+                syncAudioGains();
+              }
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              if (musicMode === 'fight' && !muted && !musicMuted) {
+                try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (e) {}
+              } else {
+                ytPlaying = false;
+              }
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              ytPlaying = false;
+            }
+            updateMusicPill();
+          },
+          onError: () => {
+            ytFailed = true;
+            ytPlaying = false;
+            if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+            if (musicMode === 'fight') startNightFallback();
+            updateMusicPill();
+          }
+        }
+      });
+    } catch (e) {
+      ytFailed = true;
+      if (musicMode === 'fight') startNightFallback();
+    }
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.async = true;
+  tag.onerror = () => {
+    ytFailed = true;
+    if (musicMode === 'fight') startNightFallback();
+    updateMusicPill();
+  };
+  document.head.appendChild(tag);
+}
+
+// Atmospheric night deep-house fallback (auto-plays ONLY if YouTube is unavailable/blocked)
+let fallbackTimer = null;
+let fbStep = 0;
+let fbNextTime = 0;
+const FB_STEP_DUR = 60 / 120 / 4; // 120 BPM deep-house groove
+const FB_CHORDS = [
+  [57, 60, 64, 67], // Am7
+  [53, 57, 60, 64], // Fmaj7
+  [50, 53, 57, 60], // Dm7
+  [52, 56, 59, 62]  // E7
+];
+const FB_BASS = [45, 41, 38, 40];
+const FB_MEL = [
+  76, null, 72, null, 71, null, 69, null, 72, null, 71, null, 69, null, 64, null,
+  72, null, 69, null, 67, null, 65, null, 69, null, 67, null, 64, null, null, null,
+  74, null, 72, null, 69, null, 65, null, 69, null, 72, null, 74, null, 72, null,
+  71, null, 68, null, 64, null, 68, null, 71, null, 76, null, 74, null, 71, null
+];
+
+function scheduleNightFallbackStep(step, t) {
+  if (!actx || !musicGain) return;
+  const s = step % 64;
+  const bar = Math.floor(s / 16);
+  const inBar = s % 16;
+
+  // Four-on-the-floor warm deep house kick
+  if (inBar % 4 === 0) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(118, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g).connect(musicGain);
+    o.start(t); o.stop(t + 0.19);
+  }
+  // Soft deep clap on beats 2 & 4 + crisp off-beat hat
+  if (inBar === 4 || inBar === 12) playMetalSnare(t, 0.13);
+  if (inBar % 4 === 2) playMetalCymbal(t, 0.06, 0.055, 8400);
+
+  // Rolling deep house sub-bassline
+  if (inBar === 0 || inBar === 3 || inBar === 6 || inBar === 10 || inBar === 14) {
+    const o = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(MIDI_HZ(FB_BASS[bar] - (inBar === 14 ? 2 : 0)), t);
+    lp.type = 'lowpass'; lp.frequency.value = 320;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.20, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + FB_STEP_DUR * 2.5);
+    o.connect(lp).connect(g).connect(musicGain);
+    o.start(t); o.stop(t + FB_STEP_DUR * 2.6);
+  }
+
+  // Warm lush night pad chords on bar start
+  if (inBar === 0) {
+    for (const m of FB_CHORDS[bar]) {
+      const o = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(MIDI_HZ(m), t);
+      lp.type = 'lowpass'; lp.frequency.value = 1100;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.055, t + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, t + FB_STEP_DUR * 15.5);
+      o.connect(lp).connect(g).connect(musicGain);
+      o.start(t); o.stop(t + FB_STEP_DUR * 16);
+    }
+  }
+
+  // Emotive night-pop lead melody
+  const mel = FB_MEL[s];
+  if (mel) {
+    const o = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(MIDI_HZ(mel), t);
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1900, t);
+    lp.frequency.exponentialRampToValueAtTime(650, t + FB_STEP_DUR * 2.2);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.085, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + FB_STEP_DUR * 2.4);
+    o.connect(lp).connect(g).connect(musicGain);
+    o.start(t); o.stop(t + FB_STEP_DUR * 2.5);
+  }
+}
+
+function startNightFallback() {
+  if (fallbackTimer || !actx || actx.state !== 'running' || ytPlaying) return;
+  fbStep = 0;
+  fbNextTime = actx.currentTime + 0.05;
+  fallbackTimer = setInterval(() => {
+    if (!actx || actx.state !== 'running' || musicMode !== 'fight' || ytPlaying) return;
+    while (fbNextTime < actx.currentTime + 0.16) {
+      if (!muted && !musicMuted) scheduleNightFallbackStep(fbStep, fbNextTime);
+      fbNextTime += FB_STEP_DUR;
+      fbStep = (fbStep + 1) % 64;
+    }
+  }, 40);
+}
+
+function stopNightFallback() {
+  if (fallbackTimer) { clearInterval(fallbackTimer); fallbackTimer = null; }
+}
+
+function setMusicDucked(duck) {
+  musicDucked = duck;
+  syncAudioGains();
+}
+
+function setMusicMode(mode, restartTrack = false) {
+  musicMode = mode;
+  musicDucked = false;
+  if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+
+  if (mode === 'metal') {
+    stopNightFallback();
+    if (ytPlayer && ytReady) {
+      try { ytPlayer.pauseVideo(); ytPlayer.mute(); } catch (e) {}
+    }
+    ytPlaying = false;
+    initAudioGraph();
+    if (actx && actx.state === 'running') startMetalLoop();
+  } else if (mode === 'fight') {
+    stopMetalLoop();
+    if (!muted && !musicMuted) {
+      if (ytPlayer && ytReady && !ytFailed) {
+        try {
+          if (restartTrack) ytPlayer.seekTo(0, true);
+          ytPlayer.unMute();
+          ytPlayer.setVolume(74);
+          ytPlayer.playVideo();
+        } catch (e) {
+          ytFailed = true;
+        }
+      }
+      if (ytFailed) {
+        startNightFallback();
+      } else {
+        // If YouTube doesn't enter PLAYING within 2.8s (blocked/embed-restricted), auto-start night fallback
+        ytWatchdog = setTimeout(() => {
+          ytWatchdog = null;
+          if (musicMode === 'fight' && !ytPlaying && !muted && !musicMuted) {
+            startNightFallback();
+            updateMusicPill();
+          }
+        }, 2800);
+      }
+    }
+  } else {
+    stopMetalLoop();
+    stopNightFallback();
+    if (ytPlayer && ytReady) {
+      try { ytPlayer.pauseVideo(); } catch (e) {}
+    }
+    ytPlaying = false;
+  }
+  syncAudioGains();
+}
+
+function updateMusicPill() {
+  const pill = $('musicPill');
+  const btnM = $('btnMusic');
+  if (!pill || !btnM) return;
+  const off = muted || musicMuted;
+  btnM.classList.toggle('muted-btn', off);
+  btnM.textContent = off ? '🔇' : '🎵';
+  pill.classList.toggle('muted', off);
+
+  if (off) {
+    pill.classList.remove('pulse');
+    pill.textContent = '🔇 МУЗЫКА ВЫКЛ';
+  } else if (musicMode === 'metal') {
+    const running = actx && actx.state === 'running';
+    pill.classList.toggle('pulse', !running);
+    pill.textContent = running ? '🎸 HARDCORE METAL · ПО БАРАМ' : '🎸 ВКЛЮЧИТЬ МЕТАЛЛ';
+  } else if (musicMode === 'fight') {
+    pill.classList.remove('pulse');
+    pill.textContent = ytPlaying
+      ? '🎵 ENZRO — Ты не бойся ночи'
+      : '🎵 ENZRO — Ты не бойся ночи ♪';
+  } else {
+    pill.classList.remove('pulse');
+    pill.textContent = '🎵 МУЗЫКА';
+  }
+}
+
+// ---------- Rich Procedural Fight, Movement & UI SFX ----------
+function playTone(f0, f1, dur, type = 'triangle', vol = 0.12, delay = 0) {
+  if (muted || !actx || !sfxGain) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(actx.destination);
+    o.connect(g).connect(sfxGain);
     o.start(t);
-    o.stop(t + dur);
+    o.stop(t + dur + 0.01);
   } catch (e) {}
 }
 
-function playNoise(dur, vol = 0.14, highpass = 300) {
-  if (muted || !actx) return;
+function playNoise(dur, vol = 0.14, freq = 600, filterType = 'bandpass', delay = 0) {
+  if (muted || !actx || !sfxGain || !noiseBuf) return;
   try {
-    const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const t = actx.currentTime + delay;
     const src = actx.createBufferSource();
-    src.buffer = buf;
+    src.buffer = noiseBuf;
     const flt = actx.createBiquadFilter();
-    flt.type = 'bandpass';
-    flt.frequency.value = highpass;
+    flt.type = filterType;
+    flt.frequency.value = freq;
     const g = actx.createGain();
-    g.gain.setValueAtTime(vol, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-    src.connect(flt).connect(g).connect(actx.destination);
-    src.start();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(flt).connect(g).connect(sfxGain);
+    src.start(t, Math.random() * 0.4, dur + 0.02);
   } catch (e) {}
 }
 
 const sfx = {
-  whoosh: (kick = false) => playNoise(kick ? 0.15 : 0.11, kick ? 0.11 : 0.08, kick ? 560 : 920),
-  hit: (heavy) => {
-    playNoise(heavy ? 0.17 : 0.09, heavy ? 0.25 : 0.15, heavy ? 390 : 680);
-    playTone(heavy ? 128 : 185, 36, heavy ? 0.23 : 0.12, 'sawtooth', heavy ? 0.17 : 0.11);
+  uiClick: () => {
+    playTone(520, 260, 0.055, 'square', 0.06);
+    playNoise(0.03, 0.05, 2200, 'highpass');
+  },
+  charPick: (def) => {
+    if (!def) return;
+    if (def.id === 'itguy') {
+      // Rapid mechanical keyboard clack!
+      playNoise(0.025, 0.10, 3200, 'bandpass', 0.00);
+      playNoise(0.025, 0.09, 3600, 'bandpass', 0.045);
+      playNoise(0.03,  0.11, 2900, 'bandpass', 0.09);
+    } else if (def.id === 'crypto') {
+      // Flashy gold coin / cash register chime!
+      playTone(1318, 1318, 0.16, 'sine', 0.11, 0.00);
+      playTone(1760, 1760, 0.24, 'triangle', 0.11, 0.07);
+    } else if (def.id === 'barista') {
+      // Espresso steam hiss + crisp wooden hyoshigi clack!
+      playNoise(0.18, 0.08, 4200, 'highpass', 0.00);
+      playTone(940, 880, 0.06, 'triangle', 0.12, 0.08);
+    } else if (def.id === 'glamour') {
+      // High-heel clack + bright kiss pop!
+      playNoise(0.03, 0.11, 2800, 'bandpass', 0.00);
+      playTone(420, 980, 0.08, 'sine', 0.11, 0.06);
+    } else {
+      // Bouquet rustle + warm romantic guitar chord strum!
+      playNoise(0.12, 0.08, 2400, 'bandpass', 0.00);
+      playTone(330, 328, 0.22, 'triangle', 0.08, 0.02);
+      playTone(415, 413, 0.22, 'triangle', 0.07, 0.05);
+      playTone(494, 492, 0.24, 'triangle', 0.07, 0.08);
+    }
+    sfx.yell(def.voicePitch, true);
+  },
+  fightStart: () => {
+    // Dramatic heavy gong + power-chord slam on "В БОЙ!"
+    playTone(110, 55, 0.45, 'sawtooth', 0.20, 0.00);
+    playTone(165, 82, 0.42, 'sawtooth', 0.14, 0.00);
+    playNoise(0.22, 0.22, 950, 'bandpass', 0.00);
+    playTone(880, 845, 0.55, 'sine', 0.15, 0.06);
+    playTone(1320, 1280, 0.40, 'triangle', 0.09, 0.06);
+  },
+  step: (charId) => {
+    if (charId === 'glamour') {
+      // Crisp stiletto heel click on stone tiles!
+      playNoise(0.025, 0.065, 3400, 'bandpass');
+      playTone(1450, 900, 0.022, 'triangle', 0.04);
+    } else {
+      playNoise(0.04, 0.045, 420, 'lowpass');
+    }
+  },
+  land: () => {
+    playTone(95, 38, 0.11, 'sine', 0.12);
+    playNoise(0.08, 0.09, 280, 'lowpass');
+  },
+  whoosh: (kick = false, charId = '') => {
+    if (charId === 'romantic' && !kick) {
+      // Leafy flower bouquet whip!
+      playNoise(0.14, 0.12, 2200, 'bandpass');
+      playTone(260, 140, 0.09, 'triangle', 0.06);
+    } else if (charId === 'glamour' && !kick) {
+      // Snappy handbag swing!
+      playNoise(0.13, 0.13, 1250, 'bandpass');
+      playTone(320, 150, 0.10, 'triangle', 0.07);
+    } else {
+      playNoise(kick ? 0.17 : 0.11, kick ? 0.14 : 0.10, kick ? 520 : 940, 'bandpass');
+      playTone(kick ? 180 : 260, kick ? 75 : 120, kick ? 0.13 : 0.08, 'sine', 0.06);
+    }
+  },
+  hit: (heavy, charId = '') => {
+    // Multi-layered meaty bar-brawl impact: sub thump + slap crack + crunch
+    playNoise(heavy ? 0.19 : 0.10, heavy ? 0.30 : 0.19, heavy ? 420 : 760, 'bandpass');
+    playNoise(heavy ? 0.09 : 0.05, heavy ? 0.22 : 0.14, 2400, 'highpass');
+    playTone(heavy ? 138 : 195, 34, heavy ? 0.25 : 0.13, 'sawtooth', heavy ? 0.22 : 0.14);
+    playTone(heavy ? 90 : 120, 30, heavy ? 0.22 : 0.11, 'sine', heavy ? 0.24 : 0.15);
+    if (charId === 'glamour') playTone(680, 320, 0.07, 'square', 0.07); // handbag clasp smack
+    else if (charId === 'romantic') playNoise(0.11, 0.12, 3100, 'bandpass', 0.02); // petals burst
   },
   block: () => {
-    playTone(540, 260, 0.07, 'square', 0.07);
-    playNoise(0.05, 0.07, 1500);
+    playTone(480, 210, 0.08, 'square', 0.09);
+    playTone(150, 75, 0.07, 'triangle', 0.10);
+    playNoise(0.06, 0.10, 1750, 'bandpass');
   },
-  jump: () => playTone(180, 360, 0.11, 'sine', 0.07),
+  jump: () => {
+    playTone(170, 390, 0.12, 'sine', 0.09);
+    playNoise(0.06, 0.05, 800, 'bandpass');
+  },
+  courage: () => {
+    // Rising tipsy battle-aura chime!
+    playTone(220, 440, 0.28, 'triangle', 0.10, 0.04);
+    playTone(330, 660, 0.30, 'sine', 0.09, 0.09);
+  },
+  round: () => {
+    playTone(110, 52, 0.22, 'triangle', 0.18, 0.00);
+    playTone(330, 330, 0.24, 'sawtooth', 0.08, 0.04);
+    playTone(440, 440, 0.28, 'sawtooth', 0.09, 0.10);
+  },
   bell: () => {
-    playTone(880, 860, 0.45, 'sine', 0.12);
-    playTone(1320, 1300, 0.35, 'triangle', 0.07);
+    playTone(880, 860, 0.48, 'sine', 0.15);
+    playTone(1320, 1300, 0.38, 'triangle', 0.09);
+    playTone(1760, 1740, 0.24, 'sine', 0.05);
   },
-  yell: (basePitch = 130) => {
-    if (muted || !actx) return;
+  yell: (basePitch = 130, short = false) => {
+    if (muted || !actx || !sfxGain) return;
     try {
       const t0 = actx.currentTime;
-      const syllables = 3 + Math.floor(Math.random() * 2);
+      const syllables = short ? 2 : (3 + Math.floor(Math.random() * 2));
       let cur = t0;
       for (let i = 0; i < syllables; i++) {
-        const dur = 0.14 + Math.random() * 0.13;
+        const dur = (short ? 0.10 : 0.14) + Math.random() * (short ? 0.06 : 0.13);
         const o = actx.createOscillator();
         const lfo = actx.createOscillator();
         const lfoGain = actx.createGain();
@@ -1063,12 +1818,10 @@ const sfx = {
         o.frequency.setValueAtTime(pStart, cur);
         o.frequency.linearRampToValueAtTime(pEnd, cur + dur);
 
-        // Slurred drunken vibrato
         lfo.frequency.value = 11 + Math.random() * 8;
         lfoGain.gain.value = 12;
         lfo.connect(lfoGain).connect(o.frequency);
 
-        // Moving vocal vowel formant
         flt.type = 'bandpass';
         flt.Q.value = 3.2;
         const formants = [480, 680, 920, 1250];
@@ -1076,35 +1829,56 @@ const sfx = {
         flt.frequency.linearRampToValueAtTime(formants[(i + 1) % formants.length], cur + dur);
 
         g.gain.setValueAtTime(0.001, cur);
-        g.gain.linearRampToValueAtTime(0.14, cur + 0.03);
+        g.gain.linearRampToValueAtTime(short ? 0.12 : 0.16, cur + 0.025);
         g.gain.exponentialRampToValueAtTime(0.001, cur + dur);
 
-        o.connect(flt).connect(g).connect(actx.destination);
+        o.connect(flt).connect(g).connect(sfxGain);
         o.start(cur); o.stop(cur + dur + 0.01);
         lfo.start(cur); lfo.stop(cur + dur + 0.01);
-        cur += dur * 0.88 + 0.03;
+        cur += dur * 0.88 + 0.025;
       }
-      // Occasional drunken hiccup at the end!
-      if (Math.random() < 0.55) {
+      if (!short && Math.random() < 0.55) {
         const ht = cur + 0.04;
         const ho = actx.createOscillator(), hg = actx.createGain();
         ho.type = 'triangle';
         ho.frequency.setValueAtTime(basePitch * 1.4, ht);
         ho.frequency.exponentialRampToValueAtTime(basePitch * 2.8, ht + 0.07);
-        hg.gain.setValueAtTime(0.11, ht);
+        hg.gain.setValueAtTime(0.12, ht);
         hg.gain.exponentialRampToValueAtTime(0.001, ht + 0.09);
-        ho.connect(hg).connect(actx.destination);
+        ho.connect(hg).connect(sfxGain);
         ho.start(ht); ho.stop(ht + 0.1);
       }
     } catch (e) {}
   },
   ko: () => {
-    playNoise(0.28, 0.28, 300);
-    playTone(150, 28, 0.55, 'sawtooth', 0.18);
-    setTimeout(() => playTone(660, 650, 0.5, 'sine', 0.12), 120);
-    setTimeout(() => playTone(660, 650, 0.6, 'sine', 0.12), 340);
+    // Slow-mo bass drop + glass bottle clink + triple boxing bell!
+    playNoise(0.32, 0.30, 320, 'bandpass', 0.00);
+    playTone(155, 26, 0.65, 'sawtooth', 0.22, 0.00);
+    playTone(95, 24, 0.72, 'sine', 0.26, 0.00);
+    playTone(2480, 2120, 0.16, 'sine', 0.07, 0.05); // bar bottle clink
+    playTone(720, 708, 0.45, 'sine', 0.14, 0.14);
+    playTone(720, 708, 0.45, 'sine', 0.14, 0.34);
+    playTone(720, 702, 0.65, 'sine', 0.15, 0.54);
+  },
+  victory: () => {
+    // Triumphant bar-hero brass fanfare
+    const notes = [[262, 0.00], [330, 0.11], [392, 0.22], [523, 0.34]];
+    for (const [f, d] of notes) {
+      playTone(f, f * 1.005, 0.32, 'sawtooth', 0.09, d);
+      playTone(f * 0.5, f * 0.5, 0.34, 'triangle', 0.11, d);
+    }
+  },
+  defeat: () => {
+    // Hilarious drunken wobbling sad trombone!
+    playTone(294, 277, 0.26, 'sawtooth', 0.11, 0.00);
+    playTone(277, 262, 0.26, 'sawtooth', 0.11, 0.28);
+    playTone(262, 247, 0.26, 'sawtooth', 0.11, 0.56);
+    playTone(247, 196, 0.65, 'sawtooth', 0.12, 0.84);
   }
 };
+
+// Kick off YouTube API loading immediately so fight music is ready when the user clicks "В БОЙ!"
+loadYouTubeAPI();
 
 // ---------- Three.js Renderer, Scene, Lights ----------
 const canvas = $('gl');
@@ -1224,7 +1998,10 @@ function buildStage() {
   // Concrete front curb & foreground green lawn strip
   part(stage, BOX1, lambert(0x8c8a83), 26, 0.22, 0.32, 0, -0.06, 2.75, false, true);
   part(stage, BOX1, lambert(0x4a693d), 44, 0.2, 10, 0, -0.18, 7.6, false, true);
-  part(stage, BOX1, lambert(0x5d5e63), 50, 0.2, 26, 0, -0.16, -15, false, true);
+  // Background ground slabs split around the underground stairwell pit (x: 2.55..6.15, z: -6.2..-2.1)
+  part(stage, BOX1, lambert(0x5d5e63), 27.55, 0.2, 26, -11.225, -0.16, -15, false, true);
+  part(stage, BOX1, lambert(0x5d5e63), 18.85, 0.2, 26,  15.575, -0.16, -15, false, true);
+  part(stage, BOX1, lambert(0x5d5e63), 4.2,   0.2, 22,   4.35,  -0.16, -17, false, true);
 
   // Low foreground trimmed shrubs (like bottom-left and bottom-right of the photo, kept low so fighters stay clear)
   for (const [bx, bz, s] of [[-5.6, 3.2, 0.85], [6.4, 3.1, 0.9], [7.6, 3.2, 0.8]]) {
@@ -1232,29 +2009,25 @@ function buildStage() {
   }
 
   // 2. Midground trimmed dark-green hedge behind left side of walkway
-  part(stage, BOX1, lambert(0x2c4727), 9.6, 1.35, 1.35, -6.2, 0.67, -3.25, true, true);
-  for (let i = -10.5; i <= -1.8; i += 0.95) {
+  part(stage, BOX1, lambert(0x2c4727), 8.6, 1.35, 1.35, -6.1, 0.67, -3.25, true, true);
+  for (let i = -10.2; i <= -2.1; i += 0.95) {
     part(stage, DODEC, lambert(i % 2 ? 0x35572e : 0x284223), 1.15, 0.95, 1.1, i, 1.25 + (hash(i * 10 | 0, 2) % 3) * 0.08, -3.25, false, true);
   }
 
-  // 3. Iconic Wide Concrete Staircase + Metallic Handrails + Right Ramp (center-right)
+  // 3. Iconic Wide Concrete Staircase UP + Metallic Handrails (center)
   const stairs = new THREE.Group();
-  stairs.position.set(1.2, 0, -2.55);
+  stairs.position.set(0.45, 0, -2.55);
   stage.add(stairs);
   const stepMat = lambert(0x8a877f);
   const stepDark = lambert(0x6e6c66);
   for (let s = 0; s < 10; s++) {
-    part(stairs, BOX1, s % 2 ? stepMat : stepDark, 3.8, 0.22, 0.42, 0, 0.11 + s * 0.20, -s * 0.34, true, true);
+    part(stairs, BOX1, s % 2 ? stepMat : stepDark, 3.5, 0.22, 0.42, 0, 0.11 + s * 0.20, -s * 0.34, true, true);
   }
-  // Upper terrace landing behind stairs
-  part(stairs, BOX1, lambert(0x9a978f), 11.5, 2.0, 4.6, 2.2, 1.0, -5.6, false, true);
-  // Retaining wall & concrete ramp on the right of the stairs
-  part(stairs, BOX1, lambert(0xa6a39a), 6.2, 1.15, 0.45, 5.1, 0.57, -0.35, true, true);
-  const ramp = part(stairs, BOX1, lambert(0x9c9990), 4.6, 0.25, 1.1, 3.7, 0.95, -1.5, true, true);
-  ramp.rotation.z = -0.38;
-  // Metallic handrails along the stairs & ramp
+  // Upper terrace landing behind the ascending stairs (stops before the underground stairwell)
+  part(stairs, BOX1, lambert(0x9a978f), 6.2, 2.0, 4.6, -1.15, 1.0, -5.6, false, true);
+  // Metallic handrails along the ascending stairs
   const railMat = lambert(0xcfd4dc);
-  for (const rx of [-1.85, 1.85]) {
+  for (const rx of [-1.70, 1.70]) {
     const rail = part(stairs, BOX1, railMat, 0.07, 0.07, 3.9, rx, 1.68, -1.65, false, false);
     rail.rotation.x = 0.52;
     for (let p = 0; p <= 3; p++) {
@@ -1262,10 +2035,209 @@ function buildStage() {
     }
   }
 
-  // Cute Low-Poly parked electric scooter by the stairs (just like in the photo!)
+  // 3B. Underground Basement Staircase DOWN (right of the main stairs) + Backlit "BIRJA²" Sign!
+  function makeBirjaSignTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 420;
+    const ctx = c.getContext('2d');
+
+    // Warm sunlit travertine limestone wall with diagonal shadow & subtle block seams (matching reference!)
+    const bgGrad = ctx.createLinearGradient(0, 0, 960, 420);
+    bgGrad.addColorStop(0.0, '#c89b66');
+    bgGrad.addColorStop(0.45, '#be9361');
+    bgGrad.addColorStop(0.54, '#92857a');
+    bgGrad.addColorStop(1.0, '#786e66');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Subtle porous limestone grain
+    for (let i = 0; i < 4200; i++) {
+      const gx = (hash(i, 11) % 1024);
+      const gy = (hash(i, 23) % 420);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(60,38,20,0.08)' : 'rgba(255,235,205,0.07)';
+      ctx.fillRect(gx, gy, 2 + (i % 3), 2);
+    }
+    // Stone tile block joints
+    ctx.strokeStyle = 'rgba(58, 42, 28, 0.28)';
+    ctx.lineWidth = 2;
+    for (const sx of [235, 495, 760]) {
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, 420); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0, 148); ctx.lineTo(1024, 148); ctx.stroke();
+
+    // Angled metal cornice / ceiling overhang on top-right (like in the photo)
+    ctx.fillStyle = '#c8c4be';
+    ctx.beginPath();
+    ctx.moveTo(645, 0); ctx.lineTo(1024, 0); ctx.lineTo(1024, 118); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#6f655c';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(645, 0); ctx.lineTo(1024, 118); ctx.stroke();
+
+    // Helper to draw stylized hand-carved "BIRJA" letter paths (with Georgian curly "J"!)
+    function traceBirjaLetters() {
+      // B
+      ctx.beginPath();
+      ctx.moveTo(116, 178); ctx.lineTo(116, 338);
+      ctx.moveTo(116, 182); ctx.bezierCurveTo(212, 168, 220, 242, 134, 254);
+      ctx.bezierCurveTo(234, 256, 232, 344, 116, 336);
+      ctx.stroke();
+
+      // I
+      ctx.beginPath();
+      ctx.moveTo(292, 176); ctx.quadraticCurveTo(288, 260, 292, 346);
+      ctx.stroke();
+
+      // R
+      ctx.beginPath();
+      ctx.moveTo(378, 176); ctx.lineTo(378, 338);
+      ctx.moveTo(378, 180); ctx.bezierCurveTo(476, 172, 474, 256, 384, 258);
+      ctx.lineTo(466, 330);
+      ctx.stroke();
+
+      // J (signature Georgian-inspired curled loop at top + sweeping hook at bottom!)
+      ctx.beginPath();
+      ctx.moveTo(558, 176);
+      ctx.bezierCurveTo(518, 178, 524, 146, 566, 148);
+      ctx.bezierCurveTo(604, 150, 622, 142, 628, 140);
+      ctx.lineTo(628, 292);
+      ctx.bezierCurveTo(628, 348, 540, 348, 528, 314);
+      ctx.stroke();
+
+      // A (stylized narrow hand-drawn A without heavy crossbar, matching reference!)
+      ctx.beginPath();
+      ctx.moveTo(698, 344);
+      ctx.quadraticCurveTo(726, 242, 748, 184);
+      ctx.quadraticCurveTo(776, 246, 804, 344);
+      ctx.stroke();
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Warm golden-white backlit LED halo behind BIRJA
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 224, 138, 0.98)';
+    ctx.shadowBlur = 42;
+    ctx.strokeStyle = '#fff5d1';
+    ctx.lineWidth = 40;
+    traceBirjaLetters();
+    ctx.shadowColor = 'rgba(255, 198, 92, 0.95)';
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = '#fffbe8';
+    ctx.lineWidth = 34;
+    traceBirjaLetters();
+    ctx.restore();
+
+    // Dark textured bronze/brown solid raised letters on top of the halo
+    ctx.strokeStyle = '#4e3c2f';
+    ctx.lineWidth = 26;
+    traceBirjaLetters();
+    ctx.strokeStyle = '#654f3d';
+    ctx.lineWidth = 14;
+    traceBirjaLetters();
+
+    // Bright Neon RED superscript "2" at top-right (BIRJA²)
+    function traceTwo() {
+      ctx.beginPath();
+      ctx.moveTo(816, 118);
+      ctx.bezierCurveTo(812, 84, 876, 78, 874, 112);
+      ctx.bezierCurveTo(872, 138, 802, 152, 800, 174);
+      ctx.lineTo(892, 166);
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 32, 42, 0.98)';
+    ctx.shadowBlur = 34;
+    ctx.strokeStyle = '#ff202b';
+    ctx.lineWidth = 26;
+    traceTwo();
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#ff6b6b';
+    ctx.lineWidth = 14;
+    traceTwo();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffecec';
+    ctx.lineWidth = 5;
+    traceTwo();
+    ctx.restore();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+
+  const downStairs = new THREE.Group();
+  downStairs.position.set(4.35, 0, -2.45);
+  stage.add(downStairs);
+
+  // 9 concrete steps descending into the underground floor!
+  const downTread = lambert(0xa09d95);
+  const downRiser = lambert(0x63615b);
+  for (let s = 0; s < 9; s++) {
+    part(downStairs, BOX1, s % 2 ? downTread : downRiser, 3.2, 0.22, 0.42, 0, -0.11 - s * 0.19, -s * 0.34, false, true);
+  }
+  // Basement floor landing at the bottom of the stairs
+  part(downStairs, BOX1, lambert(0x4b4a48), 3.6, 0.20, 2.2, 0, -1.82, -3.55, false, true);
+  // Concrete retaining side walls lining the underground stairwell pit
+  const pitWallMat = lambert(0x8f8c84);
+  part(downStairs, BOX1, pitWallMat, 0.36, 2.6, 3.9, -1.78, -0.92, -1.80, true, true);
+  part(downStairs, BOX1, pitWallMat, 0.36, 2.6, 3.9,  1.78, -0.92, -1.80, true, true);
+  // Low concrete coping curbs flanking the descending stairs at street level
+  part(downStairs, BOX1, lambert(0xa6a39a), 0.42, 0.38, 3.6, -1.78, 0.19, -1.65, true, true);
+  part(downStairs, BOX1, lambert(0xa6a39a), 0.42, 0.38, 3.6,  1.78, 0.19, -1.65, true, true);
+  // Matching metallic handrails sloping DOWN into the basement!
+  for (const rx of [-1.52, 1.52]) {
+    const dRail = part(downStairs, BOX1, railMat, 0.07, 0.07, 3.7, rx, 0.12, -1.65, false, false);
+    dRail.rotation.x = -0.50;
+    for (let p = 0; p <= 3; p++) {
+      part(downStairs, CYL6, railMat, 0.06, 0.9, 0.06, rx, 0.45 - p * 0.56, -0.15 - p * 1.02, false, false);
+    }
+  }
+  // Upper safety wall along the far right outer edge
+  part(downStairs, BOX1, lambert(0xa6a39a), 3.4, 0.95, 0.42, 3.55, 0.47, -0.35, true, true);
+
+  // Underground "BIRJA²" Bar Portal Wall & Glowing Backlit Sign directly over the basement doorway!
+  const travertineMat = lambert(0xb59167);
+  // Main stone entrance facade rising from basement floor (-1.8) up to y = 3.75
+  part(downStairs, BOX1, travertineMat, 4.2, 5.6, 0.55, 0, 0.95, -3.55, true, true);
+  // Recessed dark basement bar doorway with warm glowing glass door below street level
+  part(downStairs, BOX1, lambert(0x1b1719), 2.35, 2.35, 0.35, 0, -0.62, -3.26, false, false);
+  part(downStairs, BOX1, lambert(0xff9e44, { emissive: 0xff6e24, emissiveIntensity: 1.25 }), 1.55, 1.95, 0.12, 0, -0.78, -3.14, false, false);
+  // Dark overhanging doorway lintel
+  part(downStairs, BOX1, lambert(0x231f22), 2.8, 0.22, 0.55, 0, 0.62, -3.18, true, false);
+
+  // Backlit "BIRJA²" Signboard mounted prominently on the warm stone wall above the underground stairs!
+  const birjaTex = makeBirjaSignTexture();
+  const birjaSignMat = new THREE.MeshStandardMaterial({
+    map: birjaTex,
+    emissiveMap: birjaTex,
+    emissive: new THREE.Color(0xffe0b2),
+    emissiveIntensity: 0.78,
+    roughness: 0.62,
+    metalness: 0.05
+  });
+  const birjaBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.85, 1.58), birjaSignMat);
+  birjaBoard.position.set(0, 2.08, -3.24);
+  downStairs.add(birjaBoard);
+  // Sleek thin dark bronze frame around the sign wall panel
+  part(downStairs, BOX1, lambert(0x2e2620), 3.98, 0.08, 0.12, 0, 2.90, -3.26, false, false);
+  part(downStairs, BOX1, lambert(0x2e2620), 3.98, 0.08, 0.12, 0, 1.26, -3.26, false, false);
+
+  // Warm amber + subtle red glow illuminating the underground BIRJA² stairs
+  const birjaGlow = new THREE.PointLight(0xffaa52, 2.5, 9.5, 1.5);
+  birjaGlow.position.set(4.35, 1.65, -4.75);
+  stage.add(birjaGlow);
+  const birjaRedGlow = new THREE.PointLight(0xff2e3b, 1.2, 4.8, 1.6);
+  birjaRedGlow.position.set(5.75, 2.45, -5.15);
+  stage.add(birjaRedGlow);
+
+  // Cute Low-Poly parked electric scooter by the stairs (nudged left of ascending stairs so both staircases stay clear!)
   const scoot = new THREE.Group();
-  scoot.position.set(3.55, 0, -2.55);
-  scoot.rotation.y = -0.45;
+  scoot.position.set(-1.75, 0, -2.42);
+  scoot.rotation.y = 0.42;
   part(scoot, BOX1, lambert(0x23262c), 0.16, 0.06, 0.72, 0, 0.11, 0, true, false);
   const stem = part(scoot, CYL6, lambert(0x2c3038), 0.05, 0.92, 0.05, 0, 0.55, 0.28, false, false);
   stem.rotation.x = -0.16;
@@ -1274,9 +2246,9 @@ function buildStage() {
   part(scoot, CYL8, lambert(0x16181d), 0.18, 0.06, 0.18, 0, 0.09,  0.30, false, false).rotation.z = Math.PI / 2;
   stage.add(scoot);
 
-  // Warm cozy "БАР" entrance canopy & glowing amber sign at top of the stairs
+  // Warm cozy upper entrance canopy & glowing amber sign at top of the ascending stairs
   const barEntry = new THREE.Group();
-  barEntry.position.set(0.4, 2.0, -5.8);
+  barEntry.position.set(0.45, 2.0, -5.8);
   part(barEntry, BOX1, lambert(0x221d20), 2.8, 2.2, 0.6, 0, 1.1, 0, false, false);
   part(barEntry, BOX1, lambert(0xffb55a, { emissive: 0xff8c2b, emissiveIntensity: 1.15 }), 1.5, 1.45, 0.12, 0, 0.85, 0.32, false, false);
   part(barEntry, BOX1, lambert(0x1a171c), 2.3, 0.48, 0.18, 0, 1.98, 0.36, false, false);
@@ -1317,9 +2289,9 @@ function buildStage() {
   }
   stage.add(darkTower);
 
-  // (C) Center-Right Iconic Towering White Vertical-Fin Skyscraper
+  // (C) Center-Right Iconic Towering White Vertical-Fin Skyscraper (set back cleanly behind BIRJA² stairwell!)
   const whiteTower = new THREE.Group();
-  whiteTower.position.set(4.5, 0, -9.8);
+  whiteTower.position.set(4.6, 0, -12.4);
   whiteTower.rotation.y = -0.14;
   const glassMat = lambert(0x475c6e, { emissive: 0x283a4a, emissiveIntensity: 0.32 });
   const finMat = lambert(0xe8eaef);
@@ -1350,7 +2322,7 @@ function buildStage() {
   }
   stage.add(rightTower);
 
-  // 5. Lush Green Tbilisi Plane/Sycamore Street Trees (framing the arena without blocking the fight!)
+  // 5. Lush Green Tbilisi Plane/Sycamore Street Trees (framing the arena without blocking the BIRJA² sign!)
   function makeTree(x, z, scale = 1.0) {
     const t = new THREE.Group();
     t.position.set(x, 0, z);
@@ -1369,13 +2341,13 @@ function buildStage() {
   }
   makeTree(-9.0, -3.5, 1.35);
   makeTree(-6.2, -4.7, 1.20);
-  makeTree(-1.8, -4.5, 1.00);
-  makeTree(6.8, -3.8, 1.15);
-  makeTree(9.6, -2.9, 1.30);
+  makeTree(-2.2, -4.6, 0.96);
+  makeTree(7.7, -4.0, 1.15);
+  makeTree(10.2, -2.9, 1.30);
 
-  // 6. Modern Dark-Grey Curved Streetlamp on the Right (matches the dark pole in the photo!)
+  // 6. Modern Dark-Grey Curved Streetlamp on the Right (shifted slightly right so BIRJA² sign is unobstructed)
   const lamp = new THREE.Group();
-  lamp.position.set(5.1, 0, 1.65);
+  lamp.position.set(6.45, 0, 1.65);
   const poleMat = lambert(0x23252a);
   part(lamp, CYL8, poleMat, 0.28, 1.6, 0.28, 0, 0.8, 0, true, false);
   part(lamp, CYL8, poleMat, 0.16, 4.8, 0.16, 0, 3.8, 0, false, false);
@@ -2135,7 +3107,7 @@ function resetRound(fullMatch = false) {
   gameMode = 'intro';
   phaseT = 1.55;
   showBanner(`РАУНД ${roundNum}`, `${p1.def.name} VS ${p2.def.name}`, 1.15);
-  sfx.bell();
+  sfx.round();
   updateFightHud(true);
 }
 
@@ -2153,6 +3125,7 @@ function startYell(f, opp) {
   f.kickCombo = 0;
   setFighterTag(f, 'КУРАЖ! (+25% УРОН)', 1.6);
   sfx.yell(f.def ? f.def.voicePitch : 135);
+  sfx.courage();
 
   // Loud drunken roar right in opponent's face startles them slightly!
   const dist = Math.abs(f.x - opp.x);
@@ -2197,7 +3170,7 @@ function startAttack(f, kind, downHeld) {
   if (f.grounded) f.vx = f.facing * mv.lunge * 2.15 * f.def.speedMult;
   f.leanVel += (kind === 'kick' ? -3.4 : 2.8);
   f.tieVel += (Math.random() - 0.5) * 8 + 4.5;
-  sfx.whoosh(kind === 'kick');
+  sfx.whoosh(kind === 'kick', f.def ? f.def.id : '');
 }
 
 function resolveHit(atk, def, moveKey) {
@@ -2279,7 +3252,7 @@ function resolveHit(atk, def, moveKey) {
     hitstopT = heavy ? 0.09 : 0.05;
     shakeAmt = Math.max(shakeAmt, mv.shake);
     shakeT = Math.max(shakeT, heavy ? 0.26 : 0.14);
-    sfx.hit(heavy);
+    sfx.hit(heavy, atk.def ? atk.def.id : '');
   }
 }
 
@@ -2434,7 +3407,9 @@ function stepFighter(f, opp, ctrl, dt) {
           const sp = (holdingFwd ? 3.9 : 3.0) * f.def.speedMult;
           f.vx = moveX * sp;
           f.state = 'walk';
+          const prevPhase = Math.floor(f.walkAnim / Math.PI);
           f.walkAnim += dt * 7.2 * f.def.speedMult * Math.sign(moveX * f.facing);
+          if (Math.floor(f.walkAnim / Math.PI) !== prevPhase) sfx.step(f.def.id);
         } else {
           f.vx *= Math.exp(-dt * 11);
           f.state = 'idle';
@@ -2466,6 +3441,7 @@ function stepFighter(f, opp, ctrl, dt) {
       f.vy = 0;
       f.grounded = true;
       f.leanVel += 2.2; // wobbly landing!
+      sfx.land();
       if (f.state === 'attack' && (f.move === 'airkick' || f.move === 'airpunch')) { f.state = 'idle'; f.move = null; }
     }
   }
@@ -2888,11 +3864,11 @@ function renderRoster() {
       if (pickingSlot === 1) {
         selectedP1 = ch.id;
         setFighterChar(p1, selectedP1);
-        sfx.yell(p1.def.voicePitch);
+        sfx.charPick(p1.def);
       } else {
         selectedP2 = ch.id;
         setFighterChar(p2, selectedP2);
-        sfx.yell(p2.def.voicePitch);
+        sfx.charPick(p2.def);
       }
       renderRoster();
     });
@@ -2928,16 +3904,19 @@ function openCharacterSelect() {
   setFighterChar(p2, selectedP2);
   resetCameraView();
   renderRoster();
+  setMusicMode('metal');
 }
 
 function startMatchFromSelect() {
   unlockAudio();
+  sfx.fightStart();
   $('selectOverlay').classList.add('hidden');
   $('fightHud').classList.remove('hidden-hud');
   $('overlay').classList.add('hidden');
   setFighterChar(p1, selectedP1);
   setFighterChar(p2, selectedP2);
   resetCameraView();
+  setMusicMode('fight', true);
   resetRound(true);
   window.focus();
 }
@@ -2947,18 +3926,23 @@ function setOverlay(mode) {
   ov.classList.toggle('hidden', mode !== 'pause' && mode !== 'matchEnd');
   $('oMoves').style.display = mode === 'pause' ? '' : 'none';
   if (mode === 'pause') {
+    setMusicDucked(true);
     $('oTitle').textContent = 'ПЕРЕКУР (ПАУЗА)';
     $('oText').textContent = `Раунд ${roundNum} · ${p1.def.name} ${p1.wins} : ${p2.wins} ${p2.def.name}`;
     $('oHint').textContent = 'Нажми P / Esc или кнопку ниже, чтобы продолжить разборку.';
     $('oBtn').textContent = 'ПРОДОЛЖИТЬ';
   } else if (mode === 'matchEnd') {
+    setMusicDucked(true);
     const won = p1.wins > p2.wins;
+    if (won) sfx.victory(); else sfx.defeat();
     $('oTitle').textContent = won ? 'ПОБЕДА!' : 'ПОРА ДОМОЙ...';
     $('oText').textContent = won
       ? `${p1.def.name} победил со счётом ${p1.wins}:${p2.wins}! Уважение восстановлено.`
       : `${p2.def.name} оказался крепче (${p2.wins}:${p1.wins}). Но реванш никто не отменял!`;
     $('oHint').textContent = 'Совет: крикни на E для «Куража» (+25% урона), бей серию Q-Q-Q рукой или подсечку ↓+W ногой!';
     $('oBtn').textContent = 'РЕВАНШ';
+  } else {
+    setMusicDucked(false);
   }
 }
 
@@ -3085,8 +4069,41 @@ const KEYMAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'
 };
 
-$('tabP1').addEventListener('click', () => { pickingSlot = 1; renderRoster(); });
-$('tabP2').addEventListener('click', () => { pickingSlot = 2; renderRoster(); });
+// Auto-unlock hardcore metal on the very first user gesture anywhere if browser suspended AudioContext on load
+function onFirstGesture() {
+  unlockAudio();
+  if (actx && actx.state === 'running') {
+    removeEventListener('pointerdown', onFirstGesture, true);
+    removeEventListener('keydown', onFirstGesture, true);
+    removeEventListener('touchstart', onFirstGesture, true);
+  }
+}
+addEventListener('pointerdown', onFirstGesture, true);
+addEventListener('keydown', onFirstGesture, true);
+addEventListener('touchstart', onFirstGesture, true);
+
+function toggleMusic() {
+  unlockAudio();
+  if (muted) {
+    muted = false;
+    musicMuted = false;
+    $('btnSnd').textContent = '🔊';
+  } else {
+    musicMuted = !musicMuted;
+  }
+  if (!musicMuted) {
+    if (musicMode === 'metal') startMetalLoop();
+    else if (musicMode === 'fight') setMusicMode('fight', false);
+  } else {
+    stopMetalLoop();
+    stopNightFallback();
+    if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+  }
+  syncAudioGains();
+}
+
+$('tabP1').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); pickingSlot = 1; renderRoster(); });
+$('tabP2').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); pickingSlot = 2; renderRoster(); });
 $('btnRand').addEventListener('click', () => {
   unlockAudio();
   const i1 = Math.floor(Math.random() * ROSTER.length);
@@ -3100,25 +4117,46 @@ $('btnRand').addEventListener('click', () => {
   renderRoster();
 });
 $('btnStartFight').addEventListener('click', startMatchFromSelect);
-$('oSelectBtn').addEventListener('click', () => { unlockAudio(); openCharacterSelect(); });
+$('oSelectBtn').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); openCharacterSelect(); });
 
 $('oBtn').addEventListener('click', () => {
   unlockAudio();
+  sfx.uiClick();
   if (gameMode === 'pause') {
     gameMode = 'fight';
     setOverlay('play');
   } else {
     setOverlay('play');
+    setMusicMode('fight', true);
     resetRound(true);
   }
   window.focus();
 });
 
-$('btnResetCam').addEventListener('click', () => { unlockAudio(); resetCameraView(); });
+$('btnResetCam').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); resetCameraView(); });
+$('btnMusic').addEventListener('click', toggleMusic);
+$('musicPill').addEventListener('click', () => {
+  // If audio is still suspended on load, first click unlocks and starts metal instead of muting!
+  if (!muted && !musicMuted && actx && actx.state === 'suspended') {
+    unlockAudio();
+    return;
+  }
+  toggleMusic();
+});
 $('btnSnd').addEventListener('click', () => {
   unlockAudio();
   muted = !muted;
   $('btnSnd').textContent = muted ? '🔇' : '🔊';
+  $('btnSnd').classList.toggle('muted-btn', muted);
+  if (muted) {
+    stopMetalLoop();
+    stopNightFallback();
+    if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+  } else if (!musicMuted) {
+    if (musicMode === 'metal') startMetalLoop();
+    else if (musicMode === 'fight') setMusicMode('fight', false);
+  }
+  syncAudioGains();
 });
 $('btnQual').addEventListener('click', () => {
   highQuality = !highQuality;
@@ -3130,20 +4168,24 @@ $('btnQual').addEventListener('click', () => {
 });
 $('btnPause').addEventListener('click', () => {
   unlockAudio();
+  sfx.uiClick();
   if (gameMode === 'fight') { gameMode = 'pause'; setOverlay('pause'); }
   else if (gameMode === 'pause') { gameMode = 'fight'; setOverlay('play'); }
 });
 
 addEventListener('keydown', e => {
   unlockAudio();
+  if (e.code === 'KeyM' && !e.repeat) { toggleMusic(); return; }
+  if (e.code === 'KeyV' && !e.repeat) { $('btnSnd').click(); return; }
+
   if (gameMode === 'title') {
     if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.repeat) {
       e.preventDefault();
       const curId = pickingSlot === 1 ? selectedP1 : selectedP2;
       const idx = ROSTER.findIndex(c => c.id === curId);
       const next = ROSTER[(idx + (e.code === 'ArrowRight' ? 1 : -1) + ROSTER.length) % ROSTER.length];
-      if (pickingSlot === 1) { selectedP1 = next.id; setFighterChar(p1, selectedP1); }
-      else { selectedP2 = next.id; setFighterChar(p2, selectedP2); }
+      if (pickingSlot === 1) { selectedP1 = next.id; setFighterChar(p1, selectedP1); sfx.charPick(p1.def); }
+      else { selectedP2 = next.id; setFighterChar(p2, selectedP2); sfx.charPick(p2.def); }
       renderRoster();
     } else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
       e.preventDefault();
@@ -3173,7 +4215,6 @@ addEventListener('keydown', e => {
     }
   }
   else if (e.code === 'KeyR' && !e.repeat) resetCameraView();
-  else if (e.code === 'KeyV' && !e.repeat) $('btnSnd').click();
   else if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
     if (gameMode === 'fight') { gameMode = 'pause'; setOverlay('pause'); }
     else if (gameMode === 'pause') { gameMode = 'fight'; setOverlay('play'); }
