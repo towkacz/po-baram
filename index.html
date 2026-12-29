@@ -374,6 +374,259 @@
   }
   .btn-primary:hover { filter: brightness(1.06); }
   .btn-primary:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cream);
+    font-family: 'Russo One', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-secondary:hover { background: rgba(255, 207, 77, 0.18); }
+  .btn-secondary:active { transform: scale(0.96); }
+  .overlay-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- Tekken-style Live 3D Character Select ---------- */
+  #fightHud.hidden-hud { display: none; }
+
+  #selectOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #selectOverlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+  }
+
+  #selectTop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    pointer-events: none;
+  }
+  #selectTop h1 {
+    margin: 0;
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(24px, 5vw, 40px);
+    letter-spacing: 0.07em;
+    color: var(--gold);
+    text-shadow: 0 4px 0 var(--crimson), 0 10px 26px rgba(0, 0, 0, 0.72);
+    text-transform: uppercase;
+  }
+  #vsStrip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(18, 20, 28, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 207, 77, 0.34);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(12px, 2vw, 15px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  }
+  #vsP1Name { color: var(--gold); }
+  #vsMid { color: var(--red); font-size: 0.9em; letter-spacing: 0.1em; }
+  #vsP2Name { color: #ff8e84; }
+
+  #selectDock {
+    width: min(100%, 880px);
+    margin: 0 auto;
+    background: rgba(18, 20, 28, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 207, 77, 0.34);
+    border-radius: 18px;
+    padding: 12px 14px 12px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sel-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sel-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sel-tab {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-family: 'Russo One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .sel-tab.active-p1 {
+    background: rgba(255, 207, 77, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .sel-tab.active-p2 {
+    background: rgba(232, 67, 56, 0.24);
+    border-color: #ff7a70;
+    color: #ffb2aa;
+  }
+  .sel-ctrl-hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  #rosterGrid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .char-card {
+    position: relative;
+    appearance: none;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 9px 7px 8px;
+    color: var(--cream);
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .char-card:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.10);
+  }
+  .char-card.sel-p1 {
+    border-color: var(--gold);
+    background: rgba(255, 207, 77, 0.16);
+    box-shadow: 0 0 18px rgba(255, 207, 77, 0.22);
+  }
+  .char-card.sel-p2 {
+    border-color: #ff6e63;
+    background: rgba(232, 67, 56, 0.15);
+  }
+  .char-card.sel-p1.sel-p2 {
+    border-color: var(--gold);
+    box-shadow: inset 0 0 0 2px #ff6e63;
+  }
+  .char-ico {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .char-name {
+    font-family: 'Russo One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .char-trait {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  .char-badges {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .cbadge {
+    font-family: 'Russo One', sans-serif;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    line-height: 1.3;
+  }
+  .cbadge.p1 { background: var(--gold); color: #1a1410; }
+  .cbadge.p2 { background: var(--red); color: #fff; margin-left: auto; }
+
+  .sel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #charDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 210px;
+  }
+  #charBio {
+    font-size: 12px;
+    color: var(--cream);
+    line-height: 1.3;
+  }
+  #charStats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  #charStats b { color: var(--gold); }
+
+  @media (max-width: 720px) {
+    #rosterGrid {
+      grid-template-columns: repeat(5, minmax(92px, 1fr));
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .sel-ctrl-hint { display: none; }
+    #selectDock { padding: 10px; gap: 8px; }
+    #charDetail { min-width: 100%; }
+    .sel-footer { justify-content: center; }
+    #btnStartFight { width: 100%; padding: 11px 16px; font-size: 14px; }
+  }
 
   /* ---------- Floating Drunken Speech Bubbles ---------- */
   .speech-bubble {
@@ -539,10 +792,10 @@
   <canvas id="gl"></canvas>
   <div id="flash"></div>
 
-  <header id="fightHud" aria-label="Панель боя">
+  <header id="fightHud" class="hidden-hud" aria-label="Панель боя">
     <div class="fighter-bar p1">
       <div class="fighter-meta">
-        <span class="fname">ВАСЯ «ПЯТНИЦА»</span>
+        <span class="fname" id="p1Name">АЙТИШНИК</span>
         <div class="rounds">
           <span class="rdot" id="p1r1"></span>
           <span class="rdot" id="p1r2"></span>
@@ -562,7 +815,7 @@
 
     <div class="fighter-bar p2">
       <div class="fighter-meta">
-        <span class="fname">ТОЛИК «ЕЩЁ ОДНУ»</span>
+        <span class="fname" id="p2Name">КРИПТАН</span>
         <div class="rounds">
           <span class="rdot" id="p2r1"></span>
           <span class="rdot" id="p2r2"></span>
@@ -593,22 +846,53 @@
     <div id="bannerSub">ПРИГОТОВИЛИСЬ</div>
   </div>
 
-  <div id="overlay">
+  <section id="selectOverlay" aria-label="Выбор бойцов">
+    <div id="selectTop">
+      <h1>ПО БАРАМ</h1>
+      <div id="vsStrip">
+        <span id="vsP1Name">АЙТИШНИК</span>
+        <span id="vsMid">VS</span>
+        <span id="vsP2Name">КРИПТАН</span>
+      </div>
+    </div>
+
+    <div id="selectDock">
+      <div class="sel-bar">
+        <div class="sel-tabs">
+          <button id="tabP1" class="sel-tab active-p1" type="button">ТВОЙ БОЕЦ (P1)</button>
+          <button id="tabP2" class="sel-tab" type="button">СОПЕРНИК (P2)</button>
+          <button id="btnRand" class="sel-tab" type="button">🎲 СЛУЧАЙНЫЙ</button>
+        </div>
+        <span class="sel-ctrl-hint">Стрелки — ход/прыжок/присед · <b>Q</b> рука · <b>W</b> нога · <b>E</b> крик</span>
+      </div>
+
+      <div id="rosterGrid" role="listbox" aria-label="Персонажи"></div>
+
+      <div class="sel-footer">
+        <div id="charDetail">
+          <div id="charBio"></div>
+          <div id="charStats"></div>
+        </div>
+        <button id="btnStartFight" class="btn-primary" type="button">В БОЙ!</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="overlay" class="hidden">
     <div class="card">
       <h1 id="oTitle">ПО БАРАМ</h1>
-      <p id="oText" class="tagline">
-        Вечерний променад у выхода из бара. Два слегка нетрезвых и неряшливых завсегдатая решили выяснить, кто кого уважает — в лучших традициях 3D-файтингов!
-      </p>
+      <p id="oText" class="tagline"></p>
       <div id="oMoves" class="moves">
         <div class="move-item"><b>Стрелки ← → ↑ ↓</b>Ходьба, блок (назад), прыжок и присед</div>
         <div class="move-item"><b>Q · Удар рукой</b>Серия 1–2–3: тычок → оплеуха → мельница</div>
         <div class="move-item"><b>W · Удар ногой</b>Пыр, разворот, ↓+W подсечка, ↑+W в прыжке</div>
         <div class="move-item"><b>E · Пьяный крик</b>Невнятный ор + кураж (+25% к удару!)</div>
       </div>
-      <p id="oHint" class="hint">
-        Мышь + колёсико — крутить и приближать 3D-камеру · R / двойной клик — сброс ракурса · P — пауза.
-      </p>
-      <button id="oBtn" class="btn-primary">ВЫЙТИ РАЗ НА РАЗ</button>
+      <p id="oHint" class="hint"></p>
+      <div class="overlay-actions">
+        <button id="oBtn" class="btn-primary">ПРОДОЛЖИТЬ</button>
+        <button id="oSelectBtn" class="btn-secondary" type="button">ВЫБРАТЬ БОЙЦОВ</button>
+      </div>
     </div>
   </div>
 
@@ -1146,19 +1430,118 @@ const TORSO_LATHE = new THREE.LatheGeometry([
 ], 18);
 TORSO_LATHE.computeVertexNormals();
 
-function makeFighterMesh(cfg) {
+// ---------- 5-Character Roster ----------
+const ROSTER = [
+  {
+    id: 'itguy',
+    name: 'АЙТИШНИК',
+    icon: '🎒',
+    trait: 'Высокий · Рюкзак',
+    bio: 'Высокий худой сеньор в очках, с длинными волосами, пёстрой одеждой и рюкзаком с ноутбуком.',
+    scaleY: 1.13, scaleXZ: 0.85,
+    maxHp: 95, dmgMult: 0.98, speedMult: 1.07, rangeMult: 1.12, jumpMult: 1.04,
+    voicePitch: 150,
+    statsText: { hp: 95, pow: '★★★☆☆', spd: '★★★★☆', rng: '★★★★★' },
+    skin: 0xf4cfb2, hair: 0x563924,
+    yells: [
+      'ЭЭЭ... У МЕНЯ ПРОД УПАААЛ!',
+      'СЛЫШЬ, ТЫ ВООБЩЕ СЕНЬОООР?! ИК!',
+      'ДЕПЛОЙ В ПЯТНИЦУ — ЭТО СВЯТОЕ!',
+      'ЫЫЫ... ЭТО НЕ БАГ, А ФИЧА!'
+    ]
+  },
+  {
+    id: 'crypto',
+    name: 'КРИПТАН',
+    icon: '🕶️',
+    trait: 'Пухлый · Пафос',
+    bio: 'Невысокий пухлый криптоинвестор в чёрных очках, с короткой стрижкой, золотой цепью и пафосным стилем.',
+    scaleY: 0.86, scaleXZ: 1.24,
+    maxHp: 118, dmgMult: 1.15, speedMult: 0.90, rangeMult: 0.94, jumpMult: 0.93,
+    voicePitch: 96,
+    statsText: { hp: 118, pow: '★★★★★', spd: '★★☆☆☆', rng: '★★★☆☆' },
+    skin: 0xebb994, hair: 0x252120,
+    yells: [
+      'ТУ ЗЕ МУУУН, БРАТАН! ИК!',
+      'ЭЭЭ, Я НА БИТКЕ ПОДНЯЯЯЛСЯ!',
+      'НЕ ПРОДАВАЙ, ХОДЛИ... ЫЫЫ!',
+      'СЛЫШЬ, ТЫ КТО ПО РЫНКУ?!'
+    ]
+  },
+  {
+    id: 'barista',
+    name: 'БАРИСТА',
+    icon: '🍵',
+    trait: 'Быстрая · Япония',
+    bio: 'Невысокая девушка в широких японских штанах и хаори — ловко уходит от ударов и засыпает сериями.',
+    scaleY: 0.90, scaleXZ: 0.88,
+    maxHp: 94, dmgMult: 0.96, speedMult: 1.16, rangeMult: 0.97, jumpMult: 1.08,
+    voicePitch: 215,
+    statsText: { hp: 94, pow: '★★★☆☆', spd: '★★★★★', rng: '★★★☆☆' },
+    skin: 0xf7d6bf, hair: 0x1d1b22,
+    yells: [
+      'ЭТО НЕ ЛАТТЕ, ЭТО РАААФ! ИК!',
+      'НА ОВСЯНОМ ИЛИ КОКОСОВОМ?!',
+      'ЗЕРНО ПЕРЕЖАРИЛИ... ЫЫЫ!',
+      'АРИГАТО... ИК... ИДИ СЮДА!'
+    ]
+  },
+  {
+    id: 'glamour',
+    name: 'ЭСКОРТНИЦА',
+    icon: '💄',
+    trait: 'Сумочка · Высокая',
+    bio: 'Высокая девушка в короткой юбке с огромными яркими красными губами и сумочкой — бьёт далеко и больно.',
+    scaleY: 1.12, scaleXZ: 0.86,
+    maxHp: 96, dmgMult: 1.07, speedMult: 1.04, rangeMult: 1.14, jumpMult: 1.02,
+    voicePitch: 198,
+    statsText: { hp: 96, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★★' },
+    skin: 0xf5ccb2, hair: 0xf2d488,
+    yells: [
+      'ОЙ, МАНИКЮР СЛОМАААЕШЬ!',
+      'ДОРОГОЙ, СЧЁТ ОПЛАТИИИ! ИК!',
+      'НЕ ТРОГАЙ СУМОЧКУ, ААА!',
+      'ГДЕ МОЙ ТАКСИ БИЗНЕЕЕС?!'
+    ]
+  },
+  {
+    id: 'romantic',
+    name: 'ПРОШМАНДОВЕЦ',
+    icon: '💐',
+    trait: 'Молодёжный · Букет',
+    bio: 'Парень в молодёжном стритвире с пышным букетом цветов в руке — сбалансированный уличный романтик.',
+    scaleY: 1.01, scaleXZ: 0.97,
+    maxHp: 104, dmgMult: 1.05, speedMult: 1.05, rangeMult: 1.05, jumpMult: 1.02,
+    voicePitch: 132,
+    statsText: { hp: 104, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★☆' },
+    skin: 0xefc09c, hair: 0x3b2a20,
+    yells: [
+      'ДЕВУШКА, ЭТО ВАААМ! ИК!',
+      'НУ КУДА ТЫ, ПОДОЖДИИИ!',
+      'Я ЦВЕТЫ ЗРЯ ПОКУПАААЛ?!',
+      'БРАТ, ПОДЕРЖИ БУКЕЕЕТ, ЩА!'
+    ]
+  }
+];
+
+function getCharDef(id) {
+  return ROSTER.find(c => c.id === id) || ROSTER[0];
+}
+
+function makeFighterMesh(def) {
   const root = new THREE.Group();
+  const id = def.id;
 
   // Contact shadow disc under feet
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.66, 24),
+    new THREE.CircleGeometry(0.66 * Math.min(1.15, def.scaleXZ), 24),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34 })
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.018;
   root.add(shadow);
 
-  // Subtle amber "Кураж!" floor aura ring when hyped up from yelling (E)
+  // Amber "Кураж!" floor aura ring when hyped up from yelling (E)
   const courageRing = new THREE.Mesh(
     new THREE.RingGeometry(0.48, 0.64, 24),
     new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0, side: THREE.DoubleSide })
@@ -1167,231 +1550,439 @@ function makeFighterMesh(cfg) {
   courageRing.position.y = 0.024;
   root.add(courageRing);
 
-  // Character body pivot (facing +Z locally, rotated ±90° to face opponent on X axis)
+  // Character body pivot with distinct height & build proportions
   const rig = new THREE.Group();
+  rig.scale.set(def.scaleXZ, def.scaleY, def.scaleXZ);
   root.add(rig);
 
-  const skin = stdMat(cfg.skin, { rough: 0.62 });
-  const blush = stdMat(0xdf766d, { rough: 0.58 }); // Rosy tipsy nose & cheeks
-  const hair = stdMat(cfg.hair, { rough: 0.85 });
-  const shirt = stdMat(cfg.shirt, { rough: 0.78 });
-  const pants = stdMat(cfg.pants, { rough: 0.82 });
-  const shoe = stdMat(cfg.shoe, { rough: 0.45 });
-  const sole = stdMat(0xedeae0, { rough: 0.75 });
-  const leather = stdMat(0x2a1d17, { rough: 0.42 });
-  const buckle = stdMat(0xe5c158, { rough: 0.25, metal: 0.78 });
+  const skin = stdMat(def.skin, { rough: 0.60 });
+  const blush = stdMat(0xe27870, { rough: 0.56 });
+  const hair = stdMat(def.hair, { rough: 0.80 });
+  const goldMat = stdMat(0xf5c842, { rough: 0.22, metal: 0.85 });
+  const leather = stdMat(0x231d1b, { rough: 0.40 });
+  const sole = stdMat(0xf0ece2, { rough: 0.72 });
 
-  // Hips & pelvis with leather belt and metallic buckle
+  // Character-specific outfit palettes
+  const isFem = id === 'barista' || id === 'glamour';
+  let topMat, pantsMat, sleeveMat, foreMat, shoeLMat, shoeRMat;
+  if (id === 'itguy') {
+    topMat = stdMat(0x1db8a6, { rough: 0.78 });     // bright teal base
+    pantsMat = stdMat(0xf08c2b, { rough: 0.82 });   // bright mustard/orange pants
+    sleeveMat = stdMat(0xe84393, { rough: 0.78 });  // hot pink sleeves
+    foreMat = stdMat(0xffd23f, { rough: 0.78 });    // bright yellow lower sleeves
+    shoeLMat = stdMat(0x2563eb, { rough: 0.45 });   // mismatched electric blue sneaker
+    shoeRMat = stdMat(0x65d63e, { rough: 0.45 });   // mismatched lime green sneaker
+  } else if (id === 'crypto') {
+    topMat = stdMat(0xf8f8fa, { rough: 0.72 });     // crisp white luxury tee
+    pantsMat = stdMat(0x181920, { rough: 0.55 });   // glossy black joggers
+    sleeveMat = stdMat(0x16171e, { rough: 0.35, metal: 0.15 }); // luxury black bomber
+    foreMat = sleeveMat;
+    shoeLMat = stdMat(0x14151a, { rough: 0.30, metal: 0.2 });
+    shoeRMat = shoeLMat;
+  } else if (id === 'barista') {
+    topMat = stdMat(0xf4efe3, { rough: 0.82 });     // cream inner shirt
+    pantsMat = stdMat(0x252c3b, { rough: 0.84 });   // dark indigo wide hakama pants
+    sleeveMat = stdMat(0x364a63, { rough: 0.82 });  // Japanese indigo haori kimono sleeves
+    foreMat = sleeveMat;
+    shoeLMat = stdMat(0x222228, { rough: 0.55 });
+    shoeRMat = shoeLMat;
+  } else if (id === 'glamour') {
+    topMat = stdMat(0xc91e3a, { rough: 0.35, metal: 0.18 }); // sparkly crimson glam crop top
+    pantsMat = skin;                                // bare long legs below short mini-skirt!
+    sleeveMat = skin;                               // bare shoulders/arms
+    foreMat = skin;
+    shoeLMat = stdMat(0xc9122b, { rough: 0.22, metal: 0.15 }); // glossy red heels
+    shoeRMat = shoeLMat;
+  } else {
+    // ПРОШМАНДОВЕЦ: youthful streetwear
+    topMat = stdMat(0x267a56, { rough: 0.78 });     // trendy forest-green streetwear windbreaker
+    pantsMat = stdMat(0x527399, { rough: 0.84 });   // baggy light-wash cargo jeans
+    sleeveMat = stdMat(0xf2ead7, { rough: 0.78 });  // varsity cream sleeves
+    foreMat = sleeveMat;
+    shoeLMat = stdMat(0xe8e5dc, { rough: 0.45 });   // retro white high-tops
+    shoeRMat = shoeLMat;
+  }
+
+  // Hips & pelvis
   const hips = new THREE.Group();
   hips.position.set(0, 0.96, 0);
   rig.add(hips);
-  part(hips, SPHERE18, pants, 0.46, 0.24, 0.34, 0, -0.02, 0);
-  const belt = part(hips, CYL16, leather, 0.46, 0.075, 0.35, 0, 0.06, 0);
-  belt.rotation.z = cfg.style === 'office' ? -0.05 : 0.04; // slightly crooked belt!
-  part(hips, BOX1, buckle, 0.09, 0.07, 0.04, 0.03, 0.06, 0.175);
+
+  if (id === 'glamour') {
+    // Short flared glam mini-skirt!
+    const skirtMat = stdMat(0x1b1822, { rough: 0.38, metal: 0.12 });
+    const skirtGeo = new THREE.CylinderGeometry(0.21, 0.31, 0.34, 18);
+    const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+    skirt.position.set(0, -0.07, 0);
+    skirt.castShadow = true; skirt.receiveShadow = true;
+    hips.add(skirt);
+    // Gold glam belt trim on mini-skirt
+    part(hips, CYL16, goldMat, 0.42, 0.04, 0.32, 0, 0.08, 0);
+  } else if (id === 'barista') {
+    // Japanese obi waist sash over wide hakama hips
+    part(hips, SPHERE18, pantsMat, 0.50, 0.26, 0.36, 0, -0.02, 0);
+    part(hips, CYL16, stdMat(0xa83e32, { rough: 0.75 }), 0.47, 0.12, 0.36, 0, 0.07, 0);
+    part(hips, SPHERE18, stdMat(0xc44c3d, { rough: 0.75 }), 0.16, 0.11, 0.10, 0.14, 0.07, -0.18); // obi knot in back
+  } else {
+    part(hips, SPHERE18, pantsMat, 0.46, 0.24, 0.34, 0, -0.02, 0);
+    const belt = part(hips, CYL16, leather, 0.46, 0.075, 0.35, 0, 0.06, 0);
+    belt.rotation.z = -0.04;
+    part(hips, BOX1, goldMat, 0.095, 0.07, 0.04, 0.03, 0.06, 0.175);
+  }
 
   // Sculpted Torso
   const torso = new THREE.Group();
   torso.position.set(0, 0.07, 0);
   hips.add(torso);
-  const torsoMesh = new THREE.Mesh(TORSO_LATHE, shirt);
-  torsoMesh.scale.set(1.0, 1.0, 0.72);
+  const torsoMesh = new THREE.Mesh(TORSO_LATHE, topMat);
+  torsoMesh.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.66 : 0.72);
   torsoMesh.castShadow = true;
   torsoMesh.receiveShadow = true;
   torso.add(torsoMesh);
 
-  // Rounded beer belly contour
-  part(torso, SPHERE18, shirt, 0.46, 0.36, 0.30, 0, 0.21, 0.10);
-
-  let tie = null;
+  let dangleProp = null; // dynamic swinging secondary prop (chain/backpack/tail)
   let shirtTail = null;
-  if (cfg.style === 'office') {
-    // Disheveled office bar-goer: half-untucked shirt tail + crooked swinging necktie!
+
+  if (id === 'itguy') {
+    // Wildly colorful patchwork panels on sweater!
+    part(torso, SPHERE18, stdMat(0xffd23f, { rough: 0.78 }), 0.28, 0.26, 0.14, -0.11, 0.42, 0.14, false, false);
+    part(torso, SPHERE18, stdMat(0xe84393, { rough: 0.78 }), 0.26, 0.24, 0.14,  0.12, 0.24, 0.15, false, false);
+    part(torso, SPHERE18, stdMat(0x8b5cf6, { rough: 0.78 }), 0.24, 0.20, 0.12, -0.08, 0.18, 0.15, false, false);
+    part(torso, CYL16, stdMat(0xff6b35, { rough: 0.78 }), 0.34, 0.06, 0.24, 0, 0.56, 0.02, false, false);
+    // Half-untucked colorful shirt hem
     shirtTail = new THREE.Group();
-    shirtTail.position.set(0.14, 0.04, 0.11);
-    const tailMesh = part(shirtTail, SPHERE18, shirt, 0.26, 0.28, 0.10, 0, -0.10, 0.02);
-    tailMesh.rotation.z = -0.22;
-    tailMesh.rotation.x = 0.18;
+    shirtTail.position.set(0.12, 0.03, 0.12);
+    part(shirtTail, SPHERE18, stdMat(0xffd23f, { rough: 0.8 }), 0.24, 0.22, 0.09, 0, -0.08, 0.01);
     torso.add(shirtTail);
-
-    // Open rumpled collar + chest undershirt peek
-    part(torso, SPHERE18, stdMat(0xffffff, { rough: 0.8 }), 0.16, 0.10, 0.12, 0, 0.62, 0.12, false, false);
-    const colL = part(torso, CYL16, stdMat(0xf5f8fc, { rough: 0.75 }), 0.12, 0.14, 0.06, -0.10, 0.64, 0.13);
-    colL.rotation.z = 0.48; colL.rotation.x = 0.25;
-    const colR = part(torso, CYL16, stdMat(0xf5f8fc, { rough: 0.75 }), 0.12, 0.14, 0.06,  0.10, 0.64, 0.13);
-    colR.rotation.z = -0.42; colR.rotation.x = 0.25;
-
-    // Crooked loosened burgundy necktie (swings dynamically with physics!)
-    tie = new THREE.Group();
-    tie.position.set(0.03, 0.60, 0.185);
-    tie.rotation.z = -0.24;
-    part(tie, SPHERE18, stdMat(0x7c1d28, { rough: 0.6 }), 0.085, 0.085, 0.065, 0, -0.02, 0);
-    const blade = part(tie, CYL16, stdMat(0xa32636, { rough: 0.58 }), 0.09, 0.34, 0.03, 0.02, -0.21, 0.015);
-    blade.rotation.z = 0.08;
-    part(tie, CONE12, stdMat(0xa32636, { rough: 0.58 }), 0.09, 0.09, 0.03, 0.035, -0.42, 0.015).rotation.x = Math.PI;
-    torso.add(tie);
+    // Chunky Laptop Backpack on his back!
+    dangleProp = new THREE.Group();
+    dangleProp.position.set(0, 0.38, -0.24);
+    const bpMain = stdMat(0x2d406b, { rough: 0.76 });
+    const bpAccent = stdMat(0xff6b35, { rough: 0.72 });
+    const bpLime = stdMat(0x84cc16, { rough: 0.72 });
+    part(dangleProp, SPHERE18, bpMain, 0.48, 0.58, 0.30, 0, 0, -0.06);
+    part(dangleProp, SPHERE18, bpAccent, 0.38, 0.26, 0.14, 0, -0.10, -0.17);
+    part(dangleProp, BOX1, bpLime, 0.28, 0.05, 0.06, 0, 0.10, -0.20, false, false); // bright zipper strip
+    // Backpack straps wrapping over shoulders
+    part(torso, CYL16, stdMat(0x1f2738, { rough: 0.8 }), 0.07, 0.56, 0.05, -0.20, 0.36, 0.18, false, false);
+    part(torso, CYL16, stdMat(0x1f2738, { rough: 0.8 }), 0.07, 0.56, 0.05,  0.20, 0.36, 0.18, false, false);
+    torso.add(dangleProp);
+  } else if (id === 'crypto') {
+    // Prominent chubby beer belly + flashy luxury black-and-gold open bomber + thick gold chain!
+    part(torso, SPHERE18, topMat, 0.52, 0.42, 0.38, 0, 0.22, 0.13);
+    const jkt = sleeveMat;
+    part(torso, SPHERE18, jkt, 0.26, 0.68, 0.44, -0.22, 0.34, -0.01).rotation.z = 0.06;
+    part(torso, SPHERE18, jkt, 0.26, 0.68, 0.44,  0.22, 0.34, -0.01).rotation.z = -0.06;
+    part(torso, SPHERE18, jkt, 0.58, 0.66, 0.24,  0, 0.35, -0.14);
+    // Gold luxury lapel trim & collar
+    part(torso, CYL16, goldMat, 0.055, 0.50, 0.055, -0.15, 0.36, 0.21, false, false);
+    part(torso, CYL16, goldMat, 0.055, 0.50, 0.055,  0.15, 0.36, 0.21, false, false);
+    part(torso, TORUS14, jkt, 0.32, 0.32, 0.24, 0, 0.63, -0.01).rotation.x = Math.PI / 2;
+    // Giant pompous gold chain + medallion!
+    dangleProp = new THREE.Group();
+    dangleProp.position.set(0, 0.58, 0.18);
+    const chain = part(dangleProp, TORUS14, goldMat, 0.26, 0.30, 0.12, 0, -0.10, 0.02, false, false);
+    chain.rotation.x = 0.18;
+    const coin = part(dangleProp, CYL16, goldMat, 0.16, 0.035, 0.16, 0, -0.27, 0.06, false, false);
+    coin.rotation.x = Math.PI / 2;
+    torso.add(dangleProp);
+  } else if (id === 'barista') {
+    // Japanese layered open haori / kimono jacket with cream lapel border!
+    const haori = sleeveMat;
+    const trim = stdMat(0xe8dfc8, { rough: 0.8 });
+    part(torso, SPHERE18, haori, 0.23, 0.68, 0.38, -0.19, 0.34, -0.01);
+    part(torso, SPHERE18, haori, 0.23, 0.68, 0.38,  0.19, 0.34, -0.01);
+    part(torso, SPHERE18, haori, 0.50, 0.66, 0.20,  0, 0.35, -0.13);
+    part(torso, CYL16, trim, 0.06, 0.54, 0.05, -0.11, 0.37, 0.17, false, false).rotation.z = 0.08;
+    part(torso, CYL16, trim, 0.06, 0.54, 0.05,  0.11, 0.37, 0.17, false, false).rotation.z = -0.08;
+    // Gentle bust contour
+    part(torso, SPHERE18, topMat, 0.30, 0.18, 0.18, 0, 0.44, 0.10, false, false);
+  } else if (id === 'glamour') {
+    // Glamorous fitted hourglass silhouette + sparkly necklace
+    part(torso, SPHERE18, topMat, 0.34, 0.22, 0.22, 0, 0.45, 0.11);
+    part(torso, TORUS14, goldMat, 0.20, 0.20, 0.08, 0, 0.64, 0.03, false, false).rotation.x = Math.PI / 2;
+    // Midriff skin band below crop top
+    part(torso, CYL16, skin, 0.34, 0.14, 0.24, 0, 0.12, 0.01);
   } else {
-    // Disheveled bar regular: unbuttoned open jacket worn crookedly over striped tee!
-    const jkt = stdMat(cfg.jacket, { rough: 0.8 });
-    const jktDark = stdMat(0x554929, { rough: 0.85 });
-    // Jacket left & right draped halves + back
-    part(torso, SPHERE18, jkt, 0.24, 0.68, 0.42, -0.21, 0.34, -0.01).rotation.z = 0.06;
-    part(torso, SPHERE18, jkt, 0.24, 0.68, 0.42,  0.22, 0.34, -0.01).rotation.z = -0.08;
-    part(torso, SPHERE18, jkt, 0.56, 0.66, 0.22,  0, 0.35, -0.14);
-    // Folded jacket lapels & collar
-    part(torso, CYL16, jktDark, 0.09, 0.44, 0.07, -0.14, 0.40, 0.19).rotation.z = 0.12;
-    part(torso, CYL16, jktDark, 0.09, 0.44, 0.07,  0.15, 0.40, 0.19).rotation.z = -0.14;
-    part(torso, TORUS14, jktDark, 0.30, 0.30, 0.24, 0, 0.63, -0.01).rotation.x = Math.PI / 2;
-    // Striped tee lines across belly + tiny spilled drink stain!
-    const stripeMat = stdMat(0x365985, { rough: 0.82 });
-    part(torso, CYL16, stripeMat, 0.34, 0.045, 0.28, 0, 0.46, 0.08, false, false);
-    part(torso, CYL16, stripeMat, 0.42, 0.045, 0.32, 0, 0.31, 0.09, false, false);
-    part(torso, CYL16, stripeMat, 0.44, 0.045, 0.31, 0, 0.16, 0.09, false, false);
-    part(torso, SPHERE18, stdMat(0xc49543, { rough: 0.9 }), 0.10, 0.08, 0.03, -0.05, 0.23, 0.25, false, false);
+    // ПРОШМАНДОВЕЦ: Youth streetwear hoodie/windbreaker + layered white tee hem + graphic patch!
+    part(torso, SPHERE18, stdMat(0xf5f5f5, { rough: 0.8 }), 0.46, 0.16, 0.34, 0, 0.05, 0.01);
+    part(torso, BOX1, stdMat(0xffd23f, { rough: 0.7 }), 0.16, 0.14, 0.04, 0.10, 0.44, 0.19, false, false); // youth patch
+    part(torso, CYL16, stdMat(0xf2ead7, { rough: 0.8 }), 0.035, 0.54, 0.035, 0, 0.35, 0.19, false, false); // zipper
+    part(torso, TORUS14, topMat, 0.32, 0.32, 0.26, 0, 0.62, -0.05).rotation.x = Math.PI / 2; // hood around neck
   }
 
   // Sculpted Neck & Head
   const head = new THREE.Group();
   head.position.set(0, 0.70, 0.02);
   torso.add(head);
-  // Neck
-  part(head, CYL16, skin, 0.15, 0.16, 0.15, 0, 0.04, -0.01);
-  // Rounded cranium & chin/jaw
-  part(head, SPHERE18, skin, 0.34, 0.39, 0.35, 0, 0.24, 0);
-  part(head, SPHERE18, skin, 0.26, 0.20, 0.25, 0, 0.12, 0.05);
-  // Ears!
-  part(head, SPHERE18, skin, 0.07, 0.11, 0.06, -0.175, 0.23, -0.01);
-  part(head, SPHERE18, skin, 0.07, 0.11, 0.06,  0.175, 0.23, -0.01);
-
-  // Sculpted Messy Tousled Hair (layered smooth locks!)
-  part(head, SPHERE18, hair, 0.36, 0.22, 0.36, 0, 0.36, -0.03);
-  part(head, SPHERE18, hair, 0.33, 0.24, 0.20, 0, 0.27, -0.11);
-  const tufts = [
-    [-0.12, 0.45, 0.08, 0.14, 0.11, 0.14, 0.45, 0.2],
-    [ 0.11, 0.44, 0.09, 0.13, 0.10, 0.13, -0.4, 0.3],
-    [ 0.01, 0.46, 0.03, 0.15, 0.10, 0.16, 0.15, -0.2],
-    [-0.16, 0.34, 0.05, 0.09, 0.14, 0.11, 0.25, 0.1],
-    [ 0.16, 0.33, 0.04, 0.09, 0.13, 0.11, -0.3, 0.1]
-  ];
-  for (const [tx, ty, tz, sx, sy, sz, rz, rx] of tufts) {
-    const m = part(head, SPHERE18, hair, sx, sy, sz, tx, ty, tz);
-    m.rotation.set(rx, 0, rz);
+  part(head, CYL16, skin, isFem ? 0.125 : 0.15, 0.16, isFem ? 0.125 : 0.15, 0, 0.04, -0.01);
+  part(head, SPHERE18, skin, isFem ? 0.31 : 0.34, 0.38, isFem ? 0.33 : 0.35, 0, 0.24, 0);
+  part(head, SPHERE18, skin, isFem ? 0.22 : 0.26, 0.19, 0.24, 0, 0.12, 0.05);
+  // Ears (+ gold hoop earrings for Эскортница!)
+  for (const side of [-1, 1]) {
+    part(head, SPHERE18, skin, 0.065, 0.105, 0.055, side * (isFem ? 0.16 : 0.175), 0.23, -0.01);
+    if (id === 'glamour') {
+      part(head, TORUS14, goldMat, 0.075, 0.075, 0.04, side * 0.17, 0.17, 0.0, false, false).rotation.y = Math.PI / 2;
+    }
   }
 
-  // Sleepy Tipsy Eyes (white sclera + dark pupils + droopy half-closed eyelids + furrowed brows!)
+  // Character-specific Hairstyles
+  if (id === 'itguy') {
+    // Long flowing messy hair past his shoulders!
+    part(head, SPHERE18, hair, 0.37, 0.24, 0.37, 0, 0.36, -0.02);
+    for (const sx of [-0.15, -0.07, 0.0, 0.07, 0.15]) {
+      const strand = part(head, CAP_FOREARM, hair, 1.0, 1.45, 0.95, sx, 0.06, -0.14);
+      strand.rotation.x = 0.12;
+    }
+    // Side locks framing face
+    part(head, CAP_FOREARM, hair, 0.8, 1.2, 0.8, -0.18, 0.10, -0.01).rotation.z = 0.12;
+    part(head, CAP_FOREARM, hair, 0.8, 1.2, 0.8,  0.18, 0.10, -0.01).rotation.z = -0.12;
+    part(head, SPHERE18, hair, 0.16, 0.10, 0.14, -0.07, 0.44, 0.11).rotation.z = 0.3;
+  } else if (id === 'crypto') {
+    // Short neat buzzed fade haircut
+    part(head, SPHERE18, hair, 0.35, 0.16, 0.35, 0, 0.365, -0.02);
+    part(head, CYL16, hair, 0.33, 0.07, 0.33, 0, 0.33, -0.02);
+  } else if (id === 'barista') {
+    // Japanese stylish bob with straight bangs + messy top bun + wooden hairpin!
+    part(head, SPHERE18, hair, 0.35, 0.24, 0.35, 0, 0.35, -0.02);
+    part(head, SPHERE18, hair, 0.34, 0.26, 0.24, 0, 0.22, -0.09);
+    // Straight Japanese front bangs
+    part(head, BOX1, hair, 0.28, 0.09, 0.08, 0, 0.345, 0.145);
+    // Side bob cheeks
+    part(head, SPHERE18, hair, 0.10, 0.24, 0.14, -0.16, 0.20, 0.02);
+    part(head, SPHERE18, hair, 0.10, 0.24, 0.14,  0.16, 0.20, 0.02);
+    // Top bun + wooden kanzashi stick!
+    part(head, SPHERE18, hair, 0.16, 0.15, 0.16, 0, 0.48, -0.06);
+    const pin = part(head, CYL16, stdMat(0xc44c3d, { rough: 0.45 }), 0.022, 0.28, 0.022, 0, 0.49, -0.06, false, false);
+    pin.rotation.z = 1.15;
+  } else if (id === 'glamour') {
+    // Long voluminous glossy blonde wavy hair!
+    part(head, SPHERE18, hair, 0.38, 0.26, 0.38, 0, 0.36, -0.02);
+    for (const sx of [-0.14, -0.05, 0.05, 0.14]) {
+      const wave = part(head, CAP_THIGH, hair, 0.85, 1.45, 0.85, sx, 0.02, -0.13);
+      wave.rotation.x = 0.15;
+    }
+    part(head, CAP_FOREARM, hair, 1.0, 1.25, 0.9, -0.18, 0.08, 0.02).rotation.z = 0.14;
+    part(head, CAP_FOREARM, hair, 1.0, 1.25, 0.9,  0.18, 0.08, 0.02).rotation.z = -0.14;
+  } else {
+    // ПРОШМАНДОВЕЦ: Trendy fluffy youth haircut (curtain bangs + tousled top)
+    part(head, SPHERE18, hair, 0.36, 0.22, 0.36, 0, 0.36, -0.02);
+    part(head, SPHERE18, hair, 0.34, 0.22, 0.18, 0, 0.26, -0.11);
+    for (const [tx, ty, tz, rz] of [[-0.10, 0.44, 0.10, 0.45], [0.10, 0.43, 0.11, -0.45], [0, 0.46, 0.05, 0.1]]) {
+      part(head, SPHERE18, hair, 0.16, 0.12, 0.15, tx, ty, tz).rotation.z = rz;
+    }
+  }
+
+  // Eyes, Brows & Eyewear (Glasses for Айтишник, Black Sunglasses for Криптан!)
   const eyeWhite = stdMat(0xfaf4eb, { rough: 0.3 });
   const pupilMat = stdMat(0x16171d, { rough: 0.2 });
   const bagMat = stdMat(0xc78d78, { rough: 0.7 });
   for (const side of [-1, 1]) {
-    const ex = side * 0.072;
-    part(head, SPHERE18, eyeWhite, 0.068, 0.062, 0.05, ex, 0.25, 0.155, false, false);
-    part(head, SPHERE18, pupilMat, 0.034, 0.036, 0.03, ex + side * 0.004, 0.245, 0.178, false, false);
-    // Droopy half-closed eyelid
-    const lid = new THREE.Mesh(HALF_LID, skin);
-    lid.position.set(ex, 0.258, 0.156);
+    const ex = side * 0.070;
+    part(head, SPHERE18, eyeWhite, 0.066, 0.060, 0.05, ex, 0.25, 0.150, false, false);
+    part(head, SPHERE18, pupilMat, 0.034, 0.036, 0.03, ex + side * 0.004, 0.245, 0.172, false, false);
+    const lid = new THREE.Mesh(HALF_LID, id === 'glamour' ? stdMat(0x9b4d7c, { rough: 0.5 }) : skin);
+    lid.position.set(ex, 0.258, 0.152);
     lid.rotation.x = 0.22;
-    lid.rotation.z = side * -0.14;
+    lid.rotation.z = side * -0.12;
     head.add(lid);
-    // Tired under-eye bag
-    part(head, SPHERE18, bagMat, 0.062, 0.022, 0.03, ex, 0.215, 0.162, false, false);
-    // Crooked tipsy eyebrows
-    const brow = part(head, CYL16, hair, 0.026, 0.085, 0.026, ex, 0.305, 0.165, false, false);
-    brow.rotation.z = Math.PI / 2 + (side < 0 ? -0.18 : 0.26);
+    if (!isFem) part(head, SPHERE18, bagMat, 0.060, 0.020, 0.03, ex, 0.215, 0.156, false, false);
+    if (id === 'glamour') {
+      // Dramatic eyeliner / lashes
+      part(head, BOX1, stdMat(0x141216, { rough: 0.4 }), 0.075, 0.016, 0.03, ex + side * 0.012, 0.268, 0.175, false, false).rotation.z = side * 0.22;
+    }
+    const brow = part(head, CYL16, hair, 0.022, 0.082, 0.022, ex, 0.302, 0.160, false, false);
+    brow.rotation.z = Math.PI / 2 + (side < 0 ? -0.16 : 0.22);
   }
 
-  // Sculpted Rosy Drunk Nose & Flushed Cheeks
-  part(head, SPHERE18, skin, 0.055, 0.075, 0.065, 0, 0.215, 0.175, false, false);
-  part(head, SPHERE18, blush, 0.078, 0.068, 0.082, 0, 0.195, 0.195, false, false);
-  part(head, SPHERE18, blush, 0.085, 0.052, 0.035, -0.105, 0.178, 0.150, false, false);
-  part(head, SPHERE18, blush, 0.085, 0.052, 0.035,  0.105, 0.178, 0.150, false, false);
-
-  // Scruffy Sculpted Beard & Moustache (for Tolik)
-  if (cfg.beard) {
-    part(head, SPHERE18, hair, 0.27, 0.15, 0.24, 0, 0.10, 0.06, false, false);
-    part(head, SPHERE18, hair, 0.19, 0.055, 0.07, 0, 0.155, 0.170, false, false);
+  if (id === 'itguy') {
+    // Nerd eyeglasses with dark rims and translucent bluish lenses
+    const frameMat = stdMat(0x1c1e26, { rough: 0.35 });
+    const lensMat = stdMat(0xa5d8ff, { rough: 0.12, metal: 0.2, opacity: 0.42 });
+    for (const side of [-1, 1]) {
+      const gx = side * 0.076;
+      part(head, TORUS14, frameMat, 0.115, 0.105, 0.04, gx, 0.248, 0.178, false, false);
+      part(head, CYL16, lensMat, 0.10, 0.012, 0.09, gx, 0.248, 0.176, false, false).rotation.x = Math.PI / 2;
+      part(head, BOX1, frameMat, 0.016, 0.016, 0.18, side * 0.145, 0.252, 0.09, false, false);
+    }
+    part(head, BOX1, frameMat, 0.055, 0.016, 0.016, 0, 0.252, 0.178, false, false);
+  } else if (id === 'crypto') {
+    // Glossy black pompous sunglasses with gold bridge!
+    const shadeMat = stdMat(0x0b0c10, { rough: 0.08, metal: 0.65 });
+    for (const side of [-1, 1]) {
+      part(head, BOX1, shadeMat, 0.135, 0.085, 0.036, side * 0.080, 0.252, 0.182, false, false);
+      part(head, BOX1, goldMat, 0.018, 0.020, 0.19, side * 0.155, 0.256, 0.09, false, false);
+    }
+    part(head, BOX1, goldMat, 0.065, 0.022, 0.022, 0, 0.264, 0.184, false, false);
   }
 
-  // Animated Mouth (opens wide when yelling on E or taking a hit!)
+  // Sculpted Rosy Tipsy Nose & Flushed Cheeks
+  part(head, SPHERE18, skin, 0.050, 0.070, 0.060, 0, 0.212, 0.170, false, false);
+  part(head, SPHERE18, blush, isFem ? 0.055 : 0.074, 0.058, 0.072, 0, 0.196, 0.188, false, false);
+  part(head, SPHERE18, blush, 0.082, 0.048, 0.032, -0.102, 0.178, 0.145, false, false);
+  part(head, SPHERE18, blush, 0.082, 0.048, 0.032,  0.102, 0.178, 0.145, false, false);
+
+  // Animated Mouth (with HUGE bright-red glossy lips for Эскортница!)
   const mouth = new THREE.Group();
-  mouth.position.set(0, 0.125, 0.168);
+  mouth.position.set(0, 0.125, 0.165);
   head.add(mouth);
-  const mouthClosed = part(mouth, CYL16, stdMat(0x6b3230, { rough: 0.7 }), 0.022, 0.095, 0.022, 0, 0, 0, false, false);
-  mouthClosed.rotation.z = Math.PI / 2 + 0.12;
+
+  let mouthClosed;
+  if (id === 'glamour') {
+    const lipMat = stdMat(0xeb172f, { rough: 0.14, metal: 0.08, emissive: 0x5c0610, emissiveIntensity: 0.25 });
+    mouthClosed = new THREE.Group();
+    // Big plump sculpted bright-red lips!
+    part(mouthClosed, SPHERE18, lipMat, 0.145, 0.058, 0.075, -0.024, 0.018, 0.015, false, false);
+    part(mouthClosed, SPHERE18, lipMat, 0.145, 0.058, 0.075,  0.024, 0.018, 0.015, false, false);
+    part(mouthClosed, SPHERE18, lipMat, 0.155, 0.068, 0.082,  0,    -0.022, 0.018, false, false);
+    mouth.add(mouthClosed);
+  } else {
+    mouthClosed = part(mouth, CYL16, stdMat(0x6b3230, { rough: 0.7 }), 0.022, 0.095, 0.022, 0, 0, 0, false, false);
+    mouthClosed.rotation.z = Math.PI / 2 + 0.10;
+  }
+
   const mouthOpen = new THREE.Group();
   mouthOpen.visible = false;
   part(mouthOpen, SPHERE18, stdMat(0x2e0b10, { rough: 0.9 }), 0.11, 0.10, 0.06, 0, -0.01, 0, false, false);
+  if (id === 'glamour') {
+    // Huge bright red lip ring framing the yelling mouth!
+    part(mouthOpen, TORUS14, stdMat(0xeb172f, { rough: 0.14, emissive: 0x5c0610, emissiveIntensity: 0.25 }), 0.145, 0.135, 0.09, 0, -0.008, 0.02, false, false);
+  }
   part(mouthOpen, BOX1, stdMat(0xf7f2e4, { rough: 0.3 }), 0.075, 0.022, 0.025, 0, 0.025, 0.022, false, false);
   part(mouthOpen, SPHERE18, stdMat(0xd45b63, { rough: 0.6 }), 0.065, 0.035, 0.035, 0, -0.038, 0.015, false, false);
   mouth.add(mouthOpen);
 
-  // Sculpted Arms (deltoid + capsule upper arm + cuff + elbow sphere + capsule forearm + sculpted fist!)
-  const sleeveMat = cfg.style === 'office' ? shirt : stdMat(cfg.jacket, { rough: 0.8 });
-  const foreMat = cfg.style === 'office' ? skin : sleeveMat;
+  // Sculpted Arms
   function makeArm(side) {
     const sh = new THREE.Group();
-    sh.position.set(side * 0.33, 0.56, 0);
+    sh.position.set(side * (isFem ? 0.29 : 0.33), 0.56, 0);
     torso.add(sh);
-    part(sh, SPHERE18, sleeveMat, 0.18, 0.18, 0.18, 0, -0.02, 0);
+    part(sh, SPHERE18, sleeveMat, isFem ? 0.15 : 0.18, isFem ? 0.15 : 0.18, isFem ? 0.15 : 0.18, 0, -0.02, 0);
     const up = new THREE.Mesh(CAP_ARM, sleeveMat);
     up.position.set(0, -0.15, 0);
+    if (id === 'barista') up.scale.set(1.38, 1.0, 1.38); // Wide draped Japanese kimono sleeve!
+    else if (isFem) up.scale.set(0.82, 1.0, 0.82);
     up.castShadow = true; up.receiveShadow = true;
     sh.add(up);
-    if (cfg.style === 'office') {
-      // Rolled-up shirt sleeve cuff
-      part(sh, CYL16, stdMat(0xf4f8fc, { rough: 0.72 }), 0.17, 0.065, 0.17, 0, -0.27, 0);
-    }
+
     const elbow = new THREE.Group();
     elbow.position.set(0, -0.30, 0);
     sh.add(elbow);
-    part(elbow, SPHERE18, foreMat, 0.14, 0.14, 0.14, 0, 0, 0);
+    part(elbow, SPHERE18, foreMat, isFem ? 0.115 : 0.14, isFem ? 0.115 : 0.14, isFem ? 0.115 : 0.14, 0, 0, 0);
     const lo = new THREE.Mesh(CAP_FOREARM, foreMat);
     lo.position.set(0, -0.15, 0);
+    if (id === 'barista') lo.scale.set(1.45, 1.0, 1.45);
+    else if (isFem) lo.scale.set(0.82, 1.0, 0.82);
     lo.castShadow = true; lo.receiveShadow = true;
     elbow.add(lo);
-    if (cfg.style === 'office' && side < 0) {
-      // Silver wristwatch on Vasya's left wrist
-      part(elbow, CYL16, stdMat(0xc8ced6, { rough: 0.25, metal: 0.8 }), 0.135, 0.036, 0.135, 0, -0.25, 0);
+
+    if (id === 'crypto' && side < 0) {
+      part(elbow, CYL16, goldMat, 0.15, 0.042, 0.15, 0, -0.25, 0); // Luxury gold watch!
     }
-    // Sculpted fist (palm + knuckle ridge + thumb)
+
     const fist = new THREE.Group();
     fist.position.set(0, -0.31, 0.01);
-    part(fist, SPHERE18, skin, 0.155, 0.15, 0.155, 0, 0, 0);
-    part(fist, SPHERE18, skin, 0.075, 0.10, 0.075, -side * 0.065, 0.01, 0.045);
+    part(fist, SPHERE18, skin, isFem ? 0.13 : 0.155, isFem ? 0.13 : 0.15, isFem ? 0.13 : 0.155, 0, 0, 0);
+    part(fist, SPHERE18, skin, 0.068, 0.09, 0.068, -side * 0.058, 0.01, 0.040);
+
+    // Handheld Signature Props!
+    if (id === 'glamour' && side > 0) {
+      // Glamorous Luxury Handbag (сумочка) in right hand!
+      const bag = new THREE.Group();
+      bag.position.set(0.03, -0.18, 0.06);
+      const bagMat = stdMat(0xd61c4e, { rough: 0.28, metal: 0.15 });
+      part(bag, TORUS14, goldMat, 0.16, 0.22, 0.04, 0, 0.13, 0, false, false); // gold chain handle
+      part(bag, BOX1, bagMat, 0.30, 0.22, 0.11, 0, -0.02, 0);
+      part(bag, BOX1, stdMat(0xb0153f, { rough: 0.3 }), 0.31, 0.08, 0.12, 0, 0.05, 0.005); // flap
+      part(bag, BOX1, goldMat, 0.06, 0.05, 0.03, 0, 0.01, 0.065, false, false); // gold clasp
+      fist.add(bag);
+    } else if (id === 'romantic' && side > 0) {
+      // Lush Colorful Bouquet of Flowers (букет цветов) in right hand!
+      const bq = new THREE.Group();
+      bq.position.set(0.02, -0.02, 0.14);
+      bq.rotation.x = 0.55;
+      // Craft paper cone wrapper + red ribbon
+      part(bq, CONE12, stdMat(0xd9b382, { rough: 0.85 }), 0.32, 0.42, 0.32, 0, 0.08, 0).rotation.x = Math.PI;
+      part(bq, CYL16, stdMat(0xd92b3a, { rough: 0.55 }), 0.12, 0.055, 0.12, 0, -0.04, 0, false, false);
+      // Green leaves + vibrant flower cluster!
+      const leafMat = stdMat(0x2f8540, { rough: 0.78 });
+      const flowerCols = [0xe6293d, 0xff6b9d, 0xffd23f, 0xfff5e4, 0xf24472, 0xff8c2b];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        part(bq, SPHERE18, leafMat, 0.13, 0.06, 0.10, Math.cos(a) * 0.13, 0.27, Math.sin(a) * 0.13, false, false);
+        part(bq, SPHERE18, stdMat(flowerCols[i], { rough: 0.55 }), 0.115, 0.11, 0.115, Math.cos(a) * 0.10, 0.33 + (i % 2) * 0.03, Math.sin(a) * 0.10, false, false);
+      }
+      part(bq, SPHERE18, stdMat(0xe6293d, { rough: 0.5 }), 0.13, 0.12, 0.13, 0, 0.37, 0, false, false);
+      fist.add(bq);
+    }
+
     elbow.add(fist);
     return { sh, elbow, fist };
   }
   const armL = makeArm(-1);
   const armR = makeArm(1);
 
-  // Sculpted Legs (capsule thigh + knee sphere + capsule shin + rounded sneaker/loafer + untied shoelace!)
+  // Sculpted Legs (Wide Hakama for Barista, Bare Long Legs + Heels for Glamour, Cargo Jeans for Romantic!)
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(side * 0.145, -0.05, 0);
+    hip.position.set(side * (isFem ? 0.13 : 0.145), -0.05, 0);
     hips.add(hip);
-    const th = new THREE.Mesh(CAP_THIGH, pants);
-    th.position.set(0, -0.22, 0);
-    th.castShadow = true; th.receiveShadow = true;
-    hip.add(th);
+
+    if (id === 'barista') {
+      // Super wide Japanese hakama trousers!
+      const thGeo = new THREE.CylinderGeometry(0.14, 0.19, 0.44, 14);
+      const th = new THREE.Mesh(thGeo, pantsMat);
+      th.position.set(0, -0.22, 0);
+      th.castShadow = true; th.receiveShadow = true;
+      hip.add(th);
+    } else {
+      const th = new THREE.Mesh(CAP_THIGH, pantsMat);
+      th.position.set(0, -0.22, 0);
+      if (id === 'glamour') th.scale.set(0.84, 1.0, 0.84);
+      else if (id === 'romantic') th.scale.set(1.16, 1.0, 1.16);
+      th.castShadow = true; th.receiveShadow = true;
+      hip.add(th);
+      if (id === 'romantic') {
+        // Cargo pocket on baggy jeans!
+        part(hip, BOX1, stdMat(0x466487, { rough: 0.85 }), 0.06, 0.14, 0.13, side * 0.13, -0.26, 0, false, false);
+      }
+    }
 
     const knee = new THREE.Group();
     knee.position.set(0, -0.45, 0);
     hip.add(knee);
-    part(knee, SPHERE18, pants, 0.18, 0.18, 0.18, 0, 0, 0);
-    const sn = new THREE.Mesh(CAP_SHIN, pants);
-    sn.position.set(0, -0.21, 0);
-    sn.castShadow = true; sn.receiveShadow = true;
-    knee.add(sn);
 
-    // Sculpted shoe (heel + rounded toe cap + rubber sole)
+    if (id === 'barista') {
+      const snGeo = new THREE.CylinderGeometry(0.185, 0.22, 0.42, 14);
+      const sn = new THREE.Mesh(snGeo, pantsMat);
+      sn.position.set(0, -0.20, 0);
+      sn.castShadow = true; sn.receiveShadow = true;
+      knee.add(sn);
+    } else {
+      part(knee, SPHERE18, pantsMat, id === 'glamour' ? 0.14 : 0.18, id === 'glamour' ? 0.14 : 0.18, id === 'glamour' ? 0.14 : 0.18, 0, 0, 0);
+      const sn = new THREE.Mesh(CAP_SHIN, pantsMat);
+      sn.position.set(0, -0.21, 0);
+      if (id === 'glamour') sn.scale.set(0.82, 1.0, 0.82);
+      else if (id === 'romantic') sn.scale.set(1.18, 1.0, 1.18);
+      sn.castShadow = true; sn.receiveShadow = true;
+      knee.add(sn);
+    }
+
+    const shoeMat = side < 0 ? shoeLMat : shoeRMat;
     const foot = new THREE.Group();
     foot.position.set(0, -0.42, 0.04);
-    part(foot, SPHERE18, shoe, 0.17, 0.13, 0.28, 0, 0.01, 0.02);
-    part(foot, SPHERE18, shoe, 0.15, 0.10, 0.16, 0, -0.01, 0.12);
-    part(foot, BOX1, sole, 0.16, 0.036, 0.29, 0, -0.045, 0.03);
-    if (side > 0) {
-      // Untied dangling shoelace on right shoe!
-      const lace = part(foot, CYL16, sole, 0.018, 0.11, 0.018, 0.075, -0.01, 0.08, false, false);
-      lace.rotation.z = 0.85;
+    if (id === 'glamour') {
+      // High-heeled stiletto pumps!
+      part(foot, SPHERE18, shoeMat, 0.13, 0.09, 0.25, 0, 0.01, 0.03);
+      part(foot, CYL16, shoeMat, 0.035, 0.11, 0.035, 0, -0.02, -0.08);
+    } else {
+      part(foot, SPHERE18, shoeMat, 0.17, 0.13, 0.28, 0, 0.01, 0.02);
+      part(foot, SPHERE18, shoeMat, 0.15, 0.10, 0.16, 0, -0.01, 0.12);
+      part(foot, BOX1, id === 'crypto' ? goldMat : sole, 0.16, 0.042, 0.29, 0, -0.045, 0.03);
+      if (side > 0) {
+        const lace = part(foot, CYL16, sole, 0.018, 0.11, 0.018, 0.075, -0.01, 0.08, false, false);
+        lace.rotation.z = 0.85;
+      }
     }
     knee.add(foot);
     return { hip, knee, foot };
@@ -1410,22 +2001,30 @@ function makeFighterMesh(cfg) {
   }
   head.add(stars);
 
-  root.userData = { shadow, courageRing, rig, hips, torso, head, tie, shirtTail, mouthClosed, mouthOpen, armL, armR, legL, legR, stars };
+  root.userData = {
+    shadow, courageRing, rig, hips, torso, head,
+    tie: dangleProp, shirtTail, mouthClosed, mouthOpen,
+    armL, armR, legL, legR, stars
+  };
   return root;
 }
 
-// ---------- Impact Sparks & Dizzy Effects ----------
+// ---------- Impact Sparks & Flower Petals ----------
 const fxGroup = new THREE.Group();
 scene.add(fxGroup);
 let sparks = [];
 
-function spawnHitSparks(x, y, z, blocked, heavy) {
-  const count = heavy ? 12 : 7;
-  const cols = blocked ? [0x8be4ff, 0xe8faff, 0x4fb8e8] : [0xffe46b, 0xff9d2e, 0xff5136, 0xffffff];
+function spawnHitSparks(x, y, z, blocked, heavy, floral = false) {
+  const count = heavy ? 13 : 8;
+  const cols = blocked
+    ? [0x8be4ff, 0xe8faff, 0x4fb8e8]
+    : floral
+      ? [0xff5c8a, 0xffd23f, 0xe6293d, 0xffffff, 0x52c466]
+      : [0xffe46b, 0xff9d2e, 0xff5136, 0xffffff];
   for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(DODEC, lambert(cols[i % cols.length], { emissive: cols[i % cols.length], emissiveIntensity: 0.8 }));
+    const m = new THREE.Mesh(DODEC, lambert(cols[i % cols.length], { emissive: cols[i % cols.length], emissiveIntensity: floral ? 0.45 : 0.8 }));
     const sc = (heavy ? 0.18 : 0.13) + Math.random() * 0.08;
-    m.scale.setScalar(sc);
+    m.scale.set(sc, floral ? sc * 0.45 : sc, sc);
     m.position.set(x, y, z);
     fxGroup.add(m);
     const a = Math.random() * Math.PI * 2;
@@ -1436,19 +2035,20 @@ function spawnHitSparks(x, y, z, blocked, heavy) {
       vx: Math.cos(a) * Math.cos(b) * sp,
       vy: Math.sin(b) * sp + 1.2,
       vz: Math.sin(a) * Math.cos(b) * sp,
-      t: heavy ? 0.38 : 0.26,
-      maxT: heavy ? 0.38 : 0.26
+      t: heavy ? 0.42 : 0.28,
+      maxT: heavy ? 0.42 : 0.28
     });
   }
 }
 
-// ---------- Fighter State & Logic ----------
-function createFighter(id, startX, facing, cfg) {
-  const mesh = makeFighterMesh(cfg);
+// ---------- Fighter State & Dynamic Character Switching ----------
+function createFighter(id, startX, facing, charId) {
+  const def = getCharDef(charId);
+  const mesh = makeFighterMesh(def);
   scene.add(mesh);
   return {
-    id, mesh, x: startX, y: 0, vx: 0, vy: 0, prevVx: 0, facing,
-    hp: MAX_HP, wins: 0,
+    id, def, mesh, x: startX, y: 0, vx: 0, vy: 0, prevVx: 0, facing,
+    hp: def.maxHp, maxHp: def.maxHp, wins: 0,
     crouching: false, grounded: true, blocking: false,
     state: 'idle', // 'idle'|'walk'|'attack'|'yell'|'hit'|'ko'
     move: null, moveT: 0, moveHit: false,
@@ -1461,12 +2061,24 @@ function createFighter(id, startX, facing, cfg) {
   };
 }
 
-const p1 = createFighter(1, -2.2, 1, {
-  style: 'office', skin: 0xf0c29e, hair: 0x523724, shirt: 0xdce8f5, pants: 0x2a3447, shoe: 0x422d20, beard: false
-});
-const p2 = createFighter(2,  2.2, -1, {
-  style: 'regular', skin: 0xeab992, hair: 0x272120, shirt: 0xf2ede2, jacket: 0x736339, pants: 0x374c6b, shoe: 0xdad6cb, beard: true
-});
+function setFighterChar(f, charId) {
+  const def = getCharDef(charId);
+  if (f.mesh) scene.remove(f.mesh);
+  f.def = def;
+  f.maxHp = def.maxHp;
+  f.hp = def.maxHp;
+  f.mesh = makeFighterMesh(def);
+  scene.add(f.mesh);
+  f.leanVel = 2.6;
+  animateFighter(f, clock);
+}
+
+let selectedP1 = 'itguy';
+let selectedP2 = 'crypto';
+let pickingSlot = 1; // 1 = choosing P1, 2 = choosing P2
+
+const p1 = createFighter(1, -1.8, 1, selectedP1);
+const p2 = createFighter(2,  1.8, -1, selectedP2);
 
 let gameMode = 'title'; // 'title'|'intro'|'fight'|'roundEnd'|'matchEnd'|'pause'
 let roundNum = 1;
@@ -1506,7 +2118,8 @@ function resetRound(fullMatch = false) {
   if (fullMatch) { roundNum = 1; p1.wins = 0; p2.wins = 0; }
   for (const [f, sx, face] of [[p1, -2.2, 1], [p2, 2.2, -1]]) {
     f.x = sx; f.y = 0; f.vx = 0; f.vy = 0; f.prevVx = 0; f.facing = face;
-    f.hp = MAX_HP; f.crouching = false; f.grounded = true; f.blocking = false;
+    f.maxHp = f.def.maxHp; f.hp = f.def.maxHp;
+    f.crouching = false; f.grounded = true; f.blocking = false;
     f.state = 'idle'; f.move = null; f.moveT = 0; f.moveHit = false;
     f.handCombo = 0; f.kickCombo = 0; f.comboWindow = 0; f.queuedAction = null;
     f.yellT = 0; f.yellCooldown = 0; f.speechT = 0; f.speechText = ''; f.courageT = 0;
@@ -1521,7 +2134,7 @@ function resetRound(fullMatch = false) {
   timeScale = 1; slowMoT = 0; hitstopT = 0;
   gameMode = 'intro';
   phaseT = 1.55;
-  showBanner(`РАУНД ${roundNum}`, 'ПРОМЕНАД У БАРА', 1.15);
+  showBanner(`РАУНД ${roundNum}`, `${p1.def.name} VS ${p2.def.name}`, 1.15);
   sfx.bell();
   updateFightHud(true);
 }
@@ -1533,12 +2146,13 @@ function startYell(f, opp) {
   f.yellT = 0.68;
   f.yellCooldown = 2.0;
   f.courageT = 4.2; // +25% damage on next landed hit!
-  f.speechText = DRUNK_YELLS[Math.floor(Math.random() * DRUNK_YELLS.length)];
+  const pool = (f.def && f.def.yells && f.def.yells.length) ? f.def.yells : DRUNK_YELLS;
+  f.speechText = pool[Math.floor(Math.random() * pool.length)];
   f.speechT = 2.2;
   f.handCombo = 0;
   f.kickCombo = 0;
   setFighterTag(f, 'КУРАЖ! (+25% УРОН)', 1.6);
-  sfx.yell(f.id === 1 ? 142 : 108);
+  sfx.yell(f.def ? f.def.voicePitch : 135);
 
   // Loud drunken roar right in opponent's face startles them slightly!
   const dist = Math.abs(f.x - opp.x);
@@ -1551,7 +2165,6 @@ function startYell(f, opp) {
 function startAttack(f, kind, downHeld) {
   if (f.state === 'hit' || f.state === 'ko' || f.state === 'yell') return;
   if (f.state === 'attack') {
-    // Allow queuing next combo hit during active/recovery
     if (f.grounded && f.moveT > MOVES[f.move].startup * 0.75) {
       f.queuedAction = kind;
     }
@@ -1581,8 +2194,7 @@ function startAttack(f, kind, downHeld) {
   f.queuedAction = null;
   f.comboWindow = 0.62;
   const mv = MOVES[moveKey];
-  if (f.grounded) f.vx = f.facing * mv.lunge * 2.15;
-  // Give a sloppy rotational jolt to the drunken secondary physics
+  if (f.grounded) f.vx = f.facing * mv.lunge * 2.15 * f.def.speedMult;
   f.leanVel += (kind === 'kick' ? -3.4 : 2.8);
   f.tieVel += (Math.random() - 0.5) * 8 + 4.5;
   sfx.whoosh(kind === 'kick');
@@ -1591,8 +2203,7 @@ function startAttack(f, kind, downHeld) {
 function resolveHit(atk, def, moveKey) {
   const mv = MOVES[moveKey];
   const dist = Math.abs(atk.x - def.x);
-  if (dist > mv.range) return;
-  // Vertical checks: high attacks whiff over crouching defender; low sweeps whiff under jumping defender!
+  if (dist > mv.range * atk.def.rangeMult) return;
   if (mv.height === 'high' && def.crouching && def.grounded) {
     setFighterTag(def, 'УКЛОНИЛСЯ!', 0.7);
     return;
@@ -1602,24 +2213,25 @@ function resolveHit(atk, def, moveKey) {
 
   atk.moveHit = true;
 
-  // Check guard: holding away blocks high/mid/air (standing) or low (crouching)
   const blocked = def.blocking && def.state !== 'attack' && def.state !== 'hit' && def.state !== 'yell' && (
     (mv.height === 'low' && def.crouching) ||
     (mv.height !== 'low' && !def.crouching)
   );
 
   const hitX = (atk.x + def.x) * 0.5 + atk.facing * 0.15;
-  const hitY = mv.height === 'low' ? 0.35 : (def.crouching ? 0.85 : 1.38) + def.y * 0.6;
+  const hitY = mv.height === 'low' ? 0.35 : (def.crouching ? 0.85 : 1.38 * def.def.scaleY) + def.y * 0.6;
   const boosted = atk.courageT > 0;
-  const dmg = boosted ? Math.round(mv.dmg * 1.25) : mv.dmg;
+  const baseDmg = mv.dmg * atk.def.dmgMult;
+  const dmg = Math.max(1, Math.round(boosted ? baseDmg * 1.25 : baseDmg));
   const heavy = dmg >= 14;
+  const floral = atk.def.id === 'romantic' && mv.kind === 'hand';
 
   if (blocked) {
     const chip = Math.max(1, Math.round(dmg * 0.22));
     def.hp = Math.max(1, def.hp - chip);
     def.vx = atk.facing * mv.kb * 0.65;
     def.stunT = 0.16;
-    spawnHitSparks(hitX, hitY, 0.2, true, false);
+    spawnHitSparks(hitX, hitY, 0.2, true, false, false);
     setFighterTag(def, 'БЛОК!', 0.6);
     sfx.block();
     hitstopT = 0.04;
@@ -1628,7 +2240,7 @@ function resolveHit(atk, def, moveKey) {
     return;
   }
 
-  if (boosted) atk.courageT = 0; // Consume courage buff on clean hit!
+  if (boosted) atk.courageT = 0;
 
   def.hp = Math.max(0, def.hp - dmg);
   def.vx = atk.facing * mv.kb;
@@ -1644,11 +2256,10 @@ function resolveHit(atk, def, moveKey) {
   else def.comboTaken = 1;
   def.comboDisplayT = 1.15;
 
-  spawnHitSparks(hitX, hitY, 0.25, false, heavy);
+  spawnHitSparks(hitX, hitY, 0.25, false, heavy, floral);
   setFighterTag(atk, (boosted ? '🔥 ' : '') + mv.name.toUpperCase(), 0.85);
 
   if (def.hp <= 0) {
-    // Dramatic Tekken Slow-Mo KO!
     def.state = 'ko';
     def.stunT = 99;
     def.vy = 4.6;
@@ -1678,11 +2289,15 @@ function endRound(winner) {
   if (winner) {
     winner.wins++;
     const title = winner === p1 ? 'НОКАУТ!' : 'УСТАЛ...';
-    const sub = winner === p1 ? 'ВАСЯ ЗАБРАЛ РАУНД!' : 'ТОЛИК ОКАЗАЛСЯ КРЕПЧЕ';
+    const sub = winner === p1
+      ? `${p1.def.name} ЗАБИРАЕТ РАУНД!`
+      : `${p2.def.name} ОКАЗАЛСЯ КРЕПЧЕ`;
     showBanner(title, sub, 2.3);
   } else {
-    if (p1.hp >= p2.hp) { p1.wins++; showBanner('ВРЕМЯ!', 'ПОБЕДА ПО ОЧКАМ — ВАСЯ', 2.3); }
-    else { p2.wins++; showBanner('ВРЕМЯ!', 'ПОБЕДА ПО ОЧКАМ — ТОЛИК', 2.3); }
+    const p1Ratio = p1.hp / p1.maxHp;
+    const p2Ratio = p2.hp / p2.maxHp;
+    if (p1Ratio >= p2Ratio) { p1.wins++; showBanner('ВРЕМЯ!', `ПОБЕДА ПО ОЧКАМ — ${p1.def.name}`, 2.3); }
+    else { p2.wins++; showBanner('ВРЕМЯ!', `ПОБЕДА ПО ОЧКАМ — ${p2.def.name}`, 2.3); }
   }
   updateFightHud(true);
 }
@@ -1712,7 +2327,7 @@ function updateAI(dt) {
     } else if (dist > 2.05) {
       if (p2.yellCooldown <= 0 && Math.random() < 0.11) {
         ai.action = 'sway';
-        ai.wantYell = true; // Tolik drunkenly yells across the promenade!
+        ai.wantYell = true;
       } else {
         ai.action = Math.random() < 0.82 ? 'approach' : 'sway';
         ai.actionT = 0.4 + Math.random() * 0.4;
@@ -1726,7 +2341,7 @@ function updateAI(dt) {
           ai.wantPunch = true;
         } else {
           ai.wantKick = true;
-          if (Math.random() < 0.32) ai.wantCrouch = true; // drunken sweep!
+          if (Math.random() < 0.32) ai.wantCrouch = true;
         }
       } else if (r < aggro + 0.12 && p2.yellCooldown <= 0) {
         ai.action = 'sway';
@@ -1808,18 +2423,18 @@ function stepFighter(f, opp, ctrl, dt) {
     } else if (f.state !== 'ko') {
       f.crouching = ctrl.down && f.grounded;
       if (ctrl.up && f.grounded) {
-        f.vy = JUMP_VEL;
+        f.vy = JUMP_VEL * f.def.jumpMult;
         f.grounded = false;
         f.crouching = false;
-        f.vx = moveX * 3.9;
+        f.vx = moveX * 3.9 * f.def.speedMult;
         f.leanVel += 2.6;
         sfx.jump();
       } else if (f.grounded) {
         if (!f.crouching && moveX !== 0) {
-          const sp = holdingFwd ? 3.9 : 3.0;
+          const sp = (holdingFwd ? 3.9 : 3.0) * f.def.speedMult;
           f.vx = moveX * sp;
           f.state = 'walk';
-          f.walkAnim += dt * 7.2 * Math.sign(moveX * f.facing);
+          f.walkAnim += dt * 7.2 * f.def.speedMult * Math.sign(moveX * f.facing);
         } else {
           f.vx *= Math.exp(-dt * 11);
           f.state = 'idle';
@@ -1867,7 +2482,9 @@ function animateFighter(f, t) {
   const u = f.mesh.userData;
   f.mesh.position.set(f.x, 0, 0);
   u.rig.position.y = f.y;
-  u.rig.rotation.y = f.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+  u.rig.rotation.y = gameMode === 'title'
+    ? (f.facing > 0 ? 0.56 : -0.56)
+    : (f.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
   u.shadow.scale.setScalar(Math.max(0.45, 1 - f.y * 0.16));
 
   // Courage floor ring glow
@@ -2164,10 +2781,12 @@ function updateCamera(rawDt) {
   const portraitBoost = camera.aspect < 0.85 ? (0.92 / Math.max(0.45, camera.aspect)) : 1.0;
 
   if (gameMode === 'title') {
-    const a = Math.sin(clock * 0.35) * 0.32;
-    const dist = 8.8 * portraitBoost;
-    desiredLook.set(0, 1.9, -1.0);
-    desiredPos.set(Math.sin(a) * dist, 2.35, Math.cos(a) * dist);
+    // Frame both selected fighters prominently above #selectDock (extra lift & margin on narrow portrait screens)
+    const isPortrait = camera.aspect < 0.85;
+    const a = Math.sin(clock * 0.28) * 0.16 + camYaw;
+    const dist = (isPortrait ? 7.4 : 6.1) * portraitBoost * camZoom;
+    desiredLook.set(0, isPortrait ? 0.12 : 1.05, 0);
+    desiredPos.set(Math.sin(a) * dist, (isPortrait ? 1.48 : 1.75) + camPitch * 2.2, Math.cos(a) * dist);
   } else {
     const koZoom = slowMoT > 0 ? 0.72 : 1.0;
     const baseDist = Math.max(7.2, sep * 1.12 + 5.3) * portraitBoost * camZoom * koZoom;
@@ -2191,16 +2810,18 @@ function updateCamera(rawDt) {
   camera.lookAt(camTarget);
 }
 
-// ---------- HUD Updates ----------
+// ---------- HUD & Character Select UI ----------
 function updateFightHud(force = false) {
-  const p1Pct = `${Math.max(0, p1.hp)}%`;
-  const p2Pct = `${Math.max(0, p2.hp)}%`;
+  const p1Pct = `${Math.max(0, (p1.hp / p1.maxHp) * 100).toFixed(1)}%`;
+  const p2Pct = `${Math.max(0, (p2.hp / p2.maxHp) * 100).toFixed(1)}%`;
+  $('p1Name').textContent = p1.def.name;
+  $('p2Name').textContent = p2.def.name;
   $('p1Hp').style.width = p1Pct;
   $('p1Trail').style.width = p1Pct;
   $('p2Hp').style.width = p2Pct;
   $('p2Trail').style.width = p2Pct;
-  $('p1Hp').classList.toggle('low', p1.hp <= 28);
-  $('p2Hp').classList.toggle('low', p2.hp <= 28);
+  $('p1Hp').classList.toggle('low', p1.hp / p1.maxHp <= 0.28);
+  $('p2Hp').classList.toggle('low', p2.hp / p2.maxHp <= 0.28);
 
   $('p1r1').classList.toggle('won', p1.wins >= 1);
   $('p1r2').classList.toggle('won', p1.wins >= 2);
@@ -2212,7 +2833,6 @@ function updateFightHud(force = false) {
   $('p1State').textContent = p1.stateLabel;
   $('p2State').textContent = p2.stateLabel;
 
-  // Show combo counter for hits landed by each player
   const c1 = $('comboP1'), c2 = $('comboP2');
   if (p2.comboTaken >= 2 && p2.comboDisplayT > 0) {
     c1.textContent = `КОМБО ×${p2.comboTaken}!`;
@@ -2228,7 +2848,8 @@ const _bubbleVec = new THREE.Vector3();
 function updateSpeechBubbles() {
   for (const [f, el] of [[p1, $('speech1')], [p2, $('speech2')]]) {
     if (f.speechT > 0 && gameMode !== 'title') {
-      _bubbleVec.set(f.x, f.y + (f.crouching ? 1.85 : 2.38), 0).project(camera);
+      const topH = (f.crouching ? 1.80 : 2.28) * f.def.scaleY;
+      _bubbleVec.set(f.x, f.y + topH, 0).project(camera);
       const sx = (_bubbleVec.x * 0.5 + 0.5) * window.innerWidth;
       const sy = (-_bubbleVec.y * 0.5 + 0.5) * window.innerHeight;
       el.style.left = `${THREE.MathUtils.clamp(sx, 90, window.innerWidth - 90).toFixed(1)}px`;
@@ -2241,30 +2862,103 @@ function updateSpeechBubbles() {
   }
 }
 
+function renderRoster() {
+  const grid = $('rosterGrid');
+  grid.innerHTML = '';
+  for (const ch of ROSTER) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'char-card';
+    btn.dataset.char = ch.id;
+    if (ch.id === selectedP1) btn.classList.add('sel-p1');
+    if (ch.id === selectedP2) btn.classList.add('sel-p2');
+
+    let badges = '';
+    if (ch.id === selectedP1) badges += '<span class="cbadge p1">P1</span>';
+    if (ch.id === selectedP2) badges += '<span class="cbadge p2">P2</span>';
+
+    btn.innerHTML = `
+      <div class="char-badges">${badges}</div>
+      <div class="char-ico">${ch.icon}</div>
+      <div class="char-name">${ch.name}</div>
+      <div class="char-trait">${ch.trait}</div>
+    `;
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      if (pickingSlot === 1) {
+        selectedP1 = ch.id;
+        setFighterChar(p1, selectedP1);
+        sfx.yell(p1.def.voicePitch);
+      } else {
+        selectedP2 = ch.id;
+        setFighterChar(p2, selectedP2);
+        sfx.yell(p2.def.voicePitch);
+      }
+      renderRoster();
+    });
+    grid.appendChild(btn);
+  }
+
+  $('vsP1Name').textContent = getCharDef(selectedP1).name;
+  $('vsP2Name').textContent = getCharDef(selectedP2).name;
+  $('tabP1').className = 'sel-tab' + (pickingSlot === 1 ? ' active-p1' : '');
+  $('tabP2').className = 'sel-tab' + (pickingSlot === 2 ? ' active-p2' : '');
+
+  const activeDef = getCharDef(pickingSlot === 1 ? selectedP1 : selectedP2);
+  $('charBio').textContent = `${activeDef.icon} ${activeDef.name} — ${activeDef.bio}`;
+  $('charStats').innerHTML = `
+    <span>HP <b>${activeDef.statsText.hp}</b></span>
+    <span>СИЛА <b>${activeDef.statsText.pow}</b></span>
+    <span>СКОРОСТЬ <b>${activeDef.statsText.spd}</b></span>
+    <span>ДАЛЬНОСТЬ <b>${activeDef.statsText.rng}</b></span>
+  `;
+}
+
+function openCharacterSelect() {
+  gameMode = 'title';
+  hideBanner();
+  $('overlay').classList.add('hidden');
+  $('selectOverlay').classList.remove('hidden');
+  $('fightHud').classList.add('hidden-hud');
+  $('speech1').classList.remove('show');
+  $('speech2').classList.remove('show');
+  p1.x = -1.65; p1.y = 0; p1.facing = 1; p1.state = 'idle'; p1.crouching = false; p1.courageT = 0;
+  p2.x =  1.65; p2.y = 0; p2.facing = -1; p2.state = 'idle'; p2.crouching = false; p2.courageT = 0;
+  setFighterChar(p1, selectedP1);
+  setFighterChar(p2, selectedP2);
+  resetCameraView();
+  renderRoster();
+}
+
+function startMatchFromSelect() {
+  unlockAudio();
+  $('selectOverlay').classList.add('hidden');
+  $('fightHud').classList.remove('hidden-hud');
+  $('overlay').classList.add('hidden');
+  setFighterChar(p1, selectedP1);
+  setFighterChar(p2, selectedP2);
+  resetCameraView();
+  resetRound(true);
+  window.focus();
+}
+
 function setOverlay(mode) {
   const ov = $('overlay');
-  ov.classList.toggle('hidden', mode !== 'title' && mode !== 'pause' && mode !== 'matchEnd');
-  $('oMoves').style.display = mode === 'title' ? '' : 'none';
-  if (mode === 'title') {
-    $('oTitle').textContent = 'ПО БАРАМ';
-    $('oText').textContent = 'Вечерний променад у выхода из бара. Два слегка нетрезвых и неряшливых завсегдатая решили выяснить, кто кого уважает — в лучших традициях 3D-файтингов!';
-    $('oHint').textContent = isTouchDevice
-      ? 'Стрелки слева — движение · 👊 Рука, 🦵 Нога, 🗣️ Ор справа · Свайп по экрану — 3D-камера.'
-      : 'Стрелки — движение · Q — рука · W — нога · E — пьяный крик · Мышь + колесо — 3D-ракурс · R — сброс · P — пауза.';
-    $('oBtn').textContent = 'ВЫЙТИ РАЗ НА РАЗ';
-  } else if (mode === 'pause') {
+  ov.classList.toggle('hidden', mode !== 'pause' && mode !== 'matchEnd');
+  $('oMoves').style.display = mode === 'pause' ? '' : 'none';
+  if (mode === 'pause') {
     $('oTitle').textContent = 'ПЕРЕКУР (ПАУЗА)';
-    $('oText').textContent = `Раунд ${roundNum} · Вася ${p1.wins} : ${p2.wins} Толик`;
+    $('oText').textContent = `Раунд ${roundNum} · ${p1.def.name} ${p1.wins} : ${p2.wins} ${p2.def.name}`;
     $('oHint').textContent = 'Нажми P / Esc или кнопку ниже, чтобы продолжить разборку.';
     $('oBtn').textContent = 'ПРОДОЛЖИТЬ';
   } else if (mode === 'matchEnd') {
     const won = p1.wins > p2.wins;
     $('oTitle').textContent = won ? 'ПОБЕДА!' : 'ПОРА ДОМОЙ...';
     $('oText').textContent = won
-      ? `Вася «Пятница» победил со счётом ${p1.wins}:${p2.wins}! Уважение восстановлено.`
-      : `Толик «Ещё одну» оказался крепче (${p2.wins}:${p1.wins}). Но реванш никто не отменял!`;
+      ? `${p1.def.name} победил со счётом ${p1.wins}:${p2.wins}! Уважение восстановлено.`
+      : `${p2.def.name} оказался крепче (${p2.wins}:${p1.wins}). Но реванш никто не отменял!`;
     $('oHint').textContent = 'Совет: крикни на E для «Куража» (+25% урона), бей серию Q-Q-Q рукой или подсечку ↓+W ногой!';
-    $('oBtn').textContent = 'ЕЩЁ ПО ОДНОЙ (РЕВАНШ)';
+    $('oBtn').textContent = 'РЕВАНШ';
   }
 }
 
@@ -2283,7 +2977,6 @@ function update(rawDt) {
 
   if (gameMode === 'pause') return;
 
-  // Sparks always update smoothly
   for (const s of sparks) {
     s.t -= rawDt;
     s.vy -= 14 * rawDt;
@@ -2368,7 +3061,6 @@ function update(rawDt) {
   stepFighter(p1, p2, p1Ctrl, dt);
   stepFighter(p2, p1, p2Ctrl, dt);
 
-  // Prevent fighters from overlapping each other (pushbox separation)
   const minSep = 0.92;
   const dx = p2.x - p1.x;
   if (Math.abs(dx) < minSep && Math.abs(p1.y - p2.y) < 1.1) {
@@ -2388,10 +3080,27 @@ function update(rawDt) {
   updateFightHud();
 }
 
-// ---------- Controls (Arrows + Q Hand + W Kick + E Drunken Yell + Mouse 3D Orbit + Touch) ----------
+// ---------- Controls (Arrows + Q Hand + W Kick + E Drunken Yell + Character Select + Mouse 3D Orbit + Touch) ----------
 const KEYMAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'
 };
+
+$('tabP1').addEventListener('click', () => { pickingSlot = 1; renderRoster(); });
+$('tabP2').addEventListener('click', () => { pickingSlot = 2; renderRoster(); });
+$('btnRand').addEventListener('click', () => {
+  unlockAudio();
+  const i1 = Math.floor(Math.random() * ROSTER.length);
+  let i2 = Math.floor(Math.random() * ROSTER.length);
+  if (i2 === i1) i2 = (i1 + 1) % ROSTER.length;
+  selectedP1 = ROSTER[i1].id;
+  selectedP2 = ROSTER[i2].id;
+  setFighterChar(p1, selectedP1);
+  setFighterChar(p2, selectedP2);
+  sfx.bell();
+  renderRoster();
+});
+$('btnStartFight').addEventListener('click', startMatchFromSelect);
+$('oSelectBtn').addEventListener('click', () => { unlockAudio(); openCharacterSelect(); });
 
 $('oBtn').addEventListener('click', () => {
   unlockAudio();
@@ -2427,6 +3136,22 @@ $('btnPause').addEventListener('click', () => {
 
 addEventListener('keydown', e => {
   unlockAudio();
+  if (gameMode === 'title') {
+    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.repeat) {
+      e.preventDefault();
+      const curId = pickingSlot === 1 ? selectedP1 : selectedP2;
+      const idx = ROSTER.findIndex(c => c.id === curId);
+      const next = ROSTER[(idx + (e.code === 'ArrowRight' ? 1 : -1) + ROSTER.length) % ROSTER.length];
+      if (pickingSlot === 1) { selectedP1 = next.id; setFighterChar(p1, selectedP1); }
+      else { selectedP2 = next.id; setFighterChar(p2, selectedP2); }
+      renderRoster();
+    } else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+      e.preventDefault();
+      startMatchFromSelect();
+    }
+    return;
+  }
+
   const k = KEYMAP[e.code];
   if (k) { input[k] = true; e.preventDefault(); }
   else if (e.code === 'KeyQ') {
@@ -2442,12 +3167,12 @@ addEventListener('keydown', e => {
     if (gameMode === 'fight' && !e.repeat) input.yellQueued = true;
   }
   else if (e.code === 'Space' || e.code === 'Enter') {
-    if ((gameMode === 'title' || gameMode === 'matchEnd' || gameMode === 'pause') && !e.repeat) {
+    if ((gameMode === 'matchEnd' || gameMode === 'pause') && !e.repeat) {
       e.preventDefault();
       $('oBtn').click();
     }
   }
-  else if (e.code === 'KeyR' && !e.repeat && gameMode !== 'title') resetCameraView();
+  else if (e.code === 'KeyR' && !e.repeat) resetCameraView();
   else if (e.code === 'KeyV' && !e.repeat) $('btnSnd').click();
   else if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
     if (gameMode === 'fight') { gameMode = 'pause'; setOverlay('pause'); }
@@ -2466,7 +3191,7 @@ addEventListener('blur', () => {
 });
 addEventListener('contextmenu', e => e.preventDefault());
 
-// Mouse & Canvas Touch 3D Perspective Controls
+// Mouse & Canvas Touch 3D Perspective Controls (also works on Character Select!)
 const camPointers = new Map();
 let prevPinchDist = 0;
 function pinchDist() {
@@ -2475,7 +3200,6 @@ function pinchDist() {
 }
 
 canvas.addEventListener('pointerdown', e => {
-  if (gameMode === 'title') return;
   unlockAudio();
   camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2511,13 +3235,11 @@ function endCamPointer(e) {
 canvas.addEventListener('pointerup', endCamPointer);
 canvas.addEventListener('pointercancel', endCamPointer);
 canvas.addEventListener('wheel', e => {
-  if (gameMode === 'title') return;
   e.preventDefault();
   orbitZoom = THREE.MathUtils.clamp(orbitZoom * Math.exp(e.deltaY * 0.0011), ZOOM_MIN, ZOOM_MAX);
   updateResetBtn();
 }, { passive: false });
 canvas.addEventListener('dblclick', e => {
-  if (gameMode === 'title') return;
   e.preventDefault();
   resetCameraView();
 });
@@ -2586,7 +3308,7 @@ function frame(t) {
 window.__poBaramLoaded = true;
 $('btnQual').textContent = highQuality ? 'HD' : 'ЭКО';
 resize();
-setOverlay('title');
+openCharacterSelect();
 updateFightHud(true);
 requestAnimationFrame(frame);
 </script>
