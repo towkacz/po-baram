@@ -729,42 +729,6 @@
   }
   #fatalityVignette.show { opacity: 1; }
 
-  #fxPopups {
-    position: absolute;
-    inset: 0;
-    z-index: 16;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .hit-popup {
-    position: absolute;
-    font-family: 'Russo One', sans-serif;
-    font-size: clamp(13px, 2vw, 19px);
-    letter-spacing: 0.04em;
-    color: #fff3d1;
-    text-shadow: 0 2px 0 #1c0b0b, 0 0 12px rgba(200, 20, 20, 0.85);
-    transform: translate(-50%, -50%) scale(0.7) rotate(var(--rot, -6deg));
-    white-space: nowrap;
-    will-change: transform, opacity;
-    animation: hitPopAnim 0.92s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-  }
-  .hit-popup.crunch {
-    font-size: clamp(16px, 2.5vw, 24px);
-    color: #ff4747;
-    text-shadow: 0 3px 0 #190505, 0 0 16px rgba(255, 40, 40, 0.95);
-  }
-  .hit-popup.block {
-    font-size: clamp(12px, 1.6vw, 15px);
-    color: #9cecff;
-    text-shadow: 0 2px 0 #0a1f2e, 0 0 10px rgba(79, 195, 247, 0.8);
-  }
-  @keyframes hitPopAnim {
-    0% { opacity: 0; transform: translate(-50%, -35%) scale(0.55) rotate(var(--rot, -6deg)); }
-    22% { opacity: 1; transform: translate(-50%, -85%) scale(1.18) rotate(var(--rot, -6deg)); }
-    75% { opacity: 1; transform: translate(-50%, -145%) scale(1.0) rotate(var(--rot, -6deg)); }
-    100% { opacity: 0; transform: translate(-50%, -195%) scale(0.88) rotate(var(--rot, -6deg)); }
-  }
-
   /* ---------- Mobile / Tablet Touch Controls ---------- */
   #touch {
     position: absolute;
@@ -999,7 +963,6 @@
   <div id="fatalityVignette" aria-hidden="true"></div>
   <div id="comboP1"></div>
   <div id="comboP2"></div>
-  <div id="fxPopups" aria-hidden="true"></div>
 
   <div id="banner" aria-live="polite">
     <div id="bannerMain">РАУНД 1</div>
@@ -4944,23 +4907,6 @@ function clearBloodDecals() {
   bloodDecals = [];
 }
 
-const _popVec = new THREE.Vector3();
-function spawnHitPopup(x, y, text, cls = '') {
-  const host = $('fxPopups');
-  if (!host) return;
-  _popVec.set(x, y, 0.2).project(camera);
-  const sx = (_popVec.x * 0.5 + 0.5) * window.innerWidth;
-  const sy = (-_popVec.y * 0.5 + 0.5) * window.innerHeight;
-  const el = document.createElement('div');
-  el.className = 'hit-popup' + (cls ? ' ' + cls : '');
-  el.textContent = text;
-  el.style.left = `${THREE.MathUtils.clamp(sx + (Math.random() - 0.5) * 34, 70, window.innerWidth - 70).toFixed(1)}px`;
-  el.style.top = `${THREE.MathUtils.clamp(sy - 12 + (Math.random() - 0.5) * 20, 95, window.innerHeight - 90).toFixed(1)}px`;
-  el.style.setProperty('--rot', `${(-12 + Math.random() * 24).toFixed(1)}deg`);
-  host.appendChild(el);
-  setTimeout(() => el.remove(), 940);
-}
-
 function spawnDustPuff(x, z, count = 5, spread = 1.6) {
   for (let i = 0; i < count; i++) {
     const m = new THREE.Mesh(DODEC, DUST_MAT);
@@ -4977,11 +4923,6 @@ function spawnDustPuff(x, z, count = 5, spread = 1.6) {
     });
   }
 }
-
-const CRUNCH_WORDS = ['ХРУСТ!', 'КРЯК!', 'ТРЕСК!', 'КОСТЬ!', 'ЩЕЛК!', 'ЧЕЛЮСТЬ!'];
-const IMPACT_WORDS = ['ШМЯК!', 'БАМ!', 'ХЛОП!', 'БАХ!', 'ТЫЩ!'];
-const PAIN_WORDS_HEAD = ['АЙ, НОС!', 'АААХ!', 'ЗУБ!', 'ОЙ БЛ...', 'В ГЛАЗ!'];
-const PAIN_WORDS_BODY = ['УУФФ!', 'ПЕЧЕНЬ!', 'РЕБРО!', 'ВОЗДУХ!', 'КХХХ!'];
 
 function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak = false, heavy = false, crunch = false, bloodLevel = 1, floral = false, gold = false, ko = false, zone = 'head' }) {
   // 1. Impact Shockwave Ring + Sharp Directional Slash Flare (replaces old circle dots!)
@@ -5025,7 +4966,6 @@ function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak 
         grav: 15, t: 0.28, maxT: 0.28, baseScale: 1.0
       });
     }
-    spawnHitPopup(x, y + 0.28, guardBreak ? 'ПРОБИЛ БЛОК!' : 'БЛОК!', guardBreak ? 'crunch' : 'block');
     return;
   }
 
@@ -5103,18 +5043,6 @@ function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak 
       });
     }
   }
-
-  // 5. Comic Floating Crunch / Impact Popup Text
-  if (ko) {
-    spawnHitPopup(x, y + 0.35, 'ХРУСТ!! КО!!', 'crunch');
-  } else if (crunch || heavy) {
-    const w = (zone === 'head' && Math.random() < 0.28)
-      ? 'ЗУБ!!'
-      : CRUNCH_WORDS[Math.floor(Math.random() * CRUNCH_WORDS.length)];
-    spawnHitPopup(x, y + 0.28, w, 'crunch');
-  } else {
-    spawnHitPopup(x, y + 0.22, IMPACT_WORDS[Math.floor(Math.random() * IMPACT_WORDS.length)], '');
-  }
 }
 
 // ---------- MK-Style Fatality 3D Projectiles, Summoned Spirits & Cinematic FX ----------
@@ -5174,7 +5102,6 @@ function triggerFatalityImpact(atk, def, opts = {}) {
     blocked: false, heavy: true, crunch: true,
     bloodLevel: 3, floral: !!opts.floral, gold: !!opts.gold, ko: isKO, zone: def.hitZone
   });
-  if (opts.popup) spawnHitPopup(hitX, hitY + 0.55, opts.popup, 'crunch');
 
   if (isKO) {
     lastKOByFatality = true;
@@ -6496,7 +6423,6 @@ function resolveHit(atk, def, moveKey) {
   const dist = Math.abs(atk.x - def.x);
   if (dist > mv.range * atk.def.rangeMult) return;
   if (mv.height === 'high' && !mv.guardBreak && def.crouching && def.grounded) {
-    setFighterTag(def, 'УКЛОНИЛСЯ!', 0.7);
     return;
   }
   if (mv.height === 'low' && !def.grounded && def.y > 0.35) return;
@@ -6504,7 +6430,7 @@ function resolveHit(atk, def, moveKey) {
 
   atk.moveHit = true;
 
-  const isBlocking = def.blocking && def.state !== 'attack' && def.state !== 'hit' && def.state !== 'yell' && (
+  const isBlocking = def.blocking && def.state !== 'attack' && def.state !== 'hit' && def.state !== 'drink' && (
     (mv.height === 'low' && def.crouching) ||
     (mv.height !== 'low' && !def.crouching)
   );
@@ -6527,7 +6453,6 @@ function resolveHit(atk, def, moveKey) {
     def.vx = atk.facing * mv.kb * 0.65;
     def.stunT = 0.16;
     spawnHitEffects({ x: hitX, y: hitY, dir: atk.facing, blocked: true });
-    setFighterTag(def, 'БЛОК!', 0.6);
     sfx.block(false);
     hitstopT = 0.04;
     shakeAmt = Math.max(shakeAmt, 0.08);
@@ -6571,7 +6496,6 @@ function resolveHit(atk, def, moveKey) {
     bloodLevel: mv.blood || 1,
     floral, gold, ko: isKO, zone: def.hitZone
   });
-  setFighterTag(atk, (boosted ? '🔥 ' : '') + getMoveLabel(atk, mv), 0.90);
 
   if (isKO) {
     def.state = 'ko';
@@ -6597,12 +6521,6 @@ function resolveHit(atk, def, moveKey) {
     shakeT = Math.max(shakeT, heavy ? 0.28 : 0.15);
     sfx.hit(heavy, atk.def ? atk.def.id : '', crunch);
     sfx.painGrunt(def.def.voicePitch, heavy || crunch, def.hitZone, false);
-
-    // Expressive human injury reaction in state tag (and occasional short pain exclamation!)
-    if (heavy || crunch) {
-      const words = def.hitZone === 'body' ? PAIN_WORDS_BODY : PAIN_WORDS_HEAD;
-      setFighterTag(def, words[Math.floor(Math.random() * words.length)], 0.85);
-    }
   }
 }
 
@@ -6760,12 +6678,10 @@ function stepFighter(f, opp, ctrl, dt) {
         f.drinkBurped = true;
         sfx.burp(f.def ? f.def.voicePitch : 130);
         spawnDustPuff(f.x + f.facing * 0.48, 0.12, 7, 1.8);
-        spawnHitPopup(f.x + f.facing * 0.35, 1.88 * f.def.scaleY, 'БРРРУЭЭЭ!!', '');
         shakeAmt = Math.max(shakeAmt, 0.16);
         shakeT = Math.max(shakeT, 0.25);
         if (Math.abs(f.x - opp.x) < 1.85 && opp.state !== 'ko' && opp.state !== 'attack') {
           opp.vx = f.facing * 2.8;
-          setFighterTag(opp, 'ФУ, ПЕРЕГАР!', 0.9);
         }
       }
       if (f.drinkT >= 1.55) {
