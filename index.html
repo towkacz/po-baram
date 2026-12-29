@@ -322,7 +322,7 @@
   /* ---------- Floating Combo Callout ---------- */
   #comboP1, #comboP2 {
     position: absolute;
-    top: calc(114px + var(--safe-top));
+    top: calc(162px + var(--safe-top));
     z-index: 13;
     pointer-events: none;
     font-family: 'Russo One', sans-serif;
@@ -602,7 +602,7 @@
 
   #rosterGrid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
   }
   .char-card {
@@ -706,7 +706,7 @@
 
   @media (max-width: 720px) {
     #rosterGrid {
-      grid-template-columns: repeat(5, minmax(92px, 1fr));
+      grid-template-columns: repeat(6, minmax(88px, 1fr));
       overflow-x: auto;
       padding-bottom: 2px;
     }
@@ -1171,6 +1171,11 @@ const MOVES = {
     name: 'БУКЕТ-ГРАНАТА!', kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 0.96, recovery: 0.34,
     dmg: 33, range: 6.4, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true,
     kb: 8.6, stun: 0.72, shake: 0.56, lunge: 0.4, launch: 6.2
+  },
+  fat_dj: {
+    name: 'БАС-ПУК!', kind: 'fatality', fatality: true, ranged: true, startup: 0.36, active: 0.64, recovery: 0.40,
+    dmg: 34, range: 4.8, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true,
+    kb: 9.8, stun: 0.78, shake: 0.64, lunge: 0.0, launch: 6.8
   }
 };
 
@@ -1209,6 +1214,13 @@ const FATALITIES = {
     shout: 'Это вам от всего сердца! Бабах!',
     color: 0xff5a2b,
     hint: 'Взрывной бросок букета'
+  },
+  dj: {
+    move: 'fat_dj',
+    title: 'БАС-ПУК!',
+    shout: 'Лови саб-бас! Щас рванёт!',
+    color: 0x7dff2e,
+    hint: 'Громкий убойный саб-бас пук'
   }
 };
 
@@ -2267,6 +2279,79 @@ const sfx = {
     playTone(82, 18, 0.92, 'sine', 0.32, 0.00);
     playNoise(0.62, 0.36, 360, 'lowpass', 0.00);
     playNoise(0.28, 0.24, 1900, 'bandpass', 0.02);
+  },
+  fatalityFart: () => {
+    // EARTH-SHAKING LOUD SUB-BASS CLUB FART ("PRRRRRR-BRRRRR-PFFFT!")
+    if (muted || !actx || !sfxGain) return;
+    try {
+      const t0 = actx.currentTime;
+      const dur = 0.96;
+
+      // Primary sputtering sub-bass sawtooth + square pair
+      const o1 = actx.createOscillator();
+      const o2 = actx.createOscillator();
+      o1.type = 'sawtooth';
+      o2.type = 'square';
+      o1.frequency.setValueAtTime(76, t0);
+      o1.frequency.exponentialRampToValueAtTime(52, t0 + 0.36);
+      o1.frequency.exponentialRampToValueAtTime(31, t0 + dur);
+      o2.frequency.setValueAtTime(38, t0);
+      o2.frequency.exponentialRampToValueAtTime(24, t0 + dur);
+
+      // Aggressive wet flapping LFO (classic loud raspberry/fart sputter!)
+      const lfo = actx.createOscillator();
+      const lfoF = actx.createGain();
+      const lfoA = actx.createOscillator();
+      const lfoAG = actx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(36, t0);
+      lfo.frequency.linearRampToValueAtTime(22, t0 + 0.55);
+      lfo.frequency.linearRampToValueAtTime(14, t0 + dur);
+      lfoF.gain.setValueAtTime(32, t0);
+      lfoF.gain.linearRampToValueAtTime(18, t0 + dur);
+      lfo.connect(lfoF);
+      lfoF.connect(o1.frequency);
+      lfoF.connect(o2.frequency);
+
+      // Resonant low-mid brassy filter sweep for thick juicy timbre
+      const flt = actx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.Q.value = 3.4;
+      flt.frequency.setValueAtTime(240, t0);
+      flt.frequency.linearRampToValueAtTime(520, t0 + 0.22);
+      flt.frequency.exponentialRampToValueAtTime(165, t0 + dur);
+
+      const lp = actx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 950;
+
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.68, t0 + 0.03);
+      g.gain.setValueAtTime(0.62, t0 + 0.58);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+      lfoA.frequency.setValueAtTime(31, t0);
+      lfoA.frequency.linearRampToValueAtTime(15, t0 + dur);
+      lfoAG.gain.value = 0.22;
+      lfoA.connect(lfoAG).connect(g.gain);
+
+      const o2G = actx.createGain();
+      o2G.gain.value = 0.52;
+      o1.connect(flt);
+      o2.connect(o2G).connect(flt);
+      flt.connect(lp).connect(g).connect(sfxGain);
+
+      o1.start(t0); o1.stop(t0 + dur + 0.04);
+      o2.start(t0); o2.stop(t0 + dur + 0.04);
+      lfo.start(t0); lfo.stop(t0 + dur + 0.04);
+      lfoA.start(t0); lfoA.stop(t0 + dur + 0.04);
+
+      // Club subwoofer 808 punch + raspy air blast + cheeky high squeak tail!
+      playTone(62, 22, 0.72, 'sine', 0.36, 0.00);
+      playNoise(0.76, 0.34, 420, 'bandpass', 0.02);
+      playTone(195, 118, 0.16, 'sawtooth', 0.14, 0.76);
+    } catch (e) {}
   },
   // ---------- Vodka Bottle Gulp, Full-HP Heal Chime & Loud Rolling Burp! ----------
   gulp: () => {
@@ -4349,6 +4434,25 @@ const ROSTER = [
       'Я цветы зря покупал?',
       'Брат, подержи букет, щас!'
     ]
+  },
+  {
+    id: 'dj',
+    name: 'ДИДЖЕЙ',
+    icon: '🎧',
+    trait: 'Низкий · Наушники',
+    bio: 'Низенький клубный диджей в оверсайз тотал-блэк, с большими наушниками и ядовито-яркими кроссовками.',
+    scaleY: 0.82, scaleXZ: 0.96,
+    maxHp: 96, dmgMult: 1.02, speedMult: 1.13, rangeMult: 0.95, jumpMult: 1.08,
+    voicePitch: 138,
+    voiceProfile: { gender: 'm', pitch: 1.06, rate: 1.14 },
+    statsText: { hp: 96, pow: '★★★★☆', spd: '★★★★★', rng: '★★★☆☆' },
+    skin: 0xf1c7a4, hair: 0x16161a,
+    yells: [
+      'Щас дропну бас!',
+      'Звукарь, добавь сабвуфер!',
+      'Это андеграунд, брат!',
+      'Не трогай мои вертушки!'
+    ]
   }
 ];
 
@@ -4421,6 +4525,14 @@ function makeFighterMesh(def) {
     foreMat = skin;
     shoeLMat = stdMat(0xc9122b, { tex: 'gloss', rough: 0.16, metal: 0.14, clearcoat: 1.0 });
     shoeRMat = shoeLMat;
+  } else if (id === 'dj') {
+    // Total-black club streetwear + screaming bright neon-lime/orange sneakers!
+    topMat = stdMat(0x111216, { tex: 'fabric', rough: 0.82 });
+    pantsMat = stdMat(0x0d0e12, { tex: 'fabric', rough: 0.84 });
+    sleeveMat = stdMat(0x13141a, { tex: 'fabric', rough: 0.80 });
+    foreMat = sleeveMat;
+    shoeLMat = stdMat(0x39ff14, { tex: 'gloss', rough: 0.22, metal: 0.08, emissive: 0x1ea808, emissiveIntensity: 0.42 });
+    shoeRMat = shoeLMat;
   } else {
     topMat = stdMat(0x267a56, { tex: 'fabric', rough: 0.74 });
     pantsMat = stdMat(0x527399, { tex: 'denim', rough: 0.82 });
@@ -4447,6 +4559,11 @@ function makeFighterMesh(def) {
     part(hips, SPHERE18, pantsMat, 0.50, 0.26, 0.36, 0, -0.02, 0);
     part(hips, CYL16, stdMat(0xa83e32, { tex: 'fabric', rough: 0.72 }), 0.47, 0.12, 0.36, 0, 0.07, 0);
     part(hips, SPHERE18, stdMat(0xc44c3d, { tex: 'fabric', rough: 0.72 }), 0.16, 0.11, 0.10, 0.14, 0.07, -0.18);
+  } else if (id === 'dj') {
+    // Baggy total-black club cargo pants with dark metallic buckle
+    part(hips, SPHERE18, pantsMat, 0.49, 0.26, 0.36, 0, -0.02, 0);
+    part(hips, CYL16, stdMat(0x181a20, { tex: 'leather', rough: 0.42 }), 0.48, 0.075, 0.36, 0, 0.06, 0);
+    part(hips, BOX1, stdMat(0x7c828f, { rough: 0.28, metal: 0.75 }), 0.09, 0.065, 0.04, 0, 0.06, 0.18);
   } else {
     part(hips, SPHERE18, pantsMat, 0.46, 0.24, 0.34, 0, -0.02, 0);
     const belt = part(hips, CYL16, leather, 0.46, 0.075, 0.35, 0, 0.06, 0);
@@ -4459,7 +4576,7 @@ function makeFighterMesh(def) {
   torso.position.set(0, 0.07, 0);
   hips.add(torso);
   const torsoMesh = new THREE.Mesh(isFem ? TORSO_LATHE_FEM : TORSO_LATHE, topMat);
-  torsoMesh.scale.set(isFem ? 0.94 : 1.0, 1.0, isFem ? 0.72 : 0.74);
+  torsoMesh.scale.set(isFem ? 0.94 : (id === 'dj' ? 1.07 : 1.0), 1.0, isFem ? 0.72 : (id === 'dj' ? 0.80 : 0.74));
   torsoMesh.castShadow = true;
   torsoMesh.receiveShadow = true;
   torso.add(torsoMesh);
@@ -4521,6 +4638,19 @@ function makeFighterMesh(def) {
     part(torso, SPHERE18, topMat, 0.32, 0.20, 0.21, 0, 0.44, 0.10);
     part(torso, TORUS14, goldMat, 0.20, 0.20, 0.075, 0, 0.64, 0.03, false, false).rotation.x = Math.PI / 2;
     part(torso, CYL16, skin, 0.33, 0.14, 0.23, 0, 0.12, 0.01);
+  } else if (id === 'dj') {
+    // Oversized total-black hoodie: draped hood, front kangaroo pocket, black drawstrings & coiled headphone cord!
+    const hoodMat = stdMat(0x16171d, { tex: 'fabric', rough: 0.80 });
+    part(torso, TORUS14, hoodMat, 0.36, 0.36, 0.30, 0, 0.63, -0.04).rotation.x = Math.PI / 2;
+    part(torso, SPHERE18, hoodMat, 0.36, 0.24, 0.24, 0, 0.58, -0.17);
+    part(torso, BOX1, hoodMat, 0.34, 0.17, 0.08, 0, 0.19, 0.20, false, false); // front pocket
+    part(torso, CYL16, stdMat(0x282b34, { rough: 0.7 }), 0.018, 0.26, 0.018, -0.07, 0.47, 0.215, false, false);
+    part(torso, CYL16, stdMat(0x282b34, { rough: 0.7 }), 0.018, 0.26, 0.018,  0.07, 0.47, 0.215, false, false);
+    // Swinging black coiled headphone cable down the left chest
+    dangleProp = new THREE.Group();
+    dangleProp.position.set(-0.18, 0.60, 0.12);
+    part(dangleProp, CYL16, stdMat(0x22252d, { rough: 0.45 }), 0.024, 0.36, 0.024, 0, -0.16, 0.03, false, false);
+    torso.add(dangleProp);
   } else {
     part(torso, SPHERE18, stdMat(0xf5f5f5, { tex: 'fabric', rough: 0.78 }), 0.45, 0.14, 0.32, 0, 0.05, 0.01);
     part(torso, BOX1, stdMat(0xffd23f, { tex: 'fabric', rough: 0.68 }), 0.15, 0.13, 0.04, 0.10, 0.44, 0.205, false, false);
@@ -4532,7 +4662,7 @@ function makeFighterMesh(def) {
   const head = new THREE.Group();
   head.position.set(0, 0.70, 0.02);
   torso.add(head);
-  const irisMap = { itguy: '#3b8252', crypto: '#3d281c', barista: '#241b16', glamour: '#3b82c4', romantic: '#6b4a2b' };
+  const irisMap = { itguy: '#3b8252', crypto: '#3d281c', barista: '#241b16', glamour: '#3b82c4', romantic: '#6b4a2b', dj: '#2f6d8f' };
   buildDetailedFace(head, { skin, blush, hair, isFem, iris: irisMap[id] || '#4a3525', glamour: id === 'glamour', drunken: true });
 
   // Gold hoop earrings for Эскортница
@@ -4580,6 +4710,37 @@ function makeFighterMesh(def) {
     part(head, CAP_FOREARM, hair, 0.90, 1.24, 0.86,  0.156, 0.11, 0.005).rotation.z = -0.05;
     part(head, SPHERE18, hair, 0.16, 0.12, 0.16, -0.12, 0.37, 0.075, false, false).rotation.z = 0.22;
     part(head, SPHERE18, hair, 0.16, 0.12, 0.16,  0.12, 0.37, 0.075, false, false).rotation.z = -0.22;
+  } else if (id === 'dj') {
+    // Sleek dark buzz/fade crop + OVERSIZED STUDIO DJ HEADPHONES!
+    part(head, SPHERE18, hair, 0.34, 0.18, 0.35, 0, 0.358, -0.018);
+    part(head, SPHERE18, hair, 0.22, 0.09, 0.18, 0, 0.420, 0.045);
+
+    const hpBandMat = stdMat(0x14161c, { tex: 'gloss', rough: 0.22, metal: 0.25 });
+    const hpPadMat = stdMat(0x1c1e24, { tex: 'leather', rough: 0.55 });
+    const hpCupMat = stdMat(0x0c0d12, { tex: 'gloss', rough: 0.14, metal: 0.45 });
+    const hpAccent = stdMat(0x39ff14, { tex: 'gloss', rough: 0.20, emissive: 0x26cc0c, emissiveIntensity: 0.65 });
+    const hpChrome = stdMat(0xcfd6e2, { rough: 0.18, metal: 0.85 });
+
+    // Thick padded arched headband going over the top of the head
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.028, 10, 24, Math.PI), hpBandMat);
+    band.position.set(0, 0.265, 0.0);
+    band.castShadow = true;
+    head.add(band);
+    // Chrome adjustment sliders & oversized earcups on both ears!
+    for (const side of [-1, 1]) {
+      part(head, BOX1, hpChrome, 0.022, 0.09, 0.032, side * 0.208, 0.275, 0, false, false);
+      // Soft leather ear cushion
+      const pad = part(head, CYL16, hpPadMat, 0.145, 0.055, 0.145, side * 0.185, 0.215, 0, false, false);
+      pad.rotation.z = Math.PI / 2;
+      // Glossy outer DJ studio cup
+      const cup = part(head, CYL16, hpCupMat, 0.135, 0.070, 0.135, side * 0.228, 0.215, 0, true, false);
+      cup.rotation.z = Math.PI / 2;
+      // Bright glowing neon ring accent on outer cup matching the bright shoes!
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 8, 18), hpAccent);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(side * 0.264, 0.215, 0);
+      head.add(ring);
+    }
   } else {
     part(head, SPHERE18, hair, 0.35, 0.22, 0.35, 0, 0.355, -0.02);
     part(head, SPHERE18, hair, 0.33, 0.22, 0.18, 0, 0.255, -0.105);
@@ -4774,7 +4935,8 @@ function makeFighterMesh(def) {
     }
 
     const shoeMat = side < 0 ? shoeLMat : shoeRMat;
-    const foot = makeSculptedShoe(shoeMat, id === 'crypto' ? goldMat : sole, id === 'glamour', skin);
+    const djSole = id === 'dj' ? stdMat(0xff3b1f, { rough: 0.30, emissive: 0xd9260a, emissiveIntensity: 0.38 }) : null;
+    const foot = makeSculptedShoe(shoeMat, id === 'crypto' ? goldMat : (djSole || sole), id === 'glamour', skin);
     foot.position.set(0, -0.42, 0.04);
     knee.add(foot);
     return { hip, knee, foot };
@@ -5326,6 +5488,65 @@ function spawnFatalityBouquet(atk, opp) {
   });
 }
 
+// 4. ДИДЖЕЙ: Loud Sub-Bass Toxic Fart Cloud Blast!
+function spawnFatalityFart(atk, opp) {
+  sfx.fatalityFart();
+  flashAlpha = 0.38;
+  shakeAmt = Math.max(shakeAmt, 0.62);
+  shakeT = Math.max(shakeT, 0.56);
+
+  const dir = atk.facing;
+  const sx = atk.x + dir * 0.42;
+  const sy = 0.78 * atk.def.scaleY;
+
+  // Expanding layered toxic neon-green gas blast cloud flying toward the opponent!
+  const cloud = new THREE.Group();
+  const c1 = new THREE.MeshBasicMaterial({ color: 0xb8ff3b, transparent: true, opacity: 0.88, depthWrite: false });
+  const c2 = new THREE.MeshBasicMaterial({ color: 0x62d91e, transparent: true, opacity: 0.76, depthWrite: false });
+  const c3 = new THREE.MeshBasicMaterial({ color: 0x3b7a12, transparent: true, opacity: 0.62, depthWrite: false });
+  cloud.add(new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 10), c1));
+  const m2 = new THREE.Mesh(new THREE.SphereGeometry(0.76, 14, 10), c2);
+  m2.position.set(dir * 0.32, 0.14, 0.08);
+  cloud.add(m2);
+  const m3 = new THREE.Mesh(new THREE.SphereGeometry(0.98, 14, 10), c3);
+  m3.position.set(dir * 0.62, -0.06, -0.08);
+  cloud.add(m3);
+  cloud.position.set(sx, sy, 0);
+  fxGroup.add(cloud);
+  specialFx.push({ kind: 'fart_cloud', mesh: cloud, dir, vx: dir * 4.8, t: 0, maxT: 0.85 });
+
+  // Double club sub-bass green shockwave rings!
+  spawnFatalityRing(sx + dir * 0.35, sy, 0.1, 0x7dff2e, 4.0, false, 0.46);
+  spawnFatalityRing(sx + dir * 0.65, 0.06, 0, 0x4bc418, 4.4, true, 0.50);
+
+  // 24 billowing toxic green gas puffs shooting toward opponent!
+  const gCols = [0x8cff2e, 0xb8e828, 0x4ea816, 0x6cd926];
+  for (let i = 0; i < 24; i++) {
+    const m = new THREE.Mesh(DODEC, new THREE.MeshLambertMaterial({ color: gCols[i % gCols.length], transparent: true, opacity: 0.82 }));
+    const sc = 0.22 + Math.random() * 0.26;
+    m.scale.setScalar(sc);
+    m.position.set(sx, sy + (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35);
+    fxGroup.add(m);
+    particles.push({
+      kind: 'petal', mesh: m,
+      vx: dir * (3.2 + Math.random() * 6.4),
+      vy: 0.6 + Math.random() * 3.4,
+      vz: (Math.random() - 0.5) * 3.6,
+      grav: -1.6, t: 0.80 + Math.random() * 0.45, maxT: 1.25, baseScale: sc
+    });
+  }
+
+  // Massive knockback blast if opponent is in front of the sub-bass fart wave!
+  const dx = opp.x - atk.x;
+  if (Math.abs(dx) < 4.9 && (Math.sign(dx) === dir || Math.abs(dx) < 1.35)) {
+    triggerFatalityImpact(atk, opp, {
+      dmg: 34, dir, zone: 'body',
+      x: opp.x, y: 1.15 * opp.def.scaleY,
+      kb: 9.8, launch: 6.8, stun: 0.78, shake: 0.64
+    });
+  }
+}
+
 function updateSpecialFx(rawDt, dt) {
   // Update dramatic MK Fatality lighting & crimson vignette
   if (fatalityT > 0) {
@@ -5450,13 +5671,22 @@ function updateSpecialFx(rawDt, dt) {
       fx.mesh.rotation.y += dt * 6;
       const op = Math.max(0, 1 - p * 1.15);
       fx.mesh.children.forEach((c, idx) => { c.material.opacity = op * (0.95 - idx * 0.14); });
+    } else if (fx.kind === 'fart_cloud') {
+      const p = Math.min(1, fx.t / fx.maxT);
+      fx.mesh.position.x += fx.vx * dt * (1 - p * 0.65);
+      fx.mesh.position.y += dt * 0.75;
+      const sc = 0.50 + smoothstep(Math.min(1, p * 1.85)) * 2.35;
+      fx.mesh.scale.set(sc * 1.25, sc * 0.92, sc);
+      fx.mesh.rotation.z -= fx.dir * dt * 2.2;
+      const op = Math.max(0, 1 - p * 1.12);
+      fx.mesh.children.forEach((c, idx) => { c.material.opacity = op * (0.86 - idx * 0.14); });
     }
   }
 
   for (const fx of specialFx) {
     if (fx.t >= fx.maxT) {
       fxGroup.remove(fx.mesh);
-      if (fx.kind === 'fireball') fx.mesh.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
+      if (fx.kind === 'fireball' || fx.kind === 'fart_cloud') fx.mesh.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
     }
   }
   specialFx = specialFx.filter(fx => fx.t < fx.maxT);
@@ -6775,6 +7005,13 @@ function stepFighter(f, opp, ctrl, dt) {
             f.fatStage = 1;
             spawnFatalityBouquet(f, opp);
           }
+        } else if (f.move === 'fat_dj') {
+          // ДИДЖЕЙ: Turns around, squats, and drops a thunderous sub-bass fart blast!
+          if (f.fatStage === 0 && f.moveT >= mv.startup) {
+            f.fatStage = 1;
+            f.vx = -f.facing * 2.6; // jet recoil forward!
+            spawnFatalityFart(f, opp);
+          }
         }
       } else if (!f.moveHit && f.moveT >= mv.startup && f.moveT <= mv.startup + mv.active) {
         resolveHit(f, opp, f.move);
@@ -7441,6 +7678,41 @@ function animateFighter(f, t) {
         u.torso.rotation.x = -0.10 * (1 - recP);
         u.armL.sh.rotation.set(-0.55, 0, -0.85 * (1 - recP));
         u.armR.sh.rotation.set(-0.55, 0,  0.85 * (1 - recP));
+      }
+    } else if (f.move === 'fat_dj') {
+      // ДИДЖЕЙ: Spins rear-end toward opponent -> deep strained squat -> thunderous sub-bass fart blast -> adjusts headphones!
+      if (inWind) {
+        u.rig.rotation.y += smoothstep(windP) * Math.PI;
+        u.hips.position.y = 0.94 - windP * 0.28;
+        u.torso.rotation.x = 0.68 * windP;
+        u.head.rotation.x = -0.25 * windP;
+        // Grips knees/headphones while straining!
+        u.armL.sh.rotation.set(-1.35 * windP, 0.25 * windP, -0.55 * windP);
+        u.armL.elbow.rotation.x = -1.45 * windP;
+        u.armR.sh.rotation.set(-1.35 * windP, -0.25 * windP, 0.55 * windP);
+        u.armR.elbow.rotation.x = -1.45 * windP;
+        u.legL.hip.rotation.x = -0.95 * windP; u.legL.knee.rotation.x = 1.45 * windP;
+        u.legR.hip.rotation.x = -0.95 * windP; u.legR.knee.rotation.x = 1.45 * windP;
+      } else if (inAct) {
+        const vib = Math.sin(actP * Math.PI * 18) * 0.10;
+        u.rig.rotation.y += Math.PI;
+        u.hips.position.y = 0.68 + Math.abs(vib) * 0.35;
+        u.torso.rotation.x = 0.82 + vib * 0.6;
+        u.torso.rotation.z = vib * 0.8;
+        u.head.rotation.x = -0.35;
+        // Both hands pressed to DJ headphones feeling the bass drop!
+        u.armL.sh.rotation.set(-1.95, 0.15, -0.65); u.armL.elbow.rotation.x = -1.85;
+        u.armR.sh.rotation.set(-1.95, -0.15, 0.65); u.armR.elbow.rotation.x = -1.85;
+        u.legL.hip.rotation.x = -1.05; u.legL.knee.rotation.x = 1.55;
+        u.legR.hip.rotation.x = -1.05; u.legR.knee.rotation.x = 1.55;
+      } else {
+        // Spins back around smugly tapping his headphones!
+        u.rig.rotation.y += (1 - recP) * Math.PI;
+        u.hips.position.y = 0.68 + recP * 0.28;
+        u.torso.rotation.x = 0.65 * (1 - recP);
+        const tap = Math.sin(recP * Math.PI);
+        u.armR.sh.rotation.set(-1.85 * tap, -0.15, 0.55 * tap);
+        u.armR.elbow.rotation.x = -1.80 * tap;
       }
     }
   }
