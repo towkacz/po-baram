@@ -717,6 +717,18 @@
     #btnStartFight { width: 100%; padding: 11px 16px; font-size: 14px; }
   }
 
+  /* ---------- Mortal Kombat Fatality Vignette Overlay ---------- */
+  #fatalityVignette {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 24%, rgba(28, 4, 8, 0.72) 72%, rgba(8, 0, 4, 0.92) 100%);
+    transition: opacity 0.18s ease;
+  }
+  #fatalityVignette.show { opacity: 1; }
+
   /* ---------- Floating Drunken Speech Bubbles ---------- */
   .speech-bubble {
     position: absolute;
@@ -966,6 +978,7 @@
     <button id="btnPause" class="t-icon" title="Пауза (P)">⏸</button>
   </div>
 
+  <div id="fatalityVignette" aria-hidden="true"></div>
   <div id="comboP1"></div>
   <div id="comboP2"></div>
   <div id="speech1" class="speech-bubble" aria-live="polite"></div>
@@ -1022,7 +1035,7 @@
       <div id="oMoves" class="moves">
         <div class="move-item"><b>Стрелки ← → ↑ ↓</b>Ходьба, блок (назад), динамичный прыжок и присед</div>
         <div class="move-item"><b>Q · Руки (8 приёмов)</b>Серия Q-Q-Q, →+Q апперкот/лоб, ←+Q мельница, ↓+Q печень, вплотную локоть</div>
-        <div class="move-item"><b>W · Ноги (7 приёмов)</b>Серия W-W-W, →+W топор пяткой, ←+W вертушка, ↓+W подсечка, вплотную колено</div>
+        <div class="move-item"><b>W + Стрелка × 3 · 💀 ФАТАЛИТИ!</b>Нажми W со стрелкой 3 раза подряд для фирменного супер-приёма бойца!</div>
         <div class="move-item"><b>E · Пьяный крик</b>Невнятный ор + кураж (+25% к удару и больше хруста!)</div>
       </div>
       <p id="oHint" class="hint"></p>
@@ -1143,6 +1156,70 @@ const MOVES = {
     name: 'Летящий дропкик!', kind: 'kick', startup: 0.10, active: 0.26, recovery: 0.16,
     dmg: 15, range: 1.96, height: 'air', hitZone: 'body', blood: 2, crunch: true,
     kb: 5.8, stun: 0.44, shake: 0.28, lunge: 1.45
+  },
+  // ---------- MK-Style Signature Fatalities (Triggered by Directional Kick ←/→ + W × 3!) ----------
+  fat_glamour: {
+    name: 'ВЕРТУШКА СУМОЧКОЙ!', kind: 'fatality', fatality: true, startup: 0.24, active: 0.90, recovery: 0.34,
+    dmg: 11, range: 2.55, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true,
+    kb: 7.4, stun: 0.65, shake: 0.44, lunge: 2.1, launch: 5.2
+  },
+  fat_itguy: {
+    name: 'ОЧКИ-БУМЕРАНГ!', kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 1.05, recovery: 0.28,
+    dmg: 15, range: 6.2, height: 'high', hitZone: 'head', blood: 3, crunch: true, guardBreak: true,
+    kb: 5.2, stun: 0.56, shake: 0.34, lunge: 0.25, launch: 3.6
+  },
+  fat_crypto: {
+    name: 'КРИПТО-ПУЗО!', kind: 'fatality', fatality: true, startup: 0.34, active: 0.58, recovery: 0.42,
+    dmg: 32, range: 2.75, height: 'mid', hitZone: 'body', blood: 3, crunch: true, guardBreak: true,
+    kb: 9.2, stun: 0.72, shake: 0.56, lunge: 3.4, launch: 6.4
+  },
+  fat_barista: {
+    name: 'ПРИЗЫВ ДУХОВ!', kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.12, recovery: 0.30,
+    dmg: 11, range: 6.5, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true,
+    kb: 4.8, stun: 0.60, shake: 0.36, lunge: 0.0, launch: 4.6
+  },
+  fat_romantic: {
+    name: 'БУКЕТ-ГРАНАТА!', kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 0.96, recovery: 0.34,
+    dmg: 33, range: 6.4, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true,
+    kb: 8.6, stun: 0.72, shake: 0.56, lunge: 0.4, launch: 6.2
+  }
+};
+
+const FATALITIES = {
+  glamour: {
+    move: 'fat_glamour',
+    title: 'ВЕРТУШКА СУМОЧКОЙ!',
+    shout: 'ААААААА!! НЕ ТРОГАЙ СУМОЧКУУУ!!',
+    color: 0xff2e7a,
+    hint: 'Сумочка-вертушка с диким криком'
+  },
+  itguy: {
+    move: 'fat_itguy',
+    title: 'ОЧКИ-БУМЕРАНГ!',
+    shout: 'ДЕПЛОЙ В ПРОД БЕЗ ТЕСТООООВ!!',
+    color: 0x38f2ff,
+    hint: 'Запуск очков как бумеранг'
+  },
+  crypto: {
+    move: 'fat_crypto',
+    title: 'КРИПТО-ПУЗО!',
+    shout: 'ТУ ЗЕ МУУУН!! ЛОВИ ДАМП ПУЗОООМ!!',
+    color: 0xffca3a,
+    hint: 'Сейсмический удар пузом'
+  },
+  barista: {
+    move: 'fat_barista',
+    title: 'ПРИЗЫВ ДУХОВ!',
+    shout: 'ДУХИ МАТЧА И САКУРЫ — В АТАКУ!!',
+    color: 0x4bffc4,
+    hint: 'Призыв 3 японских духов'
+  },
+  romantic: {
+    move: 'fat_romantic',
+    title: 'БУКЕТ-ГРАНАТА!',
+    shout: 'ЭТО ВАМ ОТ ВСЕГО СЕРДЦА... БАБАААХ!!',
+    color: 0xff5a2b,
+    hint: 'Взрывной бросок букета'
   }
 };
 
@@ -2150,6 +2227,56 @@ const sfx = {
   dogBark: () => {
     playVocalFormant({ pitch: 380, pitchEnd: 240, dur: 0.09, f1Start: 880, f1End: 520, f2Start: 1650, f2End: 1100, breath: 0.04, vol: 0.055, delay: 0.00 });
     playVocalFormant({ pitch: 410, pitchEnd: 260, dur: 0.09, f1Start: 920, f1End: 540, f2Start: 1700, f2End: 1150, breath: 0.04, vol: 0.050, delay: 0.14 });
+  },
+  // ---------- MK-Style Signature Fatality SFX ----------
+  fatalityStart: () => {
+    // Deep dramatic MK gong + sub-bass drop + tension chord
+    playTone(110, 32, 0.72, 'sawtooth', 0.22, 0.00);
+    playTone(55, 24, 0.85, 'sine', 0.26, 0.00);
+    playTone(220, 440, 0.22, 'triangle', 0.12, 0.02);
+    playTone(311, 293, 0.42, 'sawtooth', 0.10, 0.05);
+    playNoise(0.28, 0.22, 520, 'bandpass', 0.00);
+  },
+  fatalityShriek: (pitch = 200) => {
+    // Wild high-pitched handbag-tornado shriek + whipping air gusts!
+    playVocalFormant({ pitch: pitch * 1.85, pitchEnd: pitch * 2.55, dur: 0.42, f1Start: 980, f1End: 1350, f2Start: 2250, f2End: 2850, breath: 0.18, vol: 0.22, delay: 0.00, rasp: true });
+    playVocalFormant({ pitch: pitch * 2.35, pitchEnd: pitch * 1.75, dur: 0.46, f1Start: 1280, f1End: 920, f2Start: 2650, f2End: 2050, breath: 0.18, vol: 0.20, delay: 0.36, rasp: true });
+    for (let i = 0; i < 4; i++) {
+      playNoise(0.14, 0.16, 1500 + i * 250, 'bandpass', 0.10 + i * 0.20);
+      playTone(460, 210, 0.13, 'triangle', 0.09, 0.10 + i * 0.20);
+    }
+  },
+  fatalityBoomerang: () => {
+    // Pulsing cyber-boomerang glasses whirr!
+    for (let i = 0; i < 6; i++) {
+      playTone(580 + (i % 2) * 280, 920 - (i % 2) * 220, 0.13, 'sine', 0.09, i * 0.15);
+      playNoise(0.09, 0.10, 2400, 'bandpass', i * 0.15);
+    }
+  },
+  fatalityBelly: () => {
+    // Earth-shaking seismic belly impact + golden Bitcoin coin cascade!
+    playTone(95, 22, 0.65, 'sine', 0.30, 0.00);
+    playTone(135, 28, 0.50, 'sawtooth', 0.22, 0.00);
+    playNoise(0.32, 0.28, 280, 'lowpass', 0.00);
+    for (let i = 0; i < 7; i++) {
+      playTone(1760 + i * 190, 1580 + i * 140, 0.12, 'triangle', 0.06, 0.06 + i * 0.05);
+    }
+  },
+  fatalitySpirits: () => {
+    // Haunting Japanese pentatonic shrine chimes + spectral ghostly wail!
+    const notes = [523, 659, 784, 1046, 1318, 987];
+    notes.forEach((f, i) => {
+      playTone(f, f * 1.03, 0.42, 'sine', 0.08, i * 0.11);
+      playTone(f * 2, f * 1.98, 0.26, 'triangle', 0.04, i * 0.11 + 0.02);
+    });
+    playVocalFormant({ pitch: 310, pitchEnd: 480, dur: 0.55, f1Start: 520, f1End: 920, f2Start: 1200, f2End: 2100, breath: 0.22, vol: 0.14, delay: 0.08 });
+  },
+  fatalityBoom: () => {
+    // Thunderous flower-bouquet grenade detonation!
+    playTone(125, 20, 0.85, 'sawtooth', 0.28, 0.00);
+    playTone(82, 18, 0.92, 'sine', 0.32, 0.00);
+    playNoise(0.62, 0.36, 360, 'lowpass', 0.00);
+    playNoise(0.28, 0.24, 1900, 'bandpass', 0.02);
   }
 };
 
@@ -2247,6 +2374,10 @@ scene.add(lampLight);
 const barGlow = new THREE.PointLight(0xff8e42, 1.8, 12, 1.6);
 barGlow.position.set(0.6, 2.7, -4.4);
 scene.add(barGlow);
+
+const fatalityLight = new THREE.PointLight(0xff3864, 0, 14, 1.2);
+fatalityLight.position.set(0, 2.6, 2.5);
+scene.add(fatalityLight);
 
 // ---------- Material & Geometry Helpers ----------
 const matCache = new Map();
@@ -3630,6 +3761,10 @@ function makeFighterMesh(def) {
 
   let dangleProp = null;
   let shirtTail = null;
+  let bellyProp = null;
+  let glassesProp = null;
+  let bagProp = null;
+  let bouquetProp = null;
 
   if (id === 'itguy') {
     part(torso, SPHERE18, stdMat(0xffd23f, { tex: 'fabric', rough: 0.78 }), 0.28, 0.26, 0.14, -0.11, 0.42, 0.14, false, false);
@@ -3652,7 +3787,7 @@ function makeFighterMesh(def) {
     part(torso, CYL16, stdMat(0x1f2738, { tex: 'fabric', rough: 0.8 }), 0.068, 0.56, 0.048,  0.20, 0.36, 0.18, false, false);
     torso.add(dangleProp);
   } else if (id === 'crypto') {
-    part(torso, SPHERE18, topMat, 0.52, 0.42, 0.38, 0, 0.22, 0.13);
+    bellyProp = part(torso, SPHERE18, topMat, 0.52, 0.42, 0.38, 0, 0.22, 0.13);
     const jkt = sleeveMat;
     part(torso, SPHERE18, jkt, 0.26, 0.68, 0.44, -0.22, 0.34, -0.01).rotation.z = 0.06;
     part(torso, SPHERE18, jkt, 0.26, 0.68, 0.44,  0.22, 0.34, -0.01).rotation.z = -0.06;
@@ -3749,15 +3884,17 @@ function makeFighterMesh(def) {
 
   // Eyewear (Glasses for Айтишник, Glossy Black Sunglasses for Криптан!)
   if (id === 'itguy') {
+    glassesProp = new THREE.Group();
     const frameMat = stdMat(0x1c1e26, { tex: 'gloss', rough: 0.22, clearcoat: 0.8 });
     const lensMat = stdMat(0xb8e2ff, { tex: 'gloss', rough: 0.06, metal: 0.15, opacity: 0.34, clearcoat: 1.0 });
     for (const side of [-1, 1]) {
       const gx = side * 0.072;
-      part(head, TORUS14, frameMat, 0.112, 0.102, 0.036, gx, 0.248, 0.172, false, false);
-      part(head, CYL16, lensMat, 0.098, 0.010, 0.088, gx, 0.248, 0.170, false, false).rotation.x = Math.PI / 2;
-      part(head, BOX1, frameMat, 0.014, 0.014, 0.18, side * 0.142, 0.252, 0.085, false, false);
+      part(glassesProp, TORUS14, frameMat, 0.112, 0.102, 0.036, gx, 0.248, 0.172, false, false);
+      part(glassesProp, CYL16, lensMat, 0.098, 0.010, 0.088, gx, 0.248, 0.170, false, false).rotation.x = Math.PI / 2;
+      part(glassesProp, BOX1, frameMat, 0.014, 0.014, 0.18, side * 0.142, 0.252, 0.085, false, false);
     }
-    part(head, BOX1, frameMat, 0.052, 0.014, 0.014, 0, 0.252, 0.172, false, false);
+    part(glassesProp, BOX1, frameMat, 0.052, 0.014, 0.014, 0, 0.252, 0.172, false, false);
+    head.add(glassesProp);
   } else if (id === 'crypto') {
     const shadeMat = stdMat(0x0b0c10, { tex: 'gloss', rough: 0.05, metal: 0.72, clearcoat: 1.0 });
     for (const side of [-1, 1]) {
@@ -3840,6 +3977,7 @@ function makeFighterMesh(def) {
       part(bag, BOX1, stdMat(0xb0153f, { tex: 'leather', rough: 0.26 }), 0.31, 0.08, 0.12, 0, 0.05, 0.005);
       part(bag, BOX1, goldMat, 0.06, 0.05, 0.03, 0, 0.01, 0.065, false, false);
       fist.add(bag);
+      bagProp = bag;
     } else if (id === 'romantic' && side > 0) {
       const bq = new THREE.Group();
       bq.position.set(0.02, -0.02, 0.14);
@@ -3855,6 +3993,7 @@ function makeFighterMesh(def) {
       }
       part(bq, SPHERE18, stdMat(0xe6293d, { rough: 0.45 }), 0.13, 0.12, 0.13, 0, 0.37, 0, false, false);
       fist.add(bq);
+      bouquetProp = bq;
     }
 
     elbow.add(fist);
@@ -3930,7 +4069,8 @@ function makeFighterMesh(def) {
   root.userData = {
     shadow, courageRing, rig, hips, torso, head,
     tie: dangleProp, shirtTail, mouthClosed, mouthOpen,
-    armL, armR, legL, legR, stars
+    armL, armR, legL, legR, stars,
+    belly: bellyProp, glasses: glassesProp, bag: bagProp, bouquet: bouquetProp
   };
   return root;
 }
@@ -4213,6 +4353,424 @@ function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak 
   }
 }
 
+// ---------- MK-Style Fatality 3D Projectiles, Summoned Spirits & Cinematic FX ----------
+let specialFx = []; // active 3D projectiles, summoned spirits, floor runes, fireballs
+let fatalityT = 0;  // active fatality dramatic spotlight/vignette duration
+let fatalityActor = null;
+let lastKOByFatality = false;
+
+function clearSpecialFx() {
+  for (const fx of specialFx) fxGroup.remove(fx.mesh);
+  specialFx = [];
+  fatalityT = 0;
+  fatalityActor = null;
+  fatalityLight.intensity = 0;
+  const vig = $('fatalityVignette');
+  if (vig) vig.classList.remove('show');
+  // Restore any hidden handheld/face props on both fighters
+  for (const f of [p1, p2]) {
+    if (!f || !f.mesh) continue;
+    const u = f.mesh.userData;
+    if (u.glasses) u.glasses.visible = true;
+    if (u.bouquet) u.bouquet.visible = true;
+    if (u.belly) u.belly.scale.set(0.52, 0.42, 0.38);
+  }
+}
+
+function triggerFatalityImpact(atk, def, opts = {}) {
+  if (!def || def.state === 'ko') return;
+  const dmg = Math.max(1, Math.round((opts.dmg ?? 14) * atk.def.dmgMult));
+  const dir = opts.dir ?? atk.facing;
+  const hitX = opts.x ?? def.x;
+  const hitY = opts.y ?? (1.35 * def.def.scaleY + def.y * 0.65);
+
+  def.hp = Math.max(0, def.hp - dmg);
+  def.vx = dir * (opts.kb ?? 5.8);
+  def.hitZone = opts.zone || 'head';
+  def.leanVel -= 9.5;
+  def.tieVel += 14;
+  if (opts.launch) {
+    def.vy = Math.max(def.vy, opts.launch);
+    def.grounded = false;
+    def.airSpin = -dir * 1.25;
+  }
+  def.move = null;
+  def.queuedAction = null;
+  def.handCombo = 0;
+  def.kickCombo = 0;
+  def.dirKickChain = 0;
+  def.jumpPrepT = 0;
+  if (def.state === 'hit') def.comboTaken++;
+  else def.comboTaken = 1;
+  def.comboDisplayT = 1.35;
+
+  const isKO = def.hp <= 0;
+  spawnHitEffects({
+    x: hitX, y: hitY, dir,
+    blocked: false, heavy: true, crunch: true,
+    bloodLevel: 3, floral: !!opts.floral, gold: !!opts.gold, ko: isKO, zone: def.hitZone
+  });
+  if (opts.popup) spawnHitPopup(hitX, hitY + 0.55, opts.popup, 'crunch');
+
+  if (isKO) {
+    lastKOByFatality = true;
+    def.state = 'ko';
+    def.stunT = 99;
+    def.vy = Math.max(6.2, opts.launch || 6.2);
+    def.vx = dir * 8.2;
+    def.grounded = false;
+    def.koBounced = false;
+    def.airSpin = -dir * 1.8;
+    def.mesh.userData.stars.visible = true;
+    timeScale = 0.20;
+    slowMoT = 1.55;
+    flashAlpha = 0.55;
+    shakeAmt = 0.55;
+    shakeT = 0.60;
+    sfx.ko(def.def.voicePitch);
+    endRound(atk);
+  } else {
+    def.state = 'hit';
+    def.stunT = opts.stun ?? 0.56;
+    hitstopT = opts.hitstop ?? 0.065;
+    shakeAmt = Math.max(shakeAmt, opts.shake ?? 0.34);
+    shakeT = Math.max(shakeT, 0.32);
+    sfx.hit(true, atk.def.id, true);
+    sfx.painGrunt(def.def.voicePitch, true, def.hitZone, false);
+  }
+}
+
+function spawnFatalityRing(x, y, z, colorHex, maxScale = 2.6, flat = false, dur = 0.38) {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
+  const mesh = new THREE.Mesh(RING_GEO, mat);
+  mesh.position.set(x, y, z);
+  if (flat) mesh.rotation.x = -Math.PI / 2;
+  mesh.scale.setScalar(0.35);
+  fxGroup.add(mesh);
+  shockwaves.push({ mesh, t: dur, maxT: dur, maxScale });
+}
+
+function spawnSparkBurst(x, y, z, colorHex, count = 10, speed = 4.5, grav = 9) {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(DODEC, mat);
+    const sc = 0.08 + Math.random() * 0.08;
+    m.scale.setScalar(sc);
+    m.position.set(x, y, z);
+    fxGroup.add(m);
+    const a = Math.random() * Math.PI * 2;
+    particles.push({
+      kind: 'spark', mesh: m,
+      vx: Math.cos(a) * (1.2 + Math.random() * speed),
+      vy: (Math.random() - 0.2) * speed,
+      vz: Math.sin(a) * (1.2 + Math.random() * speed),
+      grav, t: 0.35 + Math.random() * 0.25, maxT: 0.60, baseScale: sc
+    });
+  }
+}
+
+// 1. АЙТИШНИК: Spinning Glowing 3D Glasses Boomerang!
+function spawnFatalityGlasses(atk, opp) {
+  const g = new THREE.Group();
+  const frameM = lambert(0x161922, { emissive: 0x00d4ff, emissiveIntensity: 0.9 });
+  const lensM = lambert(0x7ef2ff, { emissive: 0x38e8ff, emissiveIntensity: 1.6, opacity: 0.85 });
+  for (const s of [-1, 1]) {
+    part(g, TORUS14, frameM, 0.24, 0.22, 0.07, s * 0.15, 0, 0, false, false);
+    part(g, CYL16, lensM, 0.20, 0.02, 0.18, s * 0.15, 0, 0, false, false).rotation.x = Math.PI / 2;
+    part(g, BOX1, frameM, 0.03, 0.03, 0.32, s * 0.29, 0, -0.15, false, false);
+  }
+  part(g, BOX1, frameM, 0.10, 0.03, 0.03, 0, 0.02, 0, false, false);
+  // Glowing cyan energy boomerang halo
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(0.32, 0.44, 20),
+    new THREE.MeshBasicMaterial({ color: 0x38f2ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+  );
+  halo.rotation.x = Math.PI / 2;
+  g.add(halo);
+
+  const sx = atk.x + atk.facing * 0.55;
+  const sy = 1.55 * atk.def.scaleY;
+  g.position.set(sx, sy, 0.08);
+  fxGroup.add(g);
+  if (atk.mesh.userData.glasses) atk.mesh.userData.glasses.visible = false;
+  sfx.fatalityBoomerang();
+
+  specialFx.push({
+    kind: 'glasses_boomerang', mesh: g, atk, opp, dir: atk.facing,
+    x: sx, y: sy, startX: atk.x, t: 0, maxT: 1.02,
+    hitOut: false, hitBack: false, trailT: 0
+  });
+}
+
+// 2. БАРИСТА: Glowing Japanese Shrine Rune + 3 Homing Spectral Spirits!
+function spawnBaristaRune(atk) {
+  const rune = new THREE.Group();
+  const outer = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.15, 28),
+    new THREE.MeshBasicMaterial({ color: 0x4bffc4, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+  );
+  outer.rotation.x = -Math.PI / 2;
+  rune.add(outer);
+  const inner = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.66, 20),
+    new THREE.MeshBasicMaterial({ color: 0xff82b2, transparent: true, opacity: 0.8, side: THREE.DoubleSide })
+  );
+  inner.rotation.x = -Math.PI / 2;
+  rune.add(inner);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    part(rune, BOX1, lambert(0x4bffc4, { emissive: 0x22e8a8, emissiveIntensity: 1.8 }), 0.16, 0.02, 0.42, Math.cos(a) * 0.8, 0.01, Math.sin(a) * 0.8, false, false).rotation.y = -a;
+  }
+  rune.position.set(atk.x, 0.04, 0);
+  fxGroup.add(rune);
+  specialFx.push({ kind: 'rune', mesh: rune, t: 0, maxT: 1.45 });
+}
+
+function spawnFatalitySpirit(atk, opp, idx) {
+  const sp = new THREE.Group();
+  const bodyM = lambert(0x64ffda, { emissive: 0x1ee6b8, emissiveIntensity: 1.9, opacity: 0.88 });
+  const earM = lambert(0xff9cc2, { emissive: 0xff5a9c, emissiveIntensity: 1.6, opacity: 0.90 });
+  const eyeM = lambert(0xffffff, { emissive: 0xffffff, emissiveIntensity: 2.5 });
+  // Spectral Kitsune/Oni spirit orb + pointed spirit ears + glowing eyes + wispy tail!
+  part(sp, SPHERE18, bodyM, 0.46, 0.48, 0.46, 0, 0, 0, false, false);
+  part(sp, CONE12, earM, 0.14, 0.30, 0.14, -0.14, 0.28, 0, false, false).rotation.z = 0.28;
+  part(sp, CONE12, earM, 0.14, 0.30, 0.14,  0.14, 0.28, 0, false, false).rotation.z = -0.28;
+  part(sp, SPHERE18, eyeM, 0.09, 0.06, 0.06, -0.09, 0.05, 0.20, false, false);
+  part(sp, SPHERE18, eyeM, 0.09, 0.06, 0.06,  0.09, 0.05, 0.20, false, false);
+  // Translucent spectral tail cone
+  const tail = part(sp, CONE12, bodyM, 0.34, 0.85, 0.34, 0, 0, -0.45, false, false);
+  tail.rotation.x = -Math.PI / 2;
+
+  const sx = atk.x + atk.facing * (0.25 + idx * 0.12);
+  const sy = 0.45 + idx * 0.55;
+  const sz = (idx - 1) * 0.55;
+  sp.position.set(sx, sy, sz);
+  fxGroup.add(sp);
+  spawnFatalityRing(sx, sy, sz, 0x4bffc4, 1.4, false, 0.28);
+
+  specialFx.push({
+    kind: 'spirit', mesh: sp, atk, opp, idx,
+    x: sx, y: sy, z: sz, t: 0, maxT: 1.15, hit: false, trailT: 0
+  });
+}
+
+// 3. ПРОШМАНДОВЕЦ: Throwing Explosive Flower Bouquet Grenade!
+function spawnBouquetExplosion(x, y, atk, opp) {
+  sfx.fatalityBoom();
+  flashAlpha = 0.46;
+  shakeAmt = Math.max(shakeAmt, 0.58);
+  shakeT = Math.max(shakeT, 0.52);
+
+  // Expanding fiery crimson-orange fireball core
+  const fb = new THREE.Group();
+  const coreM = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.96 });
+  const midM = new THREE.MeshBasicMaterial({ color: 0xff6b2b, transparent: true, opacity: 0.88 });
+  const outerM = new THREE.MeshBasicMaterial({ color: 0xe61c42, transparent: true, opacity: 0.72 });
+  fb.add(new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), coreM));
+  fb.add(new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), midM));
+  fb.add(new THREE.Mesh(new THREE.SphereGeometry(1.05, 16, 12), outerM));
+  fb.position.set(x, Math.max(0.55, y), 0);
+  fxGroup.add(fb);
+  specialFx.push({ kind: 'fireball', mesh: fb, t: 0, maxT: 0.55 });
+
+  // Double crimson & golden explosion shockwaves
+  spawnFatalityRing(x, Math.max(0.55, y), 0.1, 0xffaa2b, 3.8, false, 0.42);
+  spawnFatalityRing(x, 0.06, 0, 0xff3b6b, 4.2, true, 0.46);
+  spawnSparkBurst(x, Math.max(0.6, y), 0, 0xffae2b, 18, 7.5, 12);
+
+  // Massive shower of 30 colorful exploding rose petals!
+  const pCols = [0xff2e55, 0xff6b9d, 0xffd23f, 0xfff5e4, 0xff5a2b, 0x45c466];
+  for (let i = 0; i < 30; i++) {
+    const m = new THREE.Mesh(PETAL_GEO, new THREE.MeshLambertMaterial({ color: pCols[i % pCols.length], side: THREE.DoubleSide }));
+    m.scale.setScalar(1.4 + Math.random() * 0.9);
+    m.position.set(x, Math.max(0.5, y), 0);
+    fxGroup.add(m);
+    const a = Math.random() * Math.PI * 2;
+    particles.push({
+      kind: 'petal', mesh: m,
+      vx: Math.cos(a) * (2.5 + Math.random() * 6.5),
+      vy: 2.5 + Math.random() * 6.5,
+      vz: Math.sin(a) * (2.5 + Math.random() * 5.0),
+      grav: 5.5, t: 1.15 + Math.random() * 0.45, maxT: 1.6, baseScale: 1.4
+    });
+  }
+
+  // Massive splash blast damage if opponent is within explosion radius (2.7 units!)
+  if (Math.abs(opp.x - x) < 2.85) {
+    triggerFatalityImpact(atk, opp, {
+      dmg: 33, dir: Math.sign(opp.x - x) || atk.facing,
+      x: opp.x, y: 1.35 * opp.def.scaleY, kb: 8.8, launch: 6.4,
+      stun: 0.72, shake: 0.56, floral: true, popup: 'БУКЕТ-БАБАААХ!!'
+    });
+  }
+}
+
+function spawnFatalityBouquet(atk, opp) {
+  const bq = new THREE.Group();
+  part(bq, CONE12, stdMat(0xd9b382, { rough: 0.84 }), 0.40, 0.52, 0.40, 0, 0.08, 0, false, false).rotation.x = Math.PI;
+  part(bq, CYL16, stdMat(0xd92b3a, { rough: 0.35 }), 0.16, 0.07, 0.16, 0, -0.05, 0, false, false);
+  const fCols = [0xe6293d, 0xff6b9d, 0xffd23f, 0xfff5e4, 0xf24472, 0xff8c2b];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    part(bq, SPHERE18, lambert(fCols[i], { emissive: 0xff5a2b, emissiveIntensity: 0.55 }), 0.14, 0.14, 0.14, Math.cos(a) * 0.12, 0.38, Math.sin(a) * 0.12, false, false);
+  }
+  // Glowing sizzling fuse spark on top of the bouquet!
+  part(bq, SPHERE18, lambert(0xfff1a8, { emissive: 0xffaa00, emissiveIntensity: 2.5 }), 0.16, 0.16, 0.16, 0, 0.48, 0, false, false);
+
+  const sx = atk.x + atk.facing * 0.55;
+  const sy = 1.68 * atk.def.scaleY;
+  bq.position.set(sx, sy, 0.05);
+  fxGroup.add(bq);
+  if (atk.mesh.userData.bouquet) atk.mesh.userData.bouquet.visible = false;
+  sfx.whoosh(true, 'romantic');
+
+  const dist = THREE.MathUtils.clamp(Math.abs(opp.x - sx), 1.4, 6.2);
+  const flightT = THREE.MathUtils.clamp(dist / 7.8, 0.24, 0.62);
+  const vx = atk.facing * (dist / flightT);
+  const vy = (1.15 - sy + 0.5 * 19.5 * flightT * flightT) / flightT;
+
+  specialFx.push({
+    kind: 'bouquet_bomb', mesh: bq, atk, opp,
+    x: sx, y: sy, vx, vy, grav: 19.5, t: 0, maxT: 1.15, trailT: 0
+  });
+}
+
+function updateSpecialFx(rawDt, dt) {
+  // Update dramatic MK Fatality lighting & crimson vignette
+  if (fatalityT > 0) {
+    fatalityT = Math.max(0, fatalityT - rawDt);
+    const vig = $('fatalityVignette');
+    if (vig) vig.classList.toggle('show', fatalityT > 0.08);
+    if (fatalityActor) {
+      const fat = FATALITIES[fatalityActor.def.id];
+      fatalityLight.color.setHex(fat ? fat.color : 0xff3864);
+      fatalityLight.position.set(fatalityActor.x, 2.45, 2.1);
+      fatalityLight.intensity = fatalityT > 0.15 ? 4.8 : (fatalityT / 0.15) * 4.8;
+    }
+    if (fatalityT <= 0) {
+      fatalityLight.intensity = 0;
+      fatalityActor = null;
+      if (vig) vig.classList.remove('show');
+    }
+  }
+
+  for (const fx of specialFx) {
+    fx.t += dt;
+    if (fx.kind === 'glasses_boomerang') {
+      // Smooth boomerang arc: outbound fast -> curve back to Айтишник's face!
+      const half = 0.44;
+      const p = fx.t / fx.maxT;
+      if (fx.t < half) {
+        const u = smoothstep(fx.t / half);
+        fx.x = fx.startX + fx.dir * (0.55 + u * 5.2);
+      } else {
+        const u = smoothstep((fx.t - half) / (fx.maxT - half));
+        const apex = fx.startX + fx.dir * 5.75;
+        fx.x = THREE.MathUtils.lerp(apex, fx.atk.x + fx.dir * 0.2, u);
+      }
+      fx.y = 1.45 * fx.atk.def.scaleY + Math.sin(p * Math.PI) * 0.22;
+      fx.mesh.position.set(fx.x, fx.y, Math.sin(p * Math.PI * 2) * 0.28);
+      fx.mesh.rotation.y += dt * 30;
+      fx.mesh.rotation.z = Math.sin(fx.t * 18) * 0.22;
+
+      fx.trailT -= dt;
+      if (fx.trailT <= 0) {
+        fx.trailT = 0.045;
+        spawnSparkBurst(fx.x, fx.y, fx.mesh.position.z, 0x38f2ff, 2, 1.8, 3);
+      }
+      // Outbound slice + Return slice!
+      if (!fx.hitOut && fx.t < half && Math.abs(fx.x - fx.opp.x) < 0.72) {
+        fx.hitOut = true;
+        spawnFatalityRing(fx.x, fx.y, 0.1, 0x38f2ff, 2.2, false, 0.30);
+        triggerFatalityImpact(fx.atk, fx.opp, {
+          dmg: 14, dir: fx.dir, x: fx.x, y: fx.y, kb: 3.6, launch: 2.2,
+          stun: 0.48, shake: 0.28, popup: 'ПРОД УПАЛ!!'
+        });
+      } else if (!fx.hitBack && fx.t >= half && Math.abs(fx.x - fx.opp.x) < 0.78) {
+        fx.hitBack = true;
+        spawnFatalityRing(fx.x, fx.y, 0.1, 0x00ffaa, 2.6, false, 0.35);
+        triggerFatalityImpact(fx.atk, fx.opp, {
+          dmg: 17, dir: -fx.dir, x: fx.x, y: fx.y, kb: 5.8, launch: 4.8,
+          stun: 0.62, shake: 0.40, popup: 'РЕФАКТОРИНГ!!'
+        });
+      }
+      if (fx.t >= fx.maxT) {
+        if (fx.atk && fx.atk.mesh && fx.atk.mesh.userData.glasses) fx.atk.mesh.userData.glasses.visible = true;
+      }
+    } else if (fx.kind === 'rune') {
+      fx.mesh.rotation.y += dt * 3.4;
+      const sc = fx.t < 0.25 ? smoothstep(fx.t / 0.25) : (fx.t > fx.maxT - 0.35 ? Math.max(0.01, (fx.maxT - fx.t) / 0.35) : 1);
+      fx.mesh.scale.setScalar(sc * (1 + Math.sin(fx.t * 10) * 0.06));
+    } else if (fx.kind === 'spirit') {
+      // Homing Japanese spirit rises gracefully then dives through opponent!
+      const tx = fx.opp.x;
+      const ty = 1.25 * fx.opp.def.scaleY + fx.opp.y * 0.5;
+      const dx = tx - fx.x;
+      const dy = ty - fx.y;
+      const dz = 0 - fx.z;
+      const d = Math.hypot(dx, dy, dz) || 0.01;
+      const sp = fx.t < 0.20 ? 3.8 : 11.2;
+      fx.x += (dx / d) * sp * dt;
+      fx.y += ((dy / d) * sp + (fx.t < 0.20 ? 2.8 : 0)) * dt;
+      fx.z += (dz / d) * sp * dt;
+      fx.mesh.position.set(fx.x, fx.y, fx.z);
+      fx.mesh.lookAt(tx, ty, 0);
+      fx.mesh.scale.setScalar(0.92 + Math.sin(fx.t * 22) * 0.12);
+
+      fx.trailT -= dt;
+      if (fx.trailT <= 0) {
+        fx.trailT = 0.05;
+        spawnSparkBurst(fx.x, fx.y, fx.z, fx.idx % 2 ? 0xff82b2 : 0x4bffc4, 2, 1.6, 2);
+      }
+      if (!fx.hit && d < 0.72) {
+        fx.hit = true;
+        fx.t = fx.maxT;
+        spawnFatalityRing(fx.x, fx.y, 0.1, fx.idx === 2 ? 0xff6b9d : 0x4bffc4, 2.5, false, 0.34);
+        spawnSparkBurst(fx.x, fx.y, 0, 0x4bffc4, 12, 5.2, 5);
+        triggerFatalityImpact(fx.atk, fx.opp, {
+          dmg: fx.idx === 2 ? 13 : 10, dir: fx.atk.facing, x: fx.x, y: fx.y,
+          kb: fx.idx === 2 ? 6.8 : 2.6, launch: fx.idx === 2 ? 5.6 : 2.6,
+          stun: 0.52, shake: fx.idx === 2 ? 0.44 : 0.24,
+          popup: fx.idx === 2 ? 'ЙОКАЙ-УДАР!!' : 'ДУХ МАТЧА!!'
+        });
+      }
+    } else if (fx.kind === 'bouquet_bomb') {
+      fx.vy -= fx.grav * dt;
+      fx.x += fx.vx * dt;
+      fx.y += fx.vy * dt;
+      fx.mesh.position.set(fx.x, fx.y, 0.06);
+      fx.mesh.rotation.z -= fx.atk.facing * dt * 15;
+      fx.mesh.rotation.x += dt * 9;
+
+      fx.trailT -= dt;
+      if (fx.trailT <= 0) {
+        fx.trailT = 0.04;
+        spawnSparkBurst(fx.x, fx.y, 0.06, 0xffaa2b, 2, 2.2, 6);
+      }
+      const hitOpp = Math.abs(fx.x - fx.opp.x) < 0.72 && Math.abs(fx.y - (1.15 * fx.opp.def.scaleY + fx.opp.y)) < 1.05;
+      if (hitOpp || fx.y <= 0.16) {
+        fx.t = fx.maxT;
+        spawnBouquetExplosion(fx.x, Math.max(0.45, fx.y), fx.atk, fx.opp);
+      }
+    } else if (fx.kind === 'fireball') {
+      const p = Math.min(1, fx.t / fx.maxT);
+      const sc = 0.45 + smoothstep(Math.min(1, p * 2.2)) * 2.25;
+      fx.mesh.scale.setScalar(sc);
+      fx.mesh.rotation.y += dt * 6;
+      const op = Math.max(0, 1 - p * 1.15);
+      fx.mesh.children.forEach((c, idx) => { c.material.opacity = op * (0.95 - idx * 0.14); });
+    }
+  }
+
+  for (const fx of specialFx) {
+    if (fx.t >= fx.maxT) {
+      fxGroup.remove(fx.mesh);
+      if (fx.kind === 'fireball') fx.mesh.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
+    }
+  }
+  specialFx = specialFx.filter(fx => fx.t < fx.maxT);
+}
+
 // ---------- Fighter State & Dynamic Character Switching ----------
 function createFighter(id, startX, facing, charId) {
   const def = getCharDef(charId);
@@ -4225,6 +4783,7 @@ function createFighter(id, startX, facing, charId) {
     state: 'idle', // 'idle'|'walk'|'attack'|'yell'|'hit'|'ko'
     move: null, moveT: 0, moveHit: false,
     handCombo: 0, kickCombo: 0, comboWindow: 0, queuedAction: null,
+    dirKickChain: 0, dirKickTimer: 0, superCooldown: 0, fatStage: 0,
     yellT: 0, yellCooldown: 0, speechT: 0, speechText: '', courageT: 0,
     stunT: 0, hitZone: 'head', comboTaken: 0, comboDisplayT: 0,
     jumpPrepT: 0, jumpDir: 0, landT: 0, airSpin: 0, koBounced: false,
@@ -4973,12 +5532,15 @@ function setFighterTag(f, text, dur = 1.0) {
 function resetRound(fullMatch = false) {
   if (fullMatch) { roundNum = 1; p1.wins = 0; p2.wins = 0; }
   clearBloodDecals();
+  clearSpecialFx();
+  lastKOByFatality = false;
   for (const [f, sx, face] of [[p1, -2.2, 1], [p2, 2.2, -1]]) {
     f.x = sx; f.y = 0; f.vx = 0; f.vy = 0; f.prevVx = 0; f.facing = face;
     f.maxHp = f.def.maxHp; f.hp = f.def.maxHp;
     f.crouching = false; f.grounded = true; f.blocking = false;
     f.state = 'idle'; f.move = null; f.moveT = 0; f.moveHit = false;
     f.handCombo = 0; f.kickCombo = 0; f.comboWindow = 0; f.queuedAction = null;
+    f.dirKickChain = 0; f.dirKickTimer = 0; f.superCooldown = 0; f.fatStage = 0;
     f.yellT = 0; f.yellCooldown = 0; f.speechT = 0; f.speechText = ''; f.courageT = 0;
     f.stunT = 0; f.hitZone = 'head'; f.comboTaken = 0; f.comboDisplayT = 0;
     f.jumpPrepT = 0; f.jumpDir = 0; f.landT = 0; f.airSpin = 0; f.koBounced = false;
@@ -5021,9 +5583,72 @@ function startYell(f, opp) {
   }
 }
 
+function startFatality(f, opp) {
+  const fat = FATALITIES[f.def.id] || FATALITIES.itguy;
+  const mv = MOVES[fat.move];
+  f.facing = opp.x >= f.x ? 1 : -1;
+  f.state = 'attack';
+  f.move = fat.move;
+  f.moveT = 0;
+  f.moveHit = false;
+  f.fatStage = 0;
+  f.queuedAction = null;
+  f.handCombo = 0;
+  f.kickCombo = 0;
+  f.dirKickChain = 0;
+  f.dirKickTimer = 0;
+  f.superCooldown = 4.2;
+  f.crouching = false;
+  f.jumpPrepT = 0;
+
+  // Dramatic Mortal Kombat cinematic spotlight, vignette, brief freeze & banner!
+  fatalityT = mv.startup + mv.active + mv.recovery + 0.25;
+  fatalityActor = f;
+  const vig = $('fatalityVignette');
+  if (vig) vig.classList.add('show');
+  hitstopT = 0.08;
+  flashAlpha = 0.36;
+  shakeAmt = Math.max(shakeAmt, 0.22);
+  shakeT = Math.max(shakeT, 0.25);
+
+  f.speechText = fat.shout;
+  f.speechT = 2.1;
+  setFighterTag(f, `💀 ${fat.title}`, 1.8);
+  showBanner('💀 ФАТАЛИТИ!', `${f.def.name} — ${fat.title}`, 1.25);
+  spawnFatalityRing(f.x, 0.06, 0, fat.color, 3.0, true, 0.45);
+  spawnSparkBurst(f.x, 1.35 * f.def.scaleY, 0, fat.color, 14, 5.2, 6);
+  sfx.fatalityStart();
+
+  if (f.def.id === 'glamour') {
+    sfx.fatalityShriek(f.def.voicePitch);
+  } else if (f.def.id === 'barista') {
+    spawnBaristaRune(f);
+    sfx.fatalitySpirits();
+  }
+}
+
 function startAttack(f, opp, kind, ctrl) {
   if (f.state === 'hit' || f.state === 'ko' || f.state === 'yell') return;
+  const anyDirHeld = !!(ctrl.left || ctrl.right || ctrl.down || ctrl.upHeld);
+
+  // Track MK-style Fatality trigger: pressing Kick (W) 3 times with an Arrow key!
+  if (kind === 'kick' && anyDirHeld && f.superCooldown <= 0 && !(f.state === 'attack' && f.move && MOVES[f.move].fatality)) {
+    f.dirKickChain = (f.dirKickTimer > 0 ? f.dirKickChain : 0) + 1;
+    f.dirKickTimer = 2.2;
+    if (f.dirKickChain >= 3 && f.grounded) {
+      startFatality(f, opp);
+      return;
+    } else if (f.dirKickChain === 2) {
+      setFighterTag(f, '🔥 СУПЕР 2/3 — ЕЩЁ ←/→+W!', 1.5);
+    } else if (f.dirKickChain === 1) {
+      setFighterTag(f, '⚡ СУПЕР 1/3', 1.1);
+    }
+  } else if (kind === 'hand') {
+    f.dirKickChain = 0;
+  }
+
   if (f.state === 'attack') {
+    if (f.move && MOVES[f.move].fatality) return;
     if (f.grounded && f.moveT > MOVES[f.move].startup * 0.72) {
       f.queuedAction = kind;
     }
@@ -5203,11 +5828,14 @@ function endRound(winner) {
   phaseT = 2.6;
   if (winner) {
     winner.wins++;
-    const title = winner === p1 ? 'НОКАУТ!' : 'УСТАЛ...';
-    const sub = winner === p1
-      ? `${p1.def.name} ЗАБИРАЕТ РАУНД!`
-      : `${p2.def.name} ОКАЗАЛСЯ КРЕПЧЕ`;
-    showBanner(title, sub, 2.3);
+    const title = lastKOByFatality
+      ? '💀 ФАТАЛИТИ!!'
+      : (winner === p1 ? 'НОКАУТ!' : 'УСТАЛ...');
+    const fat = FATALITIES[winner.def.id];
+    const sub = lastKOByFatality && fat
+      ? `${winner.def.name}: ${fat.title}`
+      : (winner === p1 ? `${p1.def.name} ЗАБИРАЕТ РАУНД!` : `${p2.def.name} ОКАЗАЛСЯ КРЕПЧЕ`);
+    showBanner(title, sub, 2.4);
   } else {
     const p1Ratio = p1.hp / p1.maxHp;
     const p2Ratio = p2.hp / p2.maxHp;
@@ -5217,7 +5845,7 @@ function endRound(winner) {
   updateFightHud(true);
 }
 
-// ---------- Tipsy Bar-Regular AI (uses Full 15-Move Arsenal, Dynamic Jumps, and Drunken Yells!) ----------
+// ---------- Tipsy Bar-Regular AI (uses Full 15-Move Arsenal, Dynamic Jumps, Drunken Yells & Rare Fatalities!) ----------
 const ai = { thinkT: 0.35, action: 'approach', actionT: 0.5, wantPunch: false, wantKick: false, wantYell: false, wantJump: false, wantCrouch: false, wantDir: 0 };
 
 function updateAI(dt) {
@@ -5236,6 +5864,13 @@ function updateAI(dt) {
     ai.wantCrouch = false;
     ai.wantDir = 0;
 
+    // Rare dramatic AI Fatality attempt when opponent or AI is low HP!
+    if (p2.grounded && p2.state !== 'attack' && p2.state !== 'hit' && p2.superCooldown <= 0 &&
+        (p1.hp < p1.maxHp * 0.45 || p2.hp < p2.maxHp * 0.40) && dist < 4.5 && Math.random() < 0.06) {
+      startFatality(p2, p1);
+      return { left: false, right: false, up: false, upHeld: false, down: false, punch: false, kick: false, yell: false };
+    }
+
     if (p1.state === 'attack' && dist < 2.25 && Math.random() < 0.38) {
       ai.action = 'retreat';
       ai.actionT = 0.34;
@@ -5253,10 +5888,9 @@ function updateAI(dt) {
       const r = Math.random();
       if (r < aggro) {
         ai.action = 'attack';
-        // Mix directional specials (uppercut, headbutt, haymaker, axekick, spinkick, knee, elbow, sweep)
         const style = Math.random();
-        if (style < 0.24) ai.wantDir = p2.facing;       // forward special
-        else if (style < 0.42) ai.wantDir = -p2.facing; // back special
+        if (style < 0.24) ai.wantDir = p2.facing;
+        else if (style < 0.42) ai.wantDir = -p2.facing;
         if (Math.random() < 0.54) {
           ai.wantPunch = true;
           if (Math.random() < 0.18) ai.wantCrouch = true;
@@ -5305,7 +5939,7 @@ function updateAI(dt) {
   };
 }
 
-// ---------- Fighter Physics, Dynamic Jumps & Secondary Drunken Inertia ----------
+// ---------- Fighter Physics, Dynamic Jumps, Fatalities & Secondary Drunken Inertia ----------
 function stepFighter(f, opp, ctrl, dt) {
   if (f.labelT > 0) { f.labelT -= dt; if (f.labelT <= 0) f.stateLabel = ''; }
   if (f.comboWindow > 0) f.comboWindow -= dt;
@@ -5314,6 +5948,8 @@ function stepFighter(f, opp, ctrl, dt) {
   if (f.speechT > 0) f.speechT = Math.max(0, f.speechT - dt);
   if (f.courageT > 0) f.courageT = Math.max(0, f.courageT - dt);
   if (f.landT > 0) f.landT = Math.max(0, f.landT - dt);
+  if (f.dirKickTimer > 0) { f.dirKickTimer -= dt; if (f.dirKickTimer <= 0) f.dirKickChain = 0; }
+  if (f.superCooldown > 0) f.superCooldown = Math.max(0, f.superCooldown - dt);
 
   if (f.grounded && f.state !== 'attack' && f.state !== 'ko' && f.state !== 'yell') {
     f.facing = opp.x >= f.x ? 1 : -1;
@@ -5339,14 +5975,105 @@ function stepFighter(f, opp, ctrl, dt) {
     } else if (f.state === 'attack') {
       const mv = MOVES[f.move];
       f.moveT += dt;
-      if (!f.moveHit && f.moveT >= mv.startup && f.moveT <= mv.startup + mv.active) {
+
+      if (mv.fatality) {
+        // ---------- Character-Specific MK Fatality Execution Stages ----------
+        if (f.move === 'fat_glamour') {
+          // ЭСКОРТНИЦА: Screaming 1440° Handbag Tornado (3 rapid whipping hits!)
+          if (f.moveT >= mv.startup && f.moveT <= mv.startup + mv.active) {
+            f.vx = f.facing * 3.6;
+            const hitTimes = [0.28, 0.56, 0.86];
+            if (f.fatStage < hitTimes.length && f.moveT >= hitTimes[f.fatStage]) {
+              const st = f.fatStage++;
+              spawnFatalityRing(f.x, 1.25 * f.def.scaleY, 0, st === 2 ? 0xffd23f : 0xff2e7a, 2.4 + st * 0.4, true, 0.30);
+              spawnSparkBurst(f.x + f.facing * 0.7, 1.25, 0, 0xff5c9d, 8, 5.2, 7);
+              if (Math.abs(f.x - opp.x) < mv.range * f.def.rangeMult) {
+                triggerFatalityImpact(f, opp, {
+                  dmg: st === 2 ? 15 : 9, dir: f.facing,
+                  kb: st === 2 ? 8.2 : 2.6, launch: st === 2 ? 5.8 : 2.1,
+                  stun: st === 2 ? 0.68 : 0.44, shake: st === 2 ? 0.46 : 0.24,
+                  popup: st === 2 ? 'СУМОЧКОЙ В УЛЁТ!!' : 'ХЛЁСТ-ВЕРТУШКА!!'
+                });
+              }
+            }
+          }
+        } else if (f.move === 'fat_itguy') {
+          // АЙТИШНИК: Removes glasses and hurls them as a 2-hit spinning boomerang!
+          if (f.fatStage === 0 && f.moveT >= mv.startup) {
+            f.fatStage = 1;
+            spawnFatalityGlasses(f, opp);
+          }
+        } else if (f.move === 'fat_crypto') {
+          // КРИПТАН: Inflates belly -> leaps forward into seismic belly-ram smash!
+          if (f.fatStage === 0 && f.moveT >= mv.startup) {
+            f.fatStage = 1;
+            f.vx = f.facing * 8.8;
+            f.vy = 3.8;
+            f.grounded = false;
+            sfx.fatalityBelly();
+            spawnDustPuff(f.x, 0, 8, 2.2);
+          }
+          if (f.fatStage === 1 && !f.moveHit && f.moveT >= mv.startup + 0.05 && f.moveT <= mv.startup + mv.active) {
+            if (Math.abs(f.x - opp.x) < mv.range || f.moveT >= mv.startup + 0.22) {
+              f.moveHit = true;
+              const bx = f.x + f.facing * 0.55;
+              spawnFatalityRing(bx, 0.08, 0, 0xffca3a, 4.4, true, 0.48);
+              spawnFatalityRing(bx, 1.05, 0.1, 0xffe680, 3.2, false, 0.36);
+              spawnDustPuff(bx, 0, 12, 2.8);
+              shakeAmt = Math.max(shakeAmt, 0.55);
+              shakeT = Math.max(shakeT, 0.48);
+              // Rain of 14 spinning golden Bitcoin coins!
+              for (let c = 0; c < 14; c++) {
+                const m = new THREE.Mesh(CYL16, stdMat(0xffd24c, { rough: 0.22, metal: 0.5, emissive: 0xc28a12, emissiveIntensity: 0.65 }));
+                m.scale.set(0.14, 0.03, 0.14);
+                m.position.set(bx, 1.15, 0);
+                fxGroup.add(m);
+                const a = Math.random() * Math.PI * 2;
+                particles.push({
+                  kind: 'bone', mesh: m,
+                  vx: Math.cos(a) * (2.5 + Math.random() * 5.0),
+                  vy: 4.5 + Math.random() * 5.0,
+                  vz: Math.sin(a) * (2.0 + Math.random() * 3.5),
+                  grav: 18, t: 1.05, maxT: 1.05, baseScale: 1.0, bounces: 0
+                });
+              }
+              if (Math.abs(f.x - opp.x) < mv.range + 0.45) {
+                triggerFatalityImpact(f, opp, {
+                  dmg: 32, dir: f.facing, zone: 'body',
+                  kb: 9.2, launch: 6.4, stun: 0.72, shake: 0.56, gold: true,
+                  popup: 'КРИПТО-ПУЗООО!!'
+                });
+              }
+            }
+          }
+        } else if (f.move === 'fat_barista') {
+          // БАРИСТА: Summons 3 homing Japanese matcha/sakura spirits sequentially!
+          const spiritTimes = [0.34, 0.58, 0.82];
+          if (f.fatStage < spiritTimes.length && f.moveT >= spiritTimes[f.fatStage]) {
+            spawnFatalitySpirit(f, opp, f.fatStage);
+            f.fatStage++;
+          }
+        } else if (f.move === 'fat_romantic') {
+          // ПРОШМАНДОВЕЦ: Kisses bouquet and hurls it as an explosive floral grenade!
+          if (f.fatStage === 0 && f.moveT >= mv.startup) {
+            f.fatStage = 1;
+            spawnFatalityBouquet(f, opp);
+          }
+        }
+      } else if (!f.moveHit && f.moveT >= mv.startup && f.moveT <= mv.startup + mv.active) {
         resolveHit(f, opp, f.move);
       }
+
       if (f.moveT >= mv.startup + mv.active + mv.recovery) {
+        // Restore any temporarily hidden fatality props cleanly on completion
+        if (f.mesh.userData.glasses) f.mesh.userData.glasses.visible = true;
+        if (f.mesh.userData.bouquet) f.mesh.userData.bouquet.visible = true;
+        if (f.mesh.userData.belly) f.mesh.userData.belly.scale.set(0.52, 0.42, 0.38);
         const queued = f.queuedAction;
         f.state = 'idle';
         f.move = null;
         f.queuedAction = null;
+        f.fatStage = 0;
         if (queued && gameMode === 'fight') startAttack(f, opp, queued, ctrl);
       }
     } else if (f.state !== 'ko') {
@@ -5467,15 +6194,19 @@ function animateFighter(f, t) {
     u.courageRing.material.opacity = 0;
   }
 
-  // Animated mouth: open when yelling, taking pain, or exerting on heavy moves!
-  const mouthWide = f.state === 'yell' || f.state === 'hit' || f.state === 'ko' ||
+  // Animated mouth: open when yelling, taking pain, executing fatalities, or exerting on heavy moves!
+  const isFatMove = f.state === 'attack' && f.move && MOVES[f.move] && MOVES[f.move].fatality;
+  const mouthWide = f.state === 'yell' || f.state === 'hit' || f.state === 'ko' || isFatMove ||
     (f.state === 'attack' && (f.move === 'haymaker' || f.move === 'roundkick' || f.move === 'uppercut' || f.move === 'headbutt' || f.move === 'axekick' || f.move === 'spinkick'));
   u.mouthClosed.visible = !mouthWide;
   u.mouthOpen.visible = mouthWide;
   if (mouthWide) {
-    const chatter = f.state === 'yell' ? 0.65 + Math.abs(Math.sin(t * 22 + f.swaySeed)) * 0.75 : (f.state === 'hit' ? 1.15 : 0.95);
+    const chatter = (f.state === 'yell' || f.move === 'fat_glamour')
+      ? 0.78 + Math.abs(Math.sin(t * 28 + f.swaySeed)) * 0.85
+      : (f.state === 'hit' || isFatMove ? 1.20 : 0.95);
     u.mouthOpen.scale.set(1, chatter, 1);
   }
+  if (u.belly) u.belly.scale.set(0.52, 0.42, 0.38);
 
   // Reset joints cleanly
   u.rig.rotation.x = 0;
@@ -5838,6 +6569,132 @@ function animateFighter(f, t) {
       u.legL.hip.rotation.set(-1.42, 0, -0.16); u.legL.knee.rotation.x = 0.14;
       u.armL.sh.rotation.set(-0.45, 0, -1.35);
       u.armR.sh.rotation.set(-0.45, 0,  1.35);
+    } else if (f.move === 'fat_glamour') {
+      // ЭСКОРТНИЦА: Wild screaming 1440° handbag helicopter tornado!
+      if (inWind) {
+        u.hips.position.y = 0.90 - windP * 0.12;
+        u.torso.rotation.y = -1.1 * windP;
+        u.head.rotation.x = -0.32 * windP;
+        u.armR.sh.rotation.set(-1.2 * windP, -0.8 * windP, 1.2 * windP);
+        u.armL.sh.rotation.set(-1.5 * windP, 0.2, -0.9 * windP);
+      } else if (inAct) {
+        u.rig.rotation.y += actP * Math.PI * 8; // blistering 4 full whirlwind revolutions!
+        u.hips.position.y = 1.02 + Math.sin(actP * Math.PI * 6) * 0.08;
+        u.torso.rotation.x = 0.16;
+        u.torso.rotation.z = -0.22;
+        u.head.rotation.x = -0.38; // head thrown back screaming wildly!
+        u.armR.sh.rotation.set(-0.10, 0, 1.58); // right arm fully extended swinging luxury handbag!
+        u.armR.elbow.rotation.x = -0.05;
+        u.armL.sh.rotation.set(-2.35, 0, -0.65); // left arm raised high!
+        u.legL.hip.rotation.x = -0.35; u.legL.knee.rotation.x = 0.65;
+        u.legR.hip.rotation.x =  0.25; u.legR.knee.rotation.x = 0.45;
+      } else {
+        // Dizzy dramatic diva hair-flip recovery!
+        u.torso.rotation.z = Math.sin(recP * Math.PI * 2) * 0.25;
+        u.armR.sh.rotation.set(-0.8 * (1 - recP), 0, 0.9 * (1 - recP));
+      }
+    } else if (f.move === 'fat_itguy') {
+      // АЙТИШНИК: Reaches up to remove glasses -> snapping frisbee boomerang throw -> cool catch!
+      if (inWind) {
+        u.torso.rotation.y = -0.55 * windP;
+        u.head.rotation.x = -0.14 * windP;
+        u.armR.sh.rotation.set(-1.85 * windP, -0.35 * windP, 0.25 * windP);
+        u.armR.elbow.rotation.x = -1.75 * windP; // hand grabs glasses right off face!
+        u.armL.sh.rotation.set(-0.6, 0.3, -0.55);
+      } else if (inAct) {
+        const throwP = smoothstep(Math.min(1, actP * 3.5));
+        u.torso.rotation.y = -0.55 + throwP * 1.45;
+        u.torso.rotation.x = 0.22 * throwP;
+        u.armR.sh.rotation.set(-1.45, -0.95 + throwP * 1.85, 0.85 * throwP);
+        u.armR.elbow.rotation.x = -1.2 * (1 - throwP) - 0.12;
+        u.armL.sh.rotation.set(0.35 * throwP, 0.2, -0.95);
+        u.legL.hip.rotation.x = -0.32 * throwP;
+        u.legR.hip.rotation.x =  0.42 * throwP;
+      } else {
+        // Cool coder adjusts glasses back onto nose!
+        const adj = Math.sin(recP * Math.PI);
+        u.armR.sh.rotation.set(-1.75 * adj, -0.35 * adj, 0.22 * adj);
+        u.armR.elbow.rotation.x = -1.68 * adj;
+      }
+    } else if (f.move === 'fat_crypto') {
+      // КРИПТАН: Inflates belly hugely -> leaps belly-first in a seismic gut-ram smash!
+      if (inWind) {
+        if (u.belly) u.belly.scale.set(0.52 * (1 + windP * 0.45), 0.42 * (1 + windP * 0.38), 0.38 * (1 + windP * 0.65));
+        u.hips.position.y = 0.90 - windP * 0.16;
+        u.torso.rotation.x = -0.52 * windP; // arch far back puffing out belly!
+        u.head.rotation.x = -0.35 * windP;
+        u.armL.sh.rotation.set(0.45 * windP, 0, -1.35 * windP);
+        u.armR.sh.rotation.set(0.45 * windP, 0,  1.35 * windP);
+        u.legL.knee.rotation.x = 0.85 * windP;
+        u.legR.knee.rotation.x = 0.85 * windP;
+      } else if (inAct) {
+        if (u.belly) u.belly.scale.set(0.76, 0.58, 0.64);
+        u.hips.position.y = 1.02;
+        u.torso.rotation.x = -0.62; // thrust belly powerfully forward!
+        u.hips.rotation.x = -0.25;
+        u.head.rotation.x = 0.22;
+        u.armL.sh.rotation.set(0.75, 0, -1.45);
+        u.armR.sh.rotation.set(0.75, 0,  1.45);
+        u.legL.hip.rotation.x = 0.55; u.legL.knee.rotation.x = 0.65;
+        u.legR.hip.rotation.x = 0.55; u.legR.knee.rotation.x = 0.65;
+      } else {
+        if (u.belly) u.belly.scale.set(0.52 + (1 - recP) * 0.22, 0.42 + (1 - recP) * 0.14, 0.38 + (1 - recP) * 0.24);
+        u.torso.rotation.x = -0.35 * (1 - recP) + stumble * 0.22;
+      }
+    } else if (f.move === 'fat_barista') {
+      // БАРИСТА: Mystical Japanese shrine stance -> raises arms & commands 3 spirits!
+      if (inWind) {
+        u.hips.position.y = 0.88 - windP * 0.10;
+        u.torso.rotation.x = 0.14 * windP;
+        u.head.rotation.x = -0.22 * windP;
+        // Kuji-in summoning prayer hands at chest
+        u.armL.sh.rotation.set(-1.35 * windP, 0.55 * windP, -0.25 * windP);
+        u.armL.elbow.rotation.x = -1.45 * windP;
+        u.armR.sh.rotation.set(-1.35 * windP, -0.55 * windP, 0.25 * windP);
+        u.armR.elbow.rotation.x = -1.45 * windP;
+        u.legL.hip.rotation.set(-0.45 * windP, 0, -0.32 * windP); u.legL.knee.rotation.x = 0.75 * windP;
+        u.legR.hip.rotation.set(-0.45 * windP, 0,  0.32 * windP); u.legR.knee.rotation.x = 0.75 * windP;
+      } else if (inAct) {
+        const pulse = Math.sin(actP * Math.PI * 6) * 0.15;
+        u.hips.position.y = 0.96 + Math.sin(actP * Math.PI) * 0.24; // slight mystical levitation!
+        u.torso.rotation.x = -0.18;
+        u.head.rotation.x = -0.26;
+        // Double palm spirit-release thrust forward!
+        u.armL.sh.rotation.set(-1.62 + pulse, 0.18, -0.45);
+        u.armL.elbow.rotation.x = -0.18;
+        u.armR.sh.rotation.set(-1.62 - pulse, -0.18, 0.45);
+        u.armR.elbow.rotation.x = -0.18;
+        u.legL.hip.rotation.x = -0.22; u.legL.knee.rotation.x = 0.48;
+        u.legR.hip.rotation.x =  0.22; u.legR.knee.rotation.x = 0.48;
+      } else {
+        // Respectful Japanese bow finish
+        const bow = Math.sin(recP * Math.PI) * 0.35;
+        u.torso.rotation.x = bow;
+        u.head.rotation.x = bow * 0.7;
+      }
+    } else if (f.move === 'fat_romantic') {
+      // ПРОШМАНДОВЕЦ: Dramatic farewell kiss to bouquet -> heroic baseball-grenade hurl!
+      if (inWind) {
+        u.torso.rotation.y = -0.85 * windP;
+        u.torso.rotation.x = -0.26 * windP;
+        u.armR.sh.rotation.set(-2.55 * windP, -0.45 * windP, 0.55 * windP);
+        u.armR.elbow.rotation.x = -0.65 * windP;
+        u.armL.sh.rotation.set(-1.25 * windP, 0.3, -0.45);
+      } else if (inAct) {
+        const hurl = smoothstep(Math.min(1, actP * 3.2));
+        u.torso.rotation.y = -0.85 + hurl * 1.65;
+        u.torso.rotation.x = -0.26 + hurl * 0.58;
+        u.armR.sh.rotation.set(-2.55 + hurl * 2.25, -0.3 + hurl * 0.5, 0.35);
+        u.armR.elbow.rotation.x = -0.25;
+        u.armL.sh.rotation.set(0.45 * hurl, 0.2, -1.15);
+        u.legL.hip.rotation.x = -0.38 * hurl;
+        u.legR.hip.rotation.x =  0.48 * hurl;
+      } else {
+        // Cool romantic shrug after explosion!
+        u.torso.rotation.x = -0.10 * (1 - recP);
+        u.armL.sh.rotation.set(-0.55, 0, -0.85 * (1 - recP));
+        u.armR.sh.rotation.set(-0.55, 0,  0.85 * (1 - recP));
+      }
     }
   }
 }
@@ -5883,14 +6740,15 @@ function updateCamera(rawDt) {
     desiredLook.set(0, isPortrait ? 0.12 : 1.05, 0);
     desiredPos.set(Math.sin(a) * dist, (isPortrait ? 1.48 : 1.75) + camPitch * 2.2, Math.cos(a) * dist);
   } else {
-    const koZoom = slowMoT > 0 ? 0.72 : 1.0;
+    const koZoom = slowMoT > 0 ? 0.72 : (fatalityT > 0 ? 0.82 : 1.0);
+    const fatYaw = (fatalityT > 0 && fatalityActor) ? (fatalityActor.facing * 0.18) : 0;
     const baseDist = Math.max(7.2, sep * 1.12 + 5.3) * portraitBoost * camZoom * koZoom;
     const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
     desiredLook.set(midX, 1.65 + (p1.y + p2.y) * 0.25, 0);
     desiredPos.set(
-      desiredLook.x + Math.sin(camYaw) * cp * baseDist,
+      desiredLook.x + Math.sin(camYaw + fatYaw) * cp * baseDist,
       Math.max(0.95, desiredLook.y + sp * baseDist),
-      desiredLook.z + Math.cos(camYaw) * cp * baseDist
+      desiredLook.z + Math.cos(camYaw + fatYaw) * cp * baseDist
     );
   }
 
@@ -6004,12 +6862,14 @@ function renderRoster() {
   $('tabP2').className = 'sel-tab' + (pickingSlot === 2 ? ' active-p2' : '');
 
   const activeDef = getCharDef(pickingSlot === 1 ? selectedP1 : selectedP2);
+  const activeFat = FATALITIES[activeDef.id];
   $('charBio').textContent = `${activeDef.icon} ${activeDef.name} — ${activeDef.bio}`;
   $('charStats').innerHTML = `
     <span>HP <b>${activeDef.statsText.hp}</b></span>
     <span>СИЛА <b>${activeDef.statsText.pow}</b></span>
     <span>СКОРОСТЬ <b>${activeDef.statsText.spd}</b></span>
     <span>ДАЛЬНОСТЬ <b>${activeDef.statsText.rng}</b></span>
+    ${activeFat ? `<span>💀 ФАТАЛИТИ (←/→+W×3): <b>${activeFat.title}</b></span>` : ''}
   `;
 }
 
@@ -6017,6 +6877,7 @@ function openCharacterSelect() {
   gameMode = 'title';
   hideBanner();
   clearBloodDecals();
+  clearSpecialFx();
   $('overlay').classList.add('hidden');
   $('selectOverlay').classList.remove('hidden');
   $('fightHud').classList.add('hidden-hud');
@@ -6063,7 +6924,7 @@ function setOverlay(mode) {
     $('oText').textContent = won
       ? `${p1.def.name} победил со счётом ${p1.wins}:${p2.wins}! Уважение восстановлено.`
       : `${p2.def.name} оказался крепче (${p2.wins}:${p1.wins}). Но реванш никто не отменял!`;
-    $('oHint').textContent = 'Совет: попробуй →+Q (апперкот/удар лбом), →+W (топор пяткой), ←+W (вертушка 360°) или крик E для «Куража»!';
+    $('oHint').textContent = 'Совет: нажми Стрелку + W 3 раза подряд для фирменного ФАТАЛИТИ бойца, или E для «Куража»!';
     $('oBtn').textContent = 'РЕВАНШ';
   } else {
     setMusicDucked(false);
@@ -6151,6 +7012,7 @@ function update(rawDt) {
   }
   shockwaves = shockwaves.filter(w => w.t > 0);
 
+  updateSpecialFx(rawDt, rawDt * timeScale);
   updatePassersby(rawDt * (slowMoT > 0 ? timeScale : 1));
 
   if (gameMode === 'title') {
