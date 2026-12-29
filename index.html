@@ -729,53 +729,6 @@
   }
   #fatalityVignette.show { opacity: 1; }
 
-  /* ---------- Floating Drunken Speech Bubbles ---------- */
-  .speech-bubble {
-    position: absolute;
-    z-index: 14;
-    pointer-events: none;
-    max-width: min(260px, 68vw);
-    padding: 7px 12px;
-    border-radius: 14px;
-    background: rgba(255, 250, 236, 0.96);
-    color: #1c1816;
-    border: 2px solid #1e1c24;
-    font-family: 'Russo One', sans-serif;
-    font-size: clamp(11px, 1.5vw, 13px);
-    letter-spacing: 0.02em;
-    line-height: 1.25;
-    text-align: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
-    transform: translate(-50%, -100%) scale(0.85);
-    opacity: 0;
-    transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.2, 1.35, 0.4, 1);
-  }
-  .speech-bubble::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -9px;
-    margin-left: -7px;
-    border-width: 9px 7px 0;
-    border-style: solid;
-    border-color: #1e1c24 transparent transparent;
-  }
-  .speech-bubble::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -6px;
-    margin-left: -5px;
-    border-width: 7px 5px 0;
-    border-style: solid;
-    border-color: rgba(255, 250, 236, 0.96) transparent transparent;
-    z-index: 1;
-  }
-  .speech-bubble.show {
-    opacity: 1;
-    transform: translate(-50%, -100%) scale(1);
-  }
-
   #fxPopups {
     position: absolute;
     inset: 0;
@@ -981,8 +934,6 @@
   <div id="fatalityVignette" aria-hidden="true"></div>
   <div id="comboP1"></div>
   <div id="comboP2"></div>
-  <div id="speech1" class="speech-bubble" aria-live="polite"></div>
-  <div id="speech2" class="speech-bubble" aria-live="polite"></div>
   <div id="fxPopups" aria-hidden="true"></div>
 
   <div id="banner" aria-live="polite">
@@ -1189,50 +1140,48 @@ const FATALITIES = {
   glamour: {
     move: 'fat_glamour',
     title: 'ВЕРТУШКА СУМОЧКОЙ!',
-    shout: 'ААААААА!! НЕ ТРОГАЙ СУМОЧКУУУ!!',
+    shout: 'Ааа! Не трогай мою сумочку!',
     color: 0xff2e7a,
     hint: 'Сумочка-вертушка с диким криком'
   },
   itguy: {
     move: 'fat_itguy',
     title: 'ОЧКИ-БУМЕРАНГ!',
-    shout: 'ДЕПЛОЙ В ПРОД БЕЗ ТЕСТООООВ!!',
+    shout: 'Деплой в прод без тестов!',
     color: 0x38f2ff,
     hint: 'Запуск очков как бумеранг'
   },
   crypto: {
     move: 'fat_crypto',
     title: 'КРИПТО-ПУЗО!',
-    shout: 'ТУ ЗЕ МУУУН!! ЛОВИ ДАМП ПУЗОООМ!!',
+    shout: 'Ту зе мун! Лови дамп пузом!',
     color: 0xffca3a,
     hint: 'Сейсмический удар пузом'
   },
   barista: {
     move: 'fat_barista',
     title: 'ПРИЗЫВ ДУХОВ!',
-    shout: 'ДУХИ МАТЧА И САКУРЫ — В АТАКУ!!',
+    shout: 'Духи матча и сакуры, в атаку!',
     color: 0x4bffc4,
     hint: 'Призыв 3 японских духов'
   },
   romantic: {
     move: 'fat_romantic',
     title: 'БУКЕТ-ГРАНАТА!',
-    shout: 'ЭТО ВАМ ОТ ВСЕГО СЕРДЦА... БАБАААХ!!',
+    shout: 'Это вам от всего сердца! Бабах!',
     color: 0xff5a2b,
     hint: 'Взрывной бросок букета'
   }
 };
 
 const DRUNK_YELLS = [
-  'ЫЫЫЭЭ... ТЫ МЕНЯ УВАЖАААЕШЬ?!',
-  'СЛЫШЬ, БРАТ... ЭЭЭ... ИК!..',
-  'ШТО ТЫ СКАЗАААЛ?! АААБРР!',
-  'ДА Я... ДА МЫ... УУУЭЭЭ!',
-  'ЭЭЭЙ, ПОДИ СЮДААА, ИК!',
-  'НЕ ПЕРЕБИВАААЙ... ЫГХ!',
-  'ЩА БУДЕТ... БРРР... ОЙ!',
-  'ПОШЛИ ЕЩЁ ПО ОДНОООЙ?!',
-  'ААААРГХ... КТО СВЕТ ВЫКЛЮЧИЛ?!'
+  'Эй, ты меня уважаешь?',
+  'Слышь, брат, иди сюда!',
+  'Что ты сказал?!',
+  'Не перебивай меня!',
+  'Пошли ещё по одной!',
+  'Кто свет выключил?!',
+  'Сейчас разберёмся!'
 ];
 
 function hash(a, b) {
@@ -1254,6 +1203,7 @@ let softSatCurve = null;
 let muted = false;
 let musicMuted = false;
 let musicDucked = false;
+let voiceSpeaking = false;
 let musicMode = 'none'; // 'none' | 'metal' | 'fight'
 let audioUnlocked = false;
 
@@ -1301,10 +1251,11 @@ function initAudioGraph() {
 }
 
 function syncAudioGains() {
+  const duck = musicDucked || voiceSpeaking;
   if (actx && sfxGain && musicGain) {
     const now = actx.currentTime;
     const sfxTarget = muted ? 0.0001 : 0.95;
-    const musTarget = (muted || musicMuted) ? 0.0001 : (musicDucked ? 0.14 : 0.42);
+    const musTarget = (muted || musicMuted) ? 0.0001 : (duck ? 0.14 : 0.42);
     try {
       sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.03);
       musicGain.gain.setTargetAtTime(musTarget, now, 0.05);
@@ -1316,7 +1267,7 @@ function syncAudioGains() {
         ytPlayer.mute();
       } else {
         ytPlayer.unMute();
-        ytPlayer.setVolume(musicDucked ? 24 : 74);
+        ytPlayer.setVolume(duck ? 22 : 74);
       }
     } catch (e) {}
   }
@@ -1325,6 +1276,7 @@ function syncAudioGains() {
 
 function unlockAudio() {
   initAudioGraph();
+  if (typeof initVoices === 'function') initVoices();
   if (!actx) return;
   if (actx.state === 'suspended') {
     actx.resume().then(() => {
@@ -2279,6 +2231,116 @@ const sfx = {
     playNoise(0.28, 0.24, 1900, 'bandpass', 0.02);
   }
 };
+
+// ---------- Russian Spoken Voice Engine (Web Speech API + Web Audio Formant Fallback) ----------
+const speechSynth = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined')
+  ? window.speechSynthesis : null;
+let ruVoices = [];
+let allVoices = [];
+let voicePriority = 0;
+let voiceEndTimer = null;
+let activeUtterance = null;
+
+function initVoices() {
+  if (!speechSynth) return;
+  try {
+    allVoices = speechSynth.getVoices() || [];
+    ruVoices = allVoices.filter(v => /^ru\b/i.test(v.lang || '') || /russian|русск/i.test(v.name || ''));
+  } catch (e) {}
+}
+if (speechSynth) {
+  initVoices();
+  try { speechSynth.addEventListener('voiceschanged', initVoices); } catch (e) { speechSynth.onvoiceschanged = initVoices; }
+}
+
+function pickRussianVoice(gender = 'm') {
+  if (!ruVoices.length) initVoices();
+  if (!ruVoices.length) return null;
+  const femaleRe = /milena|irina|katya|tatyana|elena|alena|svetlana|natalya|oksana|anna|yulia|dariya|female|женск/i;
+  const maleRe = /yuri|dmitry|pavel|maxim|aleksandr|sergey|ivan|nikolay|andrey|anton|male|мужск/i;
+  const wantRe = gender === 'f' ? femaleRe : maleRe;
+  const matched = ruVoices.find(v => wantRe.test(v.name || ''));
+  if (matched) return matched;
+  // Prefer Google or local high-quality Russian voice when gender-specific name isn't present
+  return ruVoices.find(v => /google/i.test(v.name || '')) || ruVoices[0];
+}
+
+function clearVoiceDuck() {
+  clearTimeout(voiceEndTimer);
+  voiceEndTimer = null;
+  activeUtterance = null;
+  voicePriority = 0;
+  if (voiceSpeaking) {
+    voiceSpeaking = false;
+    syncAudioGains();
+  }
+}
+
+function stopVoice() {
+  if (speechSynth) {
+    try { speechSynth.cancel(); } catch (e) {}
+  }
+  clearVoiceDuck();
+}
+
+function speakPhrase(fighterOrDef, text, opts = {}) {
+  if (muted || !text) return false;
+  const fighter = (fighterOrDef && fighterOrDef.def) ? fighterOrDef : null;
+  const def = fighter ? fighter.def : fighterOrDef;
+  const prio = opts.priority ?? 1;
+  const urgent = !!opts.urgent;
+  const talkDur = Math.max(1.1, Math.min(2.8, text.length * 0.065));
+  if (fighter) fighter.talkT = Math.max(fighter.talkT || 0, talkDur);
+
+  // Don't let lower-priority AI chatter interrupt an active higher-priority player or fatality line
+  if (voiceSpeaking && prio < voicePriority) return false;
+
+  const vp = (def && def.voiceProfile) || { gender: 'm', pitch: 1.0, rate: 1.0 };
+  const basePitch = (def && def.voicePitch) || 135;
+
+  if (speechSynth) {
+    initVoices();
+    const chosenVoice = pickRussianVoice(vp.gender);
+    // Use Web Speech API when a Russian voice is available OR on platforms where voices populate lazily
+    if (chosenVoice || allVoices.length === 0) {
+      try {
+        speechSynth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = (chosenVoice && chosenVoice.lang) ? chosenVoice.lang : 'ru-RU';
+        if (chosenVoice) u.voice = chosenVoice;
+        const jitter = (Math.random() - 0.5) * 0.10; // subtle tipsy cadence variation
+        u.pitch = THREE.MathUtils.clamp(vp.pitch + (urgent ? 0.12 : 0) + jitter, 0.55, 1.85);
+        u.rate = THREE.MathUtils.clamp(vp.rate + (urgent ? 0.10 : 0) + jitter * 0.6, 0.72, 1.45);
+        u.volume = 1.0;
+
+        activeUtterance = u; // prevent GC before onend in Chrome/Safari
+        voicePriority = prio;
+        voiceSpeaking = true;
+        syncAudioGains();
+
+        const finish = () => {
+          if (activeUtterance === u) clearVoiceDuck();
+        };
+        u.onend = finish;
+        u.onerror = () => {
+          finish();
+          // Seamless fallback to expressive formant vocal if TTS fails on this browser
+          sfx.yell(basePitch, !urgent);
+        };
+        clearTimeout(voiceEndTimer);
+        voiceEndTimer = setTimeout(finish, Math.max(2600, talkDur * 1700));
+        speechSynth.speak(u);
+        return true;
+      } catch (e) {
+        clearVoiceDuck();
+      }
+    }
+  }
+
+  // Fallback when no Russian speech synthesis voice is installed
+  sfx.yell(basePitch, !urgent);
+  return false;
+}
 
 // Kick off YouTube API loading immediately so fight music is ready when the user clicks "В БОЙ!"
 loadYouTubeAPI();
@@ -3564,13 +3626,14 @@ const ROSTER = [
     scaleY: 1.13, scaleXZ: 0.85,
     maxHp: 95, dmgMult: 0.98, speedMult: 1.07, rangeMult: 1.12, jumpMult: 1.04,
     voicePitch: 150,
+    voiceProfile: { gender: 'm', pitch: 1.14, rate: 1.15 },
     statsText: { hp: 95, pow: '★★★☆☆', spd: '★★★★☆', rng: '★★★★★' },
     skin: 0xf4cfb2, hair: 0x563924,
     yells: [
-      'ЭЭЭ... У МЕНЯ ПРОД УПАААЛ!',
-      'СЛЫШЬ, ТЫ ВООБЩЕ СЕНЬОООР?! ИК!',
-      'ДЕПЛОЙ В ПЯТНИЦУ — ЭТО СВЯТОЕ!',
-      'ЫЫЫ... ЭТО НЕ БАГ, А ФИЧА!'
+      'Эй, у меня прод упал!',
+      'Слышь, ты вообще сеньор?',
+      'Деплой в пятницу — это святое!',
+      'Это не баг, это фича!'
     ]
   },
   {
@@ -3582,13 +3645,14 @@ const ROSTER = [
     scaleY: 0.86, scaleXZ: 1.24,
     maxHp: 118, dmgMult: 1.15, speedMult: 0.90, rangeMult: 0.94, jumpMult: 0.93,
     voicePitch: 96,
+    voiceProfile: { gender: 'm', pitch: 0.72, rate: 0.92 },
     statsText: { hp: 118, pow: '★★★★★', spd: '★★☆☆☆', rng: '★★★☆☆' },
     skin: 0xebb994, hair: 0x252120,
     yells: [
-      'ТУ ЗЕ МУУУН, БРАТАН! ИК!',
-      'ЭЭЭ, Я НА БИТКЕ ПОДНЯЯЯЛСЯ!',
-      'НЕ ПРОДАВАЙ, ХОДЛИ... ЫЫЫ!',
-      'СЛЫШЬ, ТЫ КТО ПО РЫНКУ?!'
+      'Ту зе мун, братан!',
+      'Я на битке поднялся!',
+      'Не продавай, ходли!',
+      'Слышь, ты кто по рынку?'
     ]
   },
   {
@@ -3600,13 +3664,14 @@ const ROSTER = [
     scaleY: 0.90, scaleXZ: 0.88,
     maxHp: 94, dmgMult: 0.96, speedMult: 1.16, rangeMult: 0.97, jumpMult: 1.08,
     voicePitch: 215,
+    voiceProfile: { gender: 'f', pitch: 1.32, rate: 1.10 },
     statsText: { hp: 94, pow: '★★★☆☆', spd: '★★★★★', rng: '★★★☆☆' },
     skin: 0xf7d6bf, hair: 0x1d1b22,
     yells: [
-      'ЭТО НЕ ЛАТТЕ, ЭТО РАААФ! ИК!',
-      'НА ОВСЯНОМ ИЛИ КОКОСОВОМ?!',
-      'ЗЕРНО ПЕРЕЖАРИЛИ... ЫЫЫ!',
-      'АРИГАТО... ИК... ИДИ СЮДА!'
+      'Это не латте, это раф!',
+      'На овсяном или кокосовом?',
+      'Зерно пережарили!',
+      'Аригато, иди сюда!'
     ]
   },
   {
@@ -3618,13 +3683,14 @@ const ROSTER = [
     scaleY: 1.12, scaleXZ: 0.86,
     maxHp: 96, dmgMult: 1.07, speedMult: 1.04, rangeMult: 1.14, jumpMult: 1.02,
     voicePitch: 198,
+    voiceProfile: { gender: 'f', pitch: 1.24, rate: 0.98 },
     statsText: { hp: 96, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★★' },
     skin: 0xf5ccb2, hair: 0xf2d488,
     yells: [
-      'ОЙ, МАНИКЮР СЛОМАААЕШЬ!',
-      'ДОРОГОЙ, СЧЁТ ОПЛАТИИИ! ИК!',
-      'НЕ ТРОГАЙ СУМОЧКУ, ААА!',
-      'ГДЕ МОЙ ТАКСИ БИЗНЕЕЕС?!'
+      'Ой, маникюр сломаешь!',
+      'Дорогой, счёт оплати!',
+      'Не трогай мою сумочку!',
+      'Где мой такси бизнес?'
     ]
   },
   {
@@ -3636,13 +3702,14 @@ const ROSTER = [
     scaleY: 1.01, scaleXZ: 0.97,
     maxHp: 104, dmgMult: 1.05, speedMult: 1.05, rangeMult: 1.05, jumpMult: 1.02,
     voicePitch: 132,
+    voiceProfile: { gender: 'm', pitch: 0.96, rate: 1.04 },
     statsText: { hp: 104, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★☆' },
     skin: 0xefc09c, hair: 0x3b2a20,
     yells: [
-      'ДЕВУШКА, ЭТО ВАААМ! ИК!',
-      'НУ КУДА ТЫ, ПОДОЖДИИИ!',
-      'Я ЦВЕТЫ ЗРЯ ПОКУПАААЛ?!',
-      'БРАТ, ПОДЕРЖИ БУКЕЕЕТ, ЩА!'
+      'Девушка, это вам!',
+      'Ну куда ты, подожди!',
+      'Я цветы зря покупал?',
+      'Брат, подержи букет, щас!'
     ]
   }
 ];
@@ -4784,7 +4851,7 @@ function createFighter(id, startX, facing, charId) {
     move: null, moveT: 0, moveHit: false,
     handCombo: 0, kickCombo: 0, comboWindow: 0, queuedAction: null,
     dirKickChain: 0, dirKickTimer: 0, superCooldown: 0, fatStage: 0,
-    yellT: 0, yellCooldown: 0, speechT: 0, speechText: '', courageT: 0,
+    yellT: 0, yellCooldown: 0, talkT: 0, courageT: 0,
     stunT: 0, hitZone: 'head', comboTaken: 0, comboDisplayT: 0,
     jumpPrepT: 0, jumpDir: 0, landT: 0, airSpin: 0, koBounced: false,
     walkAnim: 0, swaySeed: id === 1 ? 0 : 2.3,
@@ -5541,15 +5608,14 @@ function resetRound(fullMatch = false) {
     f.state = 'idle'; f.move = null; f.moveT = 0; f.moveHit = false;
     f.handCombo = 0; f.kickCombo = 0; f.comboWindow = 0; f.queuedAction = null;
     f.dirKickChain = 0; f.dirKickTimer = 0; f.superCooldown = 0; f.fatStage = 0;
-    f.yellT = 0; f.yellCooldown = 0; f.speechT = 0; f.speechText = ''; f.courageT = 0;
+    f.yellT = 0; f.yellCooldown = 0; f.talkT = 0; f.courageT = 0;
     f.stunT = 0; f.hitZone = 'head'; f.comboTaken = 0; f.comboDisplayT = 0;
     f.jumpPrepT = 0; f.jumpDir = 0; f.landT = 0; f.airSpin = 0; f.koBounced = false;
     f.leanAngle = 0; f.leanVel = 0; f.tieAngle = 0; f.tieVel = 0;
     f.stateLabel = ''; f.labelT = 0;
     f.mesh.userData.stars.visible = false;
   }
-  $('speech1').classList.remove('show');
-  $('speech2').classList.remove('show');
+  stopVoice();
   roundTimer = ROUND_TIME;
   timeScale = 1; slowMoT = 0; hitstopT = 0;
   gameMode = 'intro';
@@ -5568,12 +5634,11 @@ function startYell(f, opp) {
   f.yellCooldown = 2.0;
   f.courageT = 4.2;
   const pool = (f.def && f.def.yells && f.def.yells.length) ? f.def.yells : DRUNK_YELLS;
-  f.speechText = pool[Math.floor(Math.random() * pool.length)];
-  f.speechT = 2.2;
+  const line = pool[Math.floor(Math.random() * pool.length)];
   f.handCombo = 0;
   f.kickCombo = 0;
   setFighterTag(f, 'КУРАЖ! (+25% УРОН)', 1.6);
-  sfx.yell(f.def ? f.def.voicePitch : 135);
+  speakPhrase(f, line, { priority: f === p1 ? 2 : 1 });
   sfx.courage();
 
   const dist = Math.abs(f.x - opp.x);
@@ -5601,7 +5666,7 @@ function startFatality(f, opp) {
   f.crouching = false;
   f.jumpPrepT = 0;
 
-  // Dramatic Mortal Kombat cinematic spotlight, vignette, brief freeze & banner!
+  // Dramatic Mortal Kombat cinematic spotlight, vignette & camera zoom (no center banner blocking view!)
   fatalityT = mv.startup + mv.active + mv.recovery + 0.25;
   fatalityActor = f;
   const vig = $('fatalityVignette');
@@ -5611,10 +5676,8 @@ function startFatality(f, opp) {
   shakeAmt = Math.max(shakeAmt, 0.22);
   shakeT = Math.max(shakeT, 0.25);
 
-  f.speechText = fat.shout;
-  f.speechT = 2.1;
   setFighterTag(f, `💀 ${fat.title}`, 1.8);
-  showBanner('💀 ФАТАЛИТИ!', `${f.def.name} — ${fat.title}`, 1.25);
+  speakPhrase(f, fat.shout, { priority: 3, urgent: true });
   spawnFatalityRing(f.x, 0.06, 0, fat.color, 3.0, true, 0.45);
   spawnSparkBurst(f.x, 1.35 * f.def.scaleY, 0, fat.color, 14, 5.2, 6);
   sfx.fatalityStart();
@@ -5828,14 +5891,15 @@ function endRound(winner) {
   phaseT = 2.6;
   if (winner) {
     winner.wins++;
-    const title = lastKOByFatality
-      ? '💀 ФАТАЛИТИ!!'
-      : (winner === p1 ? 'НОКАУТ!' : 'УСТАЛ...');
-    const fat = FATALITIES[winner.def.id];
-    const sub = lastKOByFatality && fat
-      ? `${winner.def.name}: ${fat.title}`
-      : (winner === p1 ? `${p1.def.name} ЗАБИРАЕТ РАУНД!` : `${p2.def.name} ОКАЗАЛСЯ КРЕПЧЕ`);
-    showBanner(title, sub, 2.4);
+    if (lastKOByFatality) {
+      const fat = FATALITIES[winner.def.id];
+      setFighterTag(winner, `💀 ФАТАЛИТИ!${fat ? ' ' + fat.title : ''}`, 2.4);
+      speakPhrase(winner, 'Фаталити!', { priority: 4, urgent: true });
+    } else {
+      const title = winner === p1 ? 'НОКАУТ!' : 'УСТАЛ...';
+      const sub = winner === p1 ? `${p1.def.name} ЗАБИРАЕТ РАУНД!` : `${p2.def.name} ОКАЗАЛСЯ КРЕПЧЕ`;
+      showBanner(title, sub, 2.4);
+    }
   } else {
     const p1Ratio = p1.hp / p1.maxHp;
     const p2Ratio = p2.hp / p2.maxHp;
@@ -5945,7 +6009,7 @@ function stepFighter(f, opp, ctrl, dt) {
   if (f.comboWindow > 0) f.comboWindow -= dt;
   if (f.comboDisplayT > 0) f.comboDisplayT -= dt;
   if (f.yellCooldown > 0) f.yellCooldown = Math.max(0, f.yellCooldown - dt);
-  if (f.speechT > 0) f.speechT = Math.max(0, f.speechT - dt);
+  if (f.talkT > 0) f.talkT = Math.max(0, f.talkT - dt);
   if (f.courageT > 0) f.courageT = Math.max(0, f.courageT - dt);
   if (f.landT > 0) f.landT = Math.max(0, f.landT - dt);
   if (f.dirKickTimer > 0) { f.dirKickTimer -= dt; if (f.dirKickTimer <= 0) f.dirKickChain = 0; }
@@ -6194,15 +6258,16 @@ function animateFighter(f, t) {
     u.courageRing.material.opacity = 0;
   }
 
-  // Animated mouth: open when yelling, taking pain, executing fatalities, or exerting on heavy moves!
+  // Animated mouth: open when speaking phrases, yelling, taking pain, executing fatalities, or exerting on heavy moves!
   const isFatMove = f.state === 'attack' && f.move && MOVES[f.move] && MOVES[f.move].fatality;
-  const mouthWide = f.state === 'yell' || f.state === 'hit' || f.state === 'ko' || isFatMove ||
+  const isTalking = f.talkT > 0;
+  const mouthWide = f.state === 'yell' || isTalking || f.state === 'hit' || f.state === 'ko' || isFatMove ||
     (f.state === 'attack' && (f.move === 'haymaker' || f.move === 'roundkick' || f.move === 'uppercut' || f.move === 'headbutt' || f.move === 'axekick' || f.move === 'spinkick'));
   u.mouthClosed.visible = !mouthWide;
   u.mouthOpen.visible = mouthWide;
   if (mouthWide) {
-    const chatter = (f.state === 'yell' || f.move === 'fat_glamour')
-      ? 0.78 + Math.abs(Math.sin(t * 28 + f.swaySeed)) * 0.85
+    const chatter = (f.state === 'yell' || isTalking || f.move === 'fat_glamour')
+      ? 0.72 + Math.abs(Math.sin(t * 26 + f.swaySeed)) * 0.88
       : (f.state === 'hit' || isFatMove ? 1.20 : 0.95);
     u.mouthOpen.scale.set(1, chatter, 1);
   }
@@ -6797,24 +6862,6 @@ function updateFightHud(force = false) {
   } else c2.classList.remove('show');
 }
 
-const _bubbleVec = new THREE.Vector3();
-function updateSpeechBubbles() {
-  for (const [f, el] of [[p1, $('speech1')], [p2, $('speech2')]]) {
-    if (f.speechT > 0 && gameMode !== 'title') {
-      const topH = (f.crouching ? 1.80 : 2.28) * f.def.scaleY;
-      _bubbleVec.set(f.x, f.y + topH, 0).project(camera);
-      const sx = (_bubbleVec.x * 0.5 + 0.5) * window.innerWidth;
-      const sy = (-_bubbleVec.y * 0.5 + 0.5) * window.innerHeight;
-      el.style.left = `${THREE.MathUtils.clamp(sx, 90, window.innerWidth - 90).toFixed(1)}px`;
-      el.style.top = `${THREE.MathUtils.clamp(sy, 110, window.innerHeight - 120).toFixed(1)}px`;
-      if (el.textContent !== f.speechText) el.textContent = f.speechText;
-      el.classList.add('show');
-    } else {
-      el.classList.remove('show');
-    }
-  }
-}
-
 function renderRoster() {
   const grid = $('rosterGrid');
   grid.innerHTML = '';
@@ -6838,15 +6885,17 @@ function renderRoster() {
     `;
     btn.addEventListener('click', () => {
       unlockAudio();
+      const target = pickingSlot === 1 ? p1 : p2;
       if (pickingSlot === 1) {
         selectedP1 = ch.id;
         setFighterChar(p1, selectedP1);
-        sfx.charPick(p1.def);
       } else {
         selectedP2 = ch.id;
         setFighterChar(p2, selectedP2);
-        sfx.charPick(p2.def);
       }
+      sfx.charPick(target.def);
+      const pool = (target.def && target.def.yells && target.def.yells.length) ? target.def.yells : DRUNK_YELLS;
+      speakPhrase(target, pool[Math.floor(Math.random() * pool.length)], { priority: 2 });
       renderRoster();
     });
     grid.appendChild(btn);
@@ -6878,13 +6927,12 @@ function openCharacterSelect() {
   hideBanner();
   clearBloodDecals();
   clearSpecialFx();
+  stopVoice();
   $('overlay').classList.add('hidden');
   $('selectOverlay').classList.remove('hidden');
   $('fightHud').classList.add('hidden-hud');
-  $('speech1').classList.remove('show');
-  $('speech2').classList.remove('show');
-  p1.x = -1.65; p1.y = 0; p1.facing = 1; p1.state = 'idle'; p1.crouching = false; p1.courageT = 0; p1.jumpPrepT = 0; p1.landT = 0;
-  p2.x =  1.65; p2.y = 0; p2.facing = -1; p2.state = 'idle'; p2.crouching = false; p2.courageT = 0; p2.jumpPrepT = 0; p2.landT = 0;
+  p1.x = -1.65; p1.y = 0; p1.facing = 1; p1.state = 'idle'; p1.crouching = false; p1.courageT = 0; p1.jumpPrepT = 0; p1.landT = 0; p1.talkT = 0;
+  p2.x =  1.65; p2.y = 0; p2.facing = -1; p2.state = 'idle'; p2.crouching = false; p2.courageT = 0; p2.jumpPrepT = 0; p2.landT = 0; p2.talkT = 0;
   setFighterChar(p1, selectedP1);
   setFighterChar(p2, selectedP2);
   resetCameraView();
@@ -7016,6 +7064,8 @@ function update(rawDt) {
   updatePassersby(rawDt * (slowMoT > 0 ? timeScale : 1));
 
   if (gameMode === 'title') {
+    if (p1.talkT > 0) p1.talkT = Math.max(0, p1.talkT - rawDt);
+    if (p2.talkT > 0) p2.talkT = Math.max(0, p2.talkT - rawDt);
     animateFighter(p1, clock);
     animateFighter(p2, clock);
     return;
@@ -7199,6 +7249,7 @@ $('btnSnd').addEventListener('click', () => {
   $('btnSnd').textContent = muted ? '🔇' : '🔊';
   $('btnSnd').classList.toggle('muted-btn', muted);
   if (muted) {
+    stopVoice();
     stopMetalLoop();
     stopNightFallback();
     if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
@@ -7391,7 +7442,6 @@ function frame(t) {
   last = t;
   update(dt);
   updateCamera(dt);
-  updateSpeechBubbles();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
