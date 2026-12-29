@@ -726,6 +726,42 @@
     transform: translate(-50%, -100%) scale(1);
   }
 
+  #fxPopups {
+    position: absolute;
+    inset: 0;
+    z-index: 16;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hit-popup {
+    position: absolute;
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(13px, 2vw, 19px);
+    letter-spacing: 0.04em;
+    color: #fff3d1;
+    text-shadow: 0 2px 0 #1c0b0b, 0 0 12px rgba(200, 20, 20, 0.85);
+    transform: translate(-50%, -50%) scale(0.7) rotate(var(--rot, -6deg));
+    white-space: nowrap;
+    will-change: transform, opacity;
+    animation: hitPopAnim 0.92s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+  .hit-popup.crunch {
+    font-size: clamp(16px, 2.5vw, 24px);
+    color: #ff4747;
+    text-shadow: 0 3px 0 #190505, 0 0 16px rgba(255, 40, 40, 0.95);
+  }
+  .hit-popup.block {
+    font-size: clamp(12px, 1.6vw, 15px);
+    color: #9cecff;
+    text-shadow: 0 2px 0 #0a1f2e, 0 0 10px rgba(79, 195, 247, 0.8);
+  }
+  @keyframes hitPopAnim {
+    0% { opacity: 0; transform: translate(-50%, -35%) scale(0.55) rotate(var(--rot, -6deg)); }
+    22% { opacity: 1; transform: translate(-50%, -85%) scale(1.18) rotate(var(--rot, -6deg)); }
+    75% { opacity: 1; transform: translate(-50%, -145%) scale(1.0) rotate(var(--rot, -6deg)); }
+    100% { opacity: 0; transform: translate(-50%, -195%) scale(0.88) rotate(var(--rot, -6deg)); }
+  }
+
   /* ---------- Mobile / Tablet Touch Controls ---------- */
   #touch {
     position: absolute;
@@ -896,6 +932,7 @@
   <div id="comboP2"></div>
   <div id="speech1" class="speech-bubble" aria-live="polite"></div>
   <div id="speech2" class="speech-bubble" aria-live="polite"></div>
+  <div id="fxPopups" aria-hidden="true"></div>
 
   <div id="banner" aria-live="polite">
     <div id="bannerMain">РАУНД 1</div>
@@ -939,10 +976,10 @@
       <h1 id="oTitle">ПО БАРАМ</h1>
       <p id="oText" class="tagline"></p>
       <div id="oMoves" class="moves">
-        <div class="move-item"><b>Стрелки ← → ↑ ↓</b>Ходьба, блок (назад), прыжок и присед</div>
-        <div class="move-item"><b>Q · Удар рукой</b>Серия 1–2–3: тычок → оплеуха → мельница</div>
-        <div class="move-item"><b>W · Удар ногой</b>Пыр, разворот, ↓+W подсечка, ↑+W в прыжке</div>
-        <div class="move-item"><b>E · Пьяный крик</b>Невнятный ор + кураж (+25% к удару!)</div>
+        <div class="move-item"><b>Стрелки ← → ↑ ↓</b>Ходьба, блок (назад), динамичный прыжок и присед</div>
+        <div class="move-item"><b>Q · Руки (8 приёмов)</b>Серия Q-Q-Q, →+Q апперкот/лоб, ←+Q мельница, ↓+Q печень, вплотную локоть</div>
+        <div class="move-item"><b>W · Ноги (7 приёмов)</b>Серия W-W-W, →+W топор пяткой, ←+W вертушка, ↓+W подсечка, вплотную колено</div>
+        <div class="move-item"><b>E · Пьяный крик</b>Невнятный ор + кураж (+25% к удару и больше хруста!)</div>
       </div>
       <p id="oHint" class="hint"></p>
       <div class="overlay-actions">
@@ -974,50 +1011,94 @@ const $ = id => document.getElementById(id);
 // ---------- Constants ----------
 const STAGE_MIN_X = -6.6;
 const STAGE_MAX_X = 6.6;
-const GRAVITY = -26;
-const JUMP_VEL = 10.6;
+const GRAVITY = -28.5;
+const JUMP_VEL = 11.4;
 const MAX_HP = 100;
 const ROUND_TIME = 99;
 
-// Move definitions for Hand (Q) and Kick (W) drunken movesets
+// Expanded 15-move drunken Tekken-style moveset (Hand Q + Kick W + Directional & Clinch moves)
 const MOVES = {
-  // Hand attacks (Q)
+  // Hand attacks (Q) — 8 moves
   jab: {
-    name: 'Кривой тычок', kind: 'hand', startup: 0.12, active: 0.11, recovery: 0.20,
-    dmg: 8, range: 1.58, height: 'high', kb: 2.0, stun: 0.28, shake: 0.12, lunge: 0.72
+    name: 'Кривой тычок', kind: 'hand', startup: 0.11, active: 0.11, recovery: 0.19,
+    dmg: 7, range: 1.58, height: 'high', hitZone: 'head', blood: 1, crunch: false,
+    kb: 2.0, stun: 0.27, shake: 0.11, lunge: 0.72
+  },
+  backfist: {
+    name: 'Хлёст с разворота!', kind: 'hand', startup: 0.15, active: 0.12, recovery: 0.24,
+    dmg: 11, range: 1.78, height: 'high', hitZone: 'head', blood: 2, crunch: true,
+    kb: 3.1, stun: 0.34, shake: 0.18, lunge: 1.05
   },
   hook: {
-    name: 'Пьяная оплеуха', kind: 'hand', startup: 0.18, active: 0.13, recovery: 0.26,
-    dmg: 12, range: 1.78, height: 'mid', kb: 3.3, stun: 0.35, shake: 0.19, lunge: 1.15
+    name: 'Пьяная оплеуха', kind: 'hand', startup: 0.17, active: 0.13, recovery: 0.26,
+    dmg: 12, range: 1.80, height: 'mid', hitZone: 'head', blood: 2, crunch: true,
+    kb: 3.4, stun: 0.36, shake: 0.20, lunge: 1.15
+  },
+  uppercut: {
+    name: 'Апперкот в челюсть!', kind: 'hand', startup: 0.18, active: 0.14, recovery: 0.33,
+    dmg: 15, range: 1.66, height: 'mid', hitZone: 'head', blood: 2, crunch: true,
+    kb: 3.2, stun: 0.48, shake: 0.29, lunge: 1.10, launch: 5.8
   },
   haymaker: {
-    name: 'Мельница с перекосом!', kind: 'hand', startup: 0.27, active: 0.14, recovery: 0.40,
-    dmg: 18, range: 1.96, height: 'mid', kb: 6.0, stun: 0.50, shake: 0.34, lunge: 1.65
+    name: 'Мельница с перекосом!', kind: 'hand', startup: 0.26, active: 0.14, recovery: 0.39,
+    dmg: 18, range: 1.98, height: 'mid', hitZone: 'head', blood: 3, crunch: true,
+    kb: 6.2, stun: 0.52, shake: 0.36, lunge: 1.65, launch: 3.9
+  },
+  elbow: {
+    name: 'Локоть в переносицу!', kind: 'hand', startup: 0.11, active: 0.12, recovery: 0.22,
+    dmg: 13, range: 1.42, height: 'high', hitZone: 'head', blood: 3, crunch: true,
+    kb: 2.9, stun: 0.40, shake: 0.24, lunge: 0.80
+  },
+  headbutt: {
+    name: 'Удар лбом с размаху!', kind: 'hand', startup: 0.20, active: 0.13, recovery: 0.34,
+    dmg: 16, range: 1.48, height: 'high', hitZone: 'head', blood: 3, crunch: true, guardBreak: true,
+    kb: 5.0, stun: 0.52, shake: 0.34, lunge: 1.45, launch: 3.2
   },
   lowpunch: {
-    name: 'Тычок в живот', kind: 'hand', startup: 0.14, active: 0.11, recovery: 0.22,
-    dmg: 9, range: 1.55, height: 'mid', kb: 2.4, stun: 0.30, shake: 0.14, lunge: 0.65
+    name: 'Удар по печени!', kind: 'hand', startup: 0.13, active: 0.12, recovery: 0.22,
+    dmg: 10, range: 1.56, height: 'mid', hitZone: 'body', blood: 1, crunch: true,
+    kb: 2.2, stun: 0.36, shake: 0.17, lunge: 0.72
   },
   airpunch: {
-    name: 'Пьяный молоток', kind: 'hand', startup: 0.11, active: 0.22, recovery: 0.16,
-    dmg: 12, range: 1.65, height: 'air', kb: 3.4, stun: 0.34, shake: 0.20, lunge: 0.9
+    name: 'Молот в падении!', kind: 'hand', startup: 0.10, active: 0.24, recovery: 0.16,
+    dmg: 13, range: 1.70, height: 'air', hitZone: 'head', blood: 2, crunch: true, slam: true,
+    kb: 3.6, stun: 0.38, shake: 0.24, lunge: 0.95
   },
-  // Kick attacks (W)
+  // Kick attacks (W) — 7 moves
   frontkick: {
-    name: 'Неуклюжий пыр', kind: 'kick', startup: 0.17, active: 0.13, recovery: 0.28,
-    dmg: 11, range: 1.88, height: 'mid', kb: 3.8, stun: 0.36, shake: 0.20, lunge: 0.85
+    name: 'Спартанский пыр!', kind: 'kick', startup: 0.16, active: 0.13, recovery: 0.26,
+    dmg: 11, range: 1.90, height: 'mid', hitZone: 'body', blood: 1, crunch: false,
+    kb: 4.8, stun: 0.36, shake: 0.21, lunge: 0.85
+  },
+  knee: {
+    name: 'Колено в корпус!', kind: 'kick', startup: 0.12, active: 0.12, recovery: 0.23,
+    dmg: 13, range: 1.44, height: 'mid', hitZone: 'body', blood: 2, crunch: true,
+    kb: 2.8, stun: 0.42, shake: 0.24, lunge: 0.90, launch: 3.4
   },
   roundkick: {
-    name: 'Косой с разворота!', kind: 'kick', startup: 0.24, active: 0.14, recovery: 0.36,
-    dmg: 16, range: 2.02, height: 'high', kb: 5.4, stun: 0.46, shake: 0.30, lunge: 1.35, launch: 3.6
+    name: 'Косой с разворота!', kind: 'kick', startup: 0.22, active: 0.14, recovery: 0.34,
+    dmg: 16, range: 2.04, height: 'high', hitZone: 'head', blood: 2, crunch: true,
+    kb: 5.4, stun: 0.46, shake: 0.30, lunge: 1.35, launch: 3.8
+  },
+  axekick: {
+    name: 'Топор пяткой сверху!', kind: 'kick', startup: 0.25, active: 0.14, recovery: 0.36,
+    dmg: 17, range: 1.92, height: 'high', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, slam: true,
+    kb: 4.0, stun: 0.50, shake: 0.35, lunge: 1.25
+  },
+  spinkick: {
+    name: 'Пьяная вертушка 360°!', kind: 'kick', startup: 0.23, active: 0.15, recovery: 0.38,
+    dmg: 18, range: 2.12, height: 'high', hitZone: 'head', blood: 3, crunch: true,
+    kb: 6.4, stun: 0.52, shake: 0.36, lunge: 1.55, launch: 4.8
   },
   sweep: {
-    name: 'Подсечка с заносом', kind: 'kick', startup: 0.18, active: 0.14, recovery: 0.32,
-    dmg: 11, range: 1.92, height: 'low', kb: 3.6, stun: 0.44, shake: 0.22, lunge: 0.95
+    name: 'Подсечка с заносом', kind: 'kick', startup: 0.17, active: 0.14, recovery: 0.31,
+    dmg: 11, range: 1.94, height: 'low', hitZone: 'low', blood: 1, crunch: false,
+    kb: 3.4, stun: 0.46, shake: 0.22, lunge: 0.95, launch: 2.9
   },
   airkick: {
-    name: 'Пинок в полёте', kind: 'kick', startup: 0.10, active: 0.25, recovery: 0.16,
-    dmg: 14, range: 1.88, height: 'air', kb: 4.3, stun: 0.40, shake: 0.25, lunge: 1.25
+    name: 'Летящий дропкик!', kind: 'kick', startup: 0.10, active: 0.26, recovery: 0.16,
+    dmg: 15, range: 1.96, height: 'air', hitZone: 'body', blood: 2, crunch: true,
+    kb: 5.8, stun: 0.44, shake: 0.28, lunge: 1.45
   }
 };
 
@@ -1697,6 +1778,72 @@ function playNoise(dur, vol = 0.14, freq = 600, filterType = 'bandpass', delay =
   } catch (e) {}
 }
 
+// Dual-formant human vocal synthesizer (realistic sighs, gasps, grunts, ahhs, and pain groans!)
+function playVocalFormant({ pitch = 135, pitchEnd = 95, dur = 0.22, f1Start = 680, f1End = 520, f2Start = 1220, f2End = 980, breath = 0.10, vol = 0.16, delay = 0, rasp = false }) {
+  if (muted || !actx || !sfxGain) return;
+  try {
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(Math.max(45, pitch), t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(38, pitchEnd), t + dur);
+
+    // Subtle human vocal cord tremor
+    const lfo = actx.createOscillator();
+    const lfoG = actx.createGain();
+    lfo.frequency.value = rasp ? 24 : 9 + Math.random() * 5;
+    lfoG.gain.value = rasp ? 16 : 6;
+    lfo.connect(lfoG).connect(o.frequency);
+
+    const srcNode = rasp && softSatCurve ? (() => {
+      const sh = actx.createWaveShaper();
+      sh.curve = softSatCurve;
+      o.connect(sh);
+      return sh;
+    })() : o;
+
+    const flt1 = actx.createBiquadFilter();
+    flt1.type = 'bandpass'; flt1.Q.value = 4.2;
+    flt1.frequency.setValueAtTime(f1Start, t);
+    flt1.frequency.exponentialRampToValueAtTime(Math.max(120, f1End), t + dur);
+
+    const flt2 = actx.createBiquadFilter();
+    flt2.type = 'bandpass'; flt2.Q.value = 5.0;
+    flt2.frequency.setValueAtTime(f2Start, t);
+    flt2.frequency.exponentialRampToValueAtTime(Math.max(250, f2End), t + dur);
+
+    const g1 = actx.createGain();
+    g1.gain.setValueAtTime(0.001, t);
+    g1.gain.linearRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.2));
+    g1.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+    const g2 = actx.createGain();
+    g2.gain.setValueAtTime(0.001, t);
+    g2.gain.linearRampToValueAtTime(vol * 0.62, t + Math.min(0.03, dur * 0.2));
+    g2.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+    srcNode.connect(flt1).connect(g1).connect(sfxGain);
+    srcNode.connect(flt2).connect(g2).connect(sfxGain);
+    o.start(t); o.stop(t + dur + 0.02);
+    lfo.start(t); lfo.stop(t + dur + 0.02);
+
+    // Human lung exhale / gasp aspiration noise
+    if (breath > 0 && noiseBuf) {
+      const bSrc = actx.createBufferSource();
+      bSrc.buffer = noiseBuf;
+      const bFlt = actx.createBiquadFilter();
+      bFlt.type = 'bandpass'; bFlt.Q.value = 1.6;
+      bFlt.frequency.setValueAtTime((f1Start + f2Start) * 0.65, t);
+      const bG = actx.createGain();
+      bG.gain.setValueAtTime(0.001, t);
+      bG.gain.linearRampToValueAtTime(breath, t + 0.02);
+      bG.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.15);
+      bSrc.connect(bFlt).connect(bG).connect(sfxGain);
+      bSrc.start(t, Math.random() * 0.4, dur * 1.2 + 0.03);
+    }
+  } catch (e) {}
+}
+
 const sfx = {
   uiClick: () => {
     playTone(520, 260, 0.055, 'square', 0.06);
@@ -1705,24 +1852,19 @@ const sfx = {
   charPick: (def) => {
     if (!def) return;
     if (def.id === 'itguy') {
-      // Rapid mechanical keyboard clack!
       playNoise(0.025, 0.10, 3200, 'bandpass', 0.00);
       playNoise(0.025, 0.09, 3600, 'bandpass', 0.045);
       playNoise(0.03,  0.11, 2900, 'bandpass', 0.09);
     } else if (def.id === 'crypto') {
-      // Flashy gold coin / cash register chime!
       playTone(1318, 1318, 0.16, 'sine', 0.11, 0.00);
       playTone(1760, 1760, 0.24, 'triangle', 0.11, 0.07);
     } else if (def.id === 'barista') {
-      // Espresso steam hiss + crisp wooden hyoshigi clack!
       playNoise(0.18, 0.08, 4200, 'highpass', 0.00);
       playTone(940, 880, 0.06, 'triangle', 0.12, 0.08);
     } else if (def.id === 'glamour') {
-      // High-heel clack + bright kiss pop!
       playNoise(0.03, 0.11, 2800, 'bandpass', 0.00);
       playTone(420, 980, 0.08, 'sine', 0.11, 0.06);
     } else {
-      // Bouquet rustle + warm romantic guitar chord strum!
       playNoise(0.12, 0.08, 2400, 'bandpass', 0.00);
       playTone(330, 328, 0.22, 'triangle', 0.08, 0.02);
       playTone(415, 413, 0.22, 'triangle', 0.07, 0.05);
@@ -1731,7 +1873,6 @@ const sfx = {
     sfx.yell(def.voicePitch, true);
   },
   fightStart: () => {
-    // Dramatic heavy gong + power-chord slam on "В БОЙ!"
     playTone(110, 55, 0.45, 'sawtooth', 0.20, 0.00);
     playTone(165, 82, 0.42, 'sawtooth', 0.14, 0.00);
     playNoise(0.22, 0.22, 950, 'bandpass', 0.00);
@@ -1740,24 +1881,39 @@ const sfx = {
   },
   step: (charId) => {
     if (charId === 'glamour') {
-      // Crisp stiletto heel click on stone tiles!
       playNoise(0.025, 0.065, 3400, 'bandpass');
       playTone(1450, 900, 0.022, 'triangle', 0.04);
     } else {
       playNoise(0.04, 0.045, 420, 'lowpass');
     }
   },
-  land: () => {
-    playTone(95, 38, 0.11, 'sine', 0.12);
-    playNoise(0.08, 0.09, 280, 'lowpass');
+  land: (pitch = 135, heavy = false) => {
+    playTone(heavy ? 105 : 92, 34, heavy ? 0.16 : 0.11, 'sine', heavy ? 0.17 : 0.12);
+    playNoise(heavy ? 0.12 : 0.08, heavy ? 0.13 : 0.09, 300, 'lowpass');
+    // Subtle human landing exhale / grunt ("ххф!")
+    playVocalFormant({
+      pitch: pitch * 0.88, pitchEnd: pitch * 0.68,
+      dur: heavy ? 0.16 : 0.10,
+      f1Start: 430, f1End: 340, f2Start: 920, f2End: 740,
+      breath: heavy ? 0.12 : 0.075, vol: heavy ? 0.11 : 0.07
+    });
+  },
+  bodyThud: (pitch = 135) => {
+    // Heavy body slamming onto Tbilisi stone tiles on knockdown/KO!
+    playTone(85, 24, 0.24, 'sine', 0.25);
+    playNoise(0.18, 0.22, 260, 'lowpass');
+    playNoise(0.09, 0.14, 1400, 'bandpass', 0.01);
+    playVocalFormant({
+      pitch: pitch * 0.78, pitchEnd: pitch * 0.54,
+      dur: 0.26, f1Start: 480, f1End: 340, f2Start: 940, f2End: 680,
+      breath: 0.14, vol: 0.13, rasp: true
+    });
   },
   whoosh: (kick = false, charId = '') => {
     if (charId === 'romantic' && !kick) {
-      // Leafy flower bouquet whip!
       playNoise(0.14, 0.12, 2200, 'bandpass');
       playTone(260, 140, 0.09, 'triangle', 0.06);
     } else if (charId === 'glamour' && !kick) {
-      // Snappy handbag swing!
       playNoise(0.13, 0.13, 1250, 'bandpass');
       playTone(320, 150, 0.10, 'triangle', 0.07);
     } else {
@@ -1765,26 +1921,91 @@ const sfx = {
       playTone(kick ? 180 : 260, kick ? 75 : 120, kick ? 0.13 : 0.08, 'sine', 0.06);
     }
   },
-  hit: (heavy, charId = '') => {
-    // Multi-layered meaty bar-brawl impact: sub thump + slap crack + crunch
+  attackEffort: (pitch = 135, heavy = false) => {
+    // Short sharp human exertion breath on strong swings ("ХЫА!" / "ХА!")
+    playVocalFormant({
+      pitch: pitch * (heavy ? 1.18 : 1.05),
+      pitchEnd: pitch * (heavy ? 0.85 : 0.92),
+      dur: heavy ? 0.16 : 0.10,
+      f1Start: 760, f1End: 560, f2Start: 1380, f2End: 1080,
+      breath: heavy ? 0.11 : 0.07, vol: heavy ? 0.12 : 0.075
+    });
+  },
+  boneCrunch: (severe = false) => {
+    // Visceral multi-snap bone / cartilage crunch + wet impact crack!
+    const snaps = severe ? [0.00, 0.017, 0.036, 0.062] : [0.00, 0.020, 0.044];
+    const freqs = [1850, 3100, 2400, 4150];
+    snaps.forEach((d, idx) => {
+      playNoise(0.026, (severe ? 0.24 : 0.17) * (1 - idx * 0.12), freqs[idx % freqs.length], 'bandpass', d);
+      playTone(freqs[idx % freqs.length] * 0.42, 160, 0.03, 'sawtooth', severe ? 0.11 : 0.075, d);
+    });
+    // Wet fleshy crunch body underneath
+    playNoise(0.09, severe ? 0.22 : 0.15, 680, 'bandpass', 0.012);
+  },
+  painGrunt: (pitch = 135, heavy = false, zone = 'head', isKO = false) => {
+    // Realistic human reactions to physical injury: sharp "АХ!/ОЙ!", wind-knocked "УФФ!", or deep painful groan "АААГХ!"
+    if (isKO) {
+      playVocalFormant({
+        pitch: pitch * 1.12, pitchEnd: pitch * 0.56, dur: 0.58,
+        f1Start: 740, f1End: 380, f2Start: 1280, f2End: 740,
+        breath: 0.16, vol: 0.20, delay: 0.04, rasp: true
+      });
+      return;
+    }
+    if (zone === 'body') {
+      // Wind knocked out of lungs: "УУФФ! / КХ!"
+      playVocalFormant({
+        pitch: pitch * 0.92, pitchEnd: pitch * 0.62, dur: heavy ? 0.30 : 0.19,
+        f1Start: 440, f1End: 310, f2Start: 880, f2End: 620,
+        breath: heavy ? 0.18 : 0.13, vol: heavy ? 0.17 : 0.12, delay: 0.025, rasp: heavy
+      });
+    } else if (heavy) {
+      // Severe head/bone trauma: sharp gasp + groaning "АААХ! / ОХ!"
+      playVocalFormant({
+        pitch: pitch * (1.28 + Math.random() * 0.14), pitchEnd: pitch * 0.70,
+        dur: 0.32 + Math.random() * 0.08,
+        f1Start: 820, f1End: 480, f2Start: 1420, f2End: 940,
+        breath: 0.14, vol: 0.19, delay: 0.02, rasp: true
+      });
+    } else {
+      // Quick sharp "АХ! / ОЙ!" wince
+      const variant = Math.random();
+      playVocalFormant({
+        pitch: pitch * (variant < 0.5 ? 1.24 : 1.08),
+        pitchEnd: pitch * (variant < 0.5 ? 0.86 : 0.78),
+        dur: 0.15 + Math.random() * 0.06,
+        f1Start: variant < 0.5 ? 780 : 620, f1End: 480,
+        f2Start: variant < 0.5 ? 1360 : 1120, f2End: 880,
+        breath: 0.11, vol: 0.14, delay: 0.02
+      });
+    }
+  },
+  hit: (heavy, charId = '', crunch = false) => {
     playNoise(heavy ? 0.19 : 0.10, heavy ? 0.30 : 0.19, heavy ? 420 : 760, 'bandpass');
     playNoise(heavy ? 0.09 : 0.05, heavy ? 0.22 : 0.14, 2400, 'highpass');
     playTone(heavy ? 138 : 195, 34, heavy ? 0.25 : 0.13, 'sawtooth', heavy ? 0.22 : 0.14);
     playTone(heavy ? 90 : 120, 30, heavy ? 0.22 : 0.11, 'sine', heavy ? 0.24 : 0.15);
-    if (charId === 'glamour') playTone(680, 320, 0.07, 'square', 0.07); // handbag clasp smack
-    else if (charId === 'romantic') playNoise(0.11, 0.12, 3100, 'bandpass', 0.02); // petals burst
+    if (crunch) sfx.boneCrunch(heavy);
+    if (charId === 'glamour') playTone(680, 320, 0.07, 'square', 0.07);
+    else if (charId === 'romantic') playNoise(0.11, 0.12, 3100, 'bandpass', 0.02);
+    else if (charId === 'crypto') playTone(1580, 1180, 0.08, 'triangle', 0.06); // gold chain jingle on hit!
   },
-  block: () => {
-    playTone(480, 210, 0.08, 'square', 0.09);
+  block: (guardBreak = false) => {
+    playTone(guardBreak ? 310 : 480, guardBreak ? 95 : 210, guardBreak ? 0.18 : 0.08, 'square', guardBreak ? 0.14 : 0.09);
     playTone(150, 75, 0.07, 'triangle', 0.10);
-    playNoise(0.06, 0.10, 1750, 'bandpass');
+    playNoise(guardBreak ? 0.14 : 0.06, guardBreak ? 0.18 : 0.10, 1750, 'bandpass');
   },
-  jump: () => {
-    playTone(170, 390, 0.12, 'sine', 0.09);
-    playNoise(0.06, 0.05, 800, 'bandpass');
+  jump: (pitch = 135) => {
+    // Dynamic springy takeoff whoosh + human exertion breath ("ХП! / УП!")
+    playTone(155, 360, 0.13, 'sine', 0.08);
+    playNoise(0.08, 0.07, 680, 'bandpass');
+    playVocalFormant({
+      pitch: pitch * 0.96, pitchEnd: pitch * 1.24,
+      dur: 0.10, f1Start: 500, f1End: 660, f2Start: 1020, f2End: 1260,
+      breath: 0.09, vol: 0.09
+    });
   },
   courage: () => {
-    // Rising tipsy battle-aura chime!
     playTone(220, 440, 0.28, 'triangle', 0.10, 0.04);
     playTone(330, 660, 0.30, 'sine', 0.09, 0.09);
   },
@@ -1850,18 +2071,18 @@ const sfx = {
       }
     } catch (e) {}
   },
-  ko: () => {
-    // Slow-mo bass drop + glass bottle clink + triple boxing bell!
+  ko: (pitch = 135) => {
+    sfx.boneCrunch(true);
+    sfx.painGrunt(pitch, true, 'head', true);
     playNoise(0.32, 0.30, 320, 'bandpass', 0.00);
     playTone(155, 26, 0.65, 'sawtooth', 0.22, 0.00);
     playTone(95, 24, 0.72, 'sine', 0.26, 0.00);
-    playTone(2480, 2120, 0.16, 'sine', 0.07, 0.05); // bar bottle clink
+    playTone(2480, 2120, 0.16, 'sine', 0.07, 0.05);
     playTone(720, 708, 0.45, 'sine', 0.14, 0.14);
     playTone(720, 708, 0.45, 'sine', 0.14, 0.34);
     playTone(720, 702, 0.65, 'sine', 0.15, 0.54);
   },
   victory: () => {
-    // Triumphant bar-hero brass fanfare
     const notes = [[262, 0.00], [330, 0.11], [392, 0.22], [523, 0.34]];
     for (const [f, d] of notes) {
       playTone(f, f * 1.005, 0.32, 'sawtooth', 0.09, d);
@@ -1869,7 +2090,6 @@ const sfx = {
     }
   },
   defeat: () => {
-    // Hilarious drunken wobbling sad trombone!
     playTone(294, 277, 0.26, 'sawtooth', 0.11, 0.00);
     playTone(277, 262, 0.26, 'sawtooth', 0.11, 0.28);
     playTone(262, 247, 0.26, 'sawtooth', 0.11, 0.56);
@@ -2981,35 +3201,281 @@ function makeFighterMesh(def) {
   return root;
 }
 
-// ---------- Impact Sparks & Flower Petals ----------
+// ---------- Detailed Visceral FX: Blood Sprays, Floor Blood Decals, Bone Shards, Shockwaves, Dust & Crunch Popups ----------
 const fxGroup = new THREE.Group();
 scene.add(fxGroup);
-let sparks = [];
+const decalGroup = new THREE.Group();
+scene.add(decalGroup);
 
-function spawnHitSparks(x, y, z, blocked, heavy, floral = false) {
-  const count = heavy ? 13 : 8;
-  const cols = blocked
-    ? [0x8be4ff, 0xe8faff, 0x4fb8e8]
-    : floral
-      ? [0xff5c8a, 0xffd23f, 0xe6293d, 0xffffff, 0x52c466]
-      : [0xffe46b, 0xff9d2e, 0xff5136, 0xffffff];
+let particles = []; // blood droplets, bone shards, teeth, petals, dust puffs, sparks
+let shockwaves = []; // expanding impact rings & slashes
+let bloodDecals = []; // persistent blood splatters on Tbilisi stone tiles
+
+function makeBloodSplatterTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  // Irregular dark crimson central puddle
+  const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 92);
+  grad.addColorStop(0, 'rgba(95, 4, 10, 0.94)');
+  grad.addColorStop(0.55, 'rgba(148, 10, 18, 0.86)');
+  grad.addColorStop(1, 'rgba(120, 6, 12, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const r = 48 + Math.sin(i * 3.1) * 14 + Math.cos(i * 5.7) * 11;
+    const px = 128 + Math.cos(a) * r;
+    const py = 128 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Organic splatter streaks & peripheral droplets
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2 + (hash(i, 7) % 10) * 0.04;
+    const dist = 54 + (hash(i, 13) % 58);
+    const rx = 5 + (hash(i, 19) % 12);
+    const ry = 3 + (hash(i, 29) % 7);
+    ctx.save();
+    ctx.translate(128 + Math.cos(a) * dist, 128 + Math.sin(a) * dist);
+    ctx.rotate(a);
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(92, 4, 10, 0.88)' : 'rgba(156, 12, 20, 0.82)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const BLOOD_TEX = makeBloodSplatterTexture();
+const BLOOD_DROP_GEO = new THREE.ConeGeometry(0.055, 0.19, 6);
+BLOOD_DROP_GEO.rotateX(Math.PI / 2);
+const BONE_SHARD_GEO = new THREE.BoxGeometry(0.05, 0.11, 0.04);
+const PETAL_GEO = new THREE.PlaneGeometry(0.14, 0.09);
+const RING_GEO = new THREE.RingGeometry(0.24, 0.36, 20);
+const SLASH_GEO = new THREE.PlaneGeometry(0.85, 0.11);
+
+const BLOOD_MATS = [
+  stdMat(0x9b0812, { rough: 0.18, metal: 0.06 }),
+  stdMat(0xc91420, { rough: 0.16, metal: 0.05 }),
+  stdMat(0x6b040a, { rough: 0.22, metal: 0.04 })
+];
+const BONE_MAT = stdMat(0xf5eedb, { rough: 0.42, metal: 0.04 });
+const DUST_MAT = new THREE.MeshLambertMaterial({ color: 0xc8c3b8, transparent: true, opacity: 0.55, depthWrite: false });
+
+function spawnBloodDecal(x, z, scale = 0.65) {
+  const mat = new THREE.MeshStandardMaterial({
+    map: BLOOD_TEX,
+    transparent: true,
+    opacity: 0.88,
+    roughness: 0.18,
+    metalness: 0.08,
+    depthWrite: false
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(scale, scale * (0.78 + Math.random() * 0.45)), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.rotation.z = Math.random() * Math.PI * 2;
+  m.position.set(
+    THREE.MathUtils.clamp(x, STAGE_MIN_X - 0.5, STAGE_MAX_X + 0.5),
+    0.012 + (bloodDecals.length % 25) * 0.0004,
+    THREE.MathUtils.clamp(z, -1.75, 1.85)
+  );
+  decalGroup.add(m);
+  bloodDecals.push(m);
+  if (bloodDecals.length > 42) {
+    const old = bloodDecals.shift();
+    decalGroup.remove(old);
+    old.geometry.dispose();
+    old.material.dispose();
+  }
+}
+
+function clearBloodDecals() {
+  for (const d of bloodDecals) {
+    decalGroup.remove(d);
+    d.geometry.dispose();
+    d.material.dispose();
+  }
+  bloodDecals = [];
+}
+
+const _popVec = new THREE.Vector3();
+function spawnHitPopup(x, y, text, cls = '') {
+  const host = $('fxPopups');
+  if (!host) return;
+  _popVec.set(x, y, 0.2).project(camera);
+  const sx = (_popVec.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-_popVec.y * 0.5 + 0.5) * window.innerHeight;
+  const el = document.createElement('div');
+  el.className = 'hit-popup' + (cls ? ' ' + cls : '');
+  el.textContent = text;
+  el.style.left = `${THREE.MathUtils.clamp(sx + (Math.random() - 0.5) * 34, 70, window.innerWidth - 70).toFixed(1)}px`;
+  el.style.top = `${THREE.MathUtils.clamp(sy - 12 + (Math.random() - 0.5) * 20, 95, window.innerHeight - 90).toFixed(1)}px`;
+  el.style.setProperty('--rot', `${(-12 + Math.random() * 24).toFixed(1)}deg`);
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 940);
+}
+
+function spawnDustPuff(x, z, count = 5, spread = 1.6) {
   for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(DODEC, lambert(cols[i % cols.length], { emissive: cols[i % cols.length], emissiveIntensity: floral ? 0.45 : 0.8 }));
-    const sc = (heavy ? 0.18 : 0.13) + Math.random() * 0.08;
-    m.scale.set(sc, floral ? sc * 0.45 : sc, sc);
-    m.position.set(x, y, z);
+    const m = new THREE.Mesh(DODEC, DUST_MAT);
+    const sc = 0.14 + Math.random() * 0.12;
+    m.scale.set(sc * 1.3, sc * 0.65, sc * 1.3);
+    m.position.set(x + (Math.random() - 0.5) * 0.35, 0.06, z + (Math.random() - 0.5) * 0.3);
     fxGroup.add(m);
     const a = Math.random() * Math.PI * 2;
-    const b = (Math.random() - 0.35) * Math.PI;
-    const sp = (heavy ? 5.5 : 3.6) + Math.random() * 3.5;
-    sparks.push({
-      mesh: m,
-      vx: Math.cos(a) * Math.cos(b) * sp,
-      vy: Math.sin(b) * sp + 1.2,
-      vz: Math.sin(a) * Math.cos(b) * sp,
-      t: heavy ? 0.42 : 0.28,
-      maxT: heavy ? 0.42 : 0.28
+    const sp = (0.6 + Math.random() * 1.1) * spread;
+    particles.push({
+      kind: 'dust', mesh: m,
+      vx: Math.cos(a) * sp, vy: 0.45 + Math.random() * 0.75, vz: Math.sin(a) * sp * 0.6,
+      grav: 1.2, t: 0.38 + Math.random() * 0.14, maxT: 0.52, baseScale: sc
     });
+  }
+}
+
+const CRUNCH_WORDS = ['ХРУСТ!', 'КРЯК!', 'ТРЕСК!', 'КОСТЬ!', 'ЩЕЛК!', 'ЧЕЛЮСТЬ!'];
+const IMPACT_WORDS = ['ШМЯК!', 'БАМ!', 'ХЛОП!', 'БАХ!', 'ТЫЩ!'];
+const PAIN_WORDS_HEAD = ['АЙ, НОС!', 'АААХ!', 'ЗУБ!', 'ОЙ БЛ...', 'В ГЛАЗ!'];
+const PAIN_WORDS_BODY = ['УУФФ!', 'ПЕЧЕНЬ!', 'РЕБРО!', 'ВОЗДУХ!', 'КХХХ!'];
+
+function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak = false, heavy = false, crunch = false, bloodLevel = 1, floral = false, gold = false, ko = false, zone = 'head' }) {
+  // 1. Impact Shockwave Ring + Sharp Directional Slash Flare (replaces old circle dots!)
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: blocked ? (guardBreak ? 0xff9438 : 0x7ae6ff) : (crunch || heavy ? 0xff2b38 : 0xffcf5c),
+    transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false
+  });
+  const ring = new THREE.Mesh(RING_GEO, ringMat);
+  ring.position.set(x, y, z + 0.12);
+  ring.rotation.y = (Math.random() - 0.5) * 0.5;
+  fxGroup.add(ring);
+  shockwaves.push({ mesh: ring, t: heavy || ko ? 0.24 : 0.17, maxT: heavy || ko ? 0.24 : 0.17, maxScale: ko ? 3.8 : (heavy ? 2.4 : 1.55) });
+
+  // Crossed comic impact slash streaks
+  const slashCount = heavy || ko ? 3 : 2;
+  for (let i = 0; i < slashCount; i++) {
+    const sm = new THREE.MeshBasicMaterial({
+      color: blocked ? 0xb8f3ff : (i === 0 ? 0xffffff : 0xff4636),
+      transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false
+    });
+    const sl = new THREE.Mesh(SLASH_GEO, sm);
+    sl.position.set(x, y, z + 0.14);
+    sl.rotation.z = (i * 0.95) + (Math.random() - 0.5) * 0.6;
+    fxGroup.add(sl);
+    shockwaves.push({ mesh: sl, t: 0.13, maxT: 0.13, maxScale: heavy ? 2.2 : 1.35 });
+  }
+
+  if (blocked) {
+    // Crisp metallic blue guard sparks (stretched linear shards)
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(BONE_SHARD_GEO, lambert(guardBreak ? 0xff9e44 : 0x8be4ff, { emissive: guardBreak ? 0xff6224 : 0x52c8ff, emissiveIntensity: 0.9 }));
+      m.position.set(x, y, z);
+      fxGroup.add(m);
+      const a = Math.random() * Math.PI * 2;
+      const sp = 3.4 + Math.random() * 3.8;
+      particles.push({
+        kind: 'spark', mesh: m,
+        vx: dir * (1.2 + Math.random() * 2.5) + Math.cos(a) * sp * 0.5,
+        vy: 1.5 + Math.random() * 3.2,
+        vz: (Math.random() - 0.5) * 3.5,
+        grav: 15, t: 0.28, maxT: 0.28, baseScale: 1.0
+      });
+    }
+    spawnHitPopup(x, y + 0.28, guardBreak ? 'ПРОБИЛ БЛОК!' : 'БЛОК!', guardBreak ? 'crunch' : 'block');
+    return;
+  }
+
+  // 2. Arterial Blood Spray & Droplets flying along strike vector + staining the tiles!
+  const bloodCount = ko ? 26 : Math.min(20, 6 + bloodLevel * 4 + (heavy ? 5 : 0));
+  for (let i = 0; i < bloodCount; i++) {
+    const m = new THREE.Mesh(BLOOD_DROP_GEO, BLOOD_MATS[i % BLOOD_MATS.length]);
+    const sc = (heavy || ko ? 0.95 : 0.72) + Math.random() * 0.95;
+    m.scale.set(sc * 0.75, sc * 0.75, sc * 1.45);
+    m.position.set(x + (Math.random() - 0.5) * 0.16, y + (Math.random() - 0.5) * 0.16, z);
+    fxGroup.add(m);
+    const speed = (heavy || ko ? 4.4 : 2.8) + Math.random() * 4.5;
+    const spreadY = -0.3 + Math.random() * 4.4;
+    particles.push({
+      kind: 'blood', mesh: m,
+      vx: dir * speed * (0.45 + Math.random() * 0.85) + (Math.random() - 0.5) * 2.2,
+      vy: spreadY + (ko ? 1.8 : 0),
+      vz: (Math.random() - 0.5) * 3.6,
+      grav: 21, t: 0.75 + Math.random() * 0.35, maxT: 1.1, baseScale: sc,
+      canStain: i % 2 === 0 || ko
+    });
+  }
+
+  // Immediate big blood stain under target on severe / KO hits
+  if (heavy || ko || bloodLevel >= 3) {
+    spawnBloodDecal(x + dir * (0.35 + Math.random() * 0.45), (Math.random() - 0.5) * 0.55, ko ? 1.25 : (heavy ? 0.85 : 0.58));
+  }
+
+  // 3. Bouncing Bone Shards & Knocked-Out Tooth on crunch / heavy / KO hits!
+  if (crunch || heavy || ko) {
+    const boneCount = ko ? 6 : (heavy ? 4 : 2);
+    for (let i = 0; i < boneCount; i++) {
+      const m = new THREE.Mesh(BONE_SHARD_GEO, BONE_MAT);
+      const sc = 0.85 + Math.random() * 0.75;
+      m.scale.set(sc, sc * (i === 0 ? 1.35 : 0.9), sc);
+      m.position.set(x, y, z + 0.08);
+      fxGroup.add(m);
+      particles.push({
+        kind: 'bone', mesh: m,
+        vx: dir * (2.6 + Math.random() * 3.6) + (Math.random() - 0.5) * 1.8,
+        vy: 3.4 + Math.random() * 3.4,
+        vz: (Math.random() - 0.5) * 3.0,
+        grav: 22, t: 0.95 + Math.random() * 0.35, maxT: 1.3, baseScale: sc, bounces: 0
+      });
+    }
+  }
+
+  // 4. Character signature debris: Flower petals (Прошмандовец) or Gold glint (Криптан)
+  if (floral) {
+    const pCols = [0xff5c8a, 0xffd23f, 0xe6293d, 0xffffff, 0x52c466];
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Mesh(PETAL_GEO, new THREE.MeshLambertMaterial({ color: pCols[i % pCols.length], side: THREE.DoubleSide }));
+      m.position.set(x, y, z);
+      fxGroup.add(m);
+      particles.push({
+        kind: 'petal', mesh: m,
+        vx: dir * (1.8 + Math.random() * 2.8) + (Math.random() - 0.5) * 2.4,
+        vy: 1.6 + Math.random() * 2.8,
+        vz: (Math.random() - 0.5) * 3.2,
+        grav: 4.5, t: 0.85 + Math.random() * 0.35, maxT: 1.2, baseScale: 1.0
+      });
+    }
+  } else if (gold) {
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(CYL16, stdMat(0xffd24c, { rough: 0.25, metal: 0.42, emissive: 0xc28a12, emissiveIntensity: 0.55 }));
+      m.scale.set(0.11, 0.025, 0.11);
+      m.position.set(x, y, z);
+      fxGroup.add(m);
+      particles.push({
+        kind: 'bone', mesh: m,
+        vx: dir * (2.2 + Math.random() * 3.0) + (Math.random() - 0.5) * 2.0,
+        vy: 3.0 + Math.random() * 3.0,
+        vz: (Math.random() - 0.5) * 2.8,
+        grav: 20, t: 0.85, maxT: 0.85, baseScale: 1.0, bounces: 0
+      });
+    }
+  }
+
+  // 5. Comic Floating Crunch / Impact Popup Text
+  if (ko) {
+    spawnHitPopup(x, y + 0.35, 'ХРУСТ!! КО!!', 'crunch');
+  } else if (crunch || heavy) {
+    const w = (zone === 'head' && Math.random() < 0.28)
+      ? 'ЗУБ!!'
+      : CRUNCH_WORDS[Math.floor(Math.random() * CRUNCH_WORDS.length)];
+    spawnHitPopup(x, y + 0.28, w, 'crunch');
+  } else {
+    spawnHitPopup(x, y + 0.22, IMPACT_WORDS[Math.floor(Math.random() * IMPACT_WORDS.length)], '');
   }
 }
 
@@ -3026,7 +3492,8 @@ function createFighter(id, startX, facing, charId) {
     move: null, moveT: 0, moveHit: false,
     handCombo: 0, kickCombo: 0, comboWindow: 0, queuedAction: null,
     yellT: 0, yellCooldown: 0, speechT: 0, speechText: '', courageT: 0,
-    stunT: 0, comboTaken: 0, comboDisplayT: 0,
+    stunT: 0, hitZone: 'head', comboTaken: 0, comboDisplayT: 0,
+    jumpPrepT: 0, jumpDir: 0, landT: 0, airSpin: 0, koBounced: false,
     walkAnim: 0, swaySeed: id === 1 ? 0 : 2.3,
     leanVel: 0, leanAngle: 0, tieAngle: 0, tieVel: 0,
     stateLabel: '', labelT: 0
@@ -3088,6 +3555,7 @@ function setFighterTag(f, text, dur = 1.0) {
 
 function resetRound(fullMatch = false) {
   if (fullMatch) { roundNum = 1; p1.wins = 0; p2.wins = 0; }
+  clearBloodDecals();
   for (const [f, sx, face] of [[p1, -2.2, 1], [p2, 2.2, -1]]) {
     f.x = sx; f.y = 0; f.vx = 0; f.vy = 0; f.prevVx = 0; f.facing = face;
     f.maxHp = f.def.maxHp; f.hp = f.def.maxHp;
@@ -3095,7 +3563,8 @@ function resetRound(fullMatch = false) {
     f.state = 'idle'; f.move = null; f.moveT = 0; f.moveHit = false;
     f.handCombo = 0; f.kickCombo = 0; f.comboWindow = 0; f.queuedAction = null;
     f.yellT = 0; f.yellCooldown = 0; f.speechT = 0; f.speechText = ''; f.courageT = 0;
-    f.stunT = 0; f.comboTaken = 0; f.comboDisplayT = 0;
+    f.stunT = 0; f.hitZone = 'head'; f.comboTaken = 0; f.comboDisplayT = 0;
+    f.jumpPrepT = 0; f.jumpDir = 0; f.landT = 0; f.airSpin = 0; f.koBounced = false;
     f.leanAngle = 0; f.leanVel = 0; f.tieAngle = 0; f.tieVel = 0;
     f.stateLabel = ''; f.labelT = 0;
     f.mesh.userData.stars.visible = false;
@@ -3117,7 +3586,7 @@ function startYell(f, opp) {
   f.state = 'yell';
   f.yellT = 0.68;
   f.yellCooldown = 2.0;
-  f.courageT = 4.2; // +25% damage on next landed hit!
+  f.courageT = 4.2;
   const pool = (f.def && f.def.yells && f.def.yells.length) ? f.def.yells : DRUNK_YELLS;
   f.speechText = pool[Math.floor(Math.random() * pool.length)];
   f.speechT = 2.2;
@@ -3127,7 +3596,6 @@ function startYell(f, opp) {
   sfx.yell(f.def ? f.def.voicePitch : 135);
   sfx.courage();
 
-  // Loud drunken roar right in opponent's face startles them slightly!
   const dist = Math.abs(f.x - opp.x);
   if (dist < 2.1 && opp.state !== 'ko' && opp.state !== 'attack') {
     opp.vx = f.facing * 2.4;
@@ -3135,28 +3603,44 @@ function startYell(f, opp) {
   }
 }
 
-function startAttack(f, kind, downHeld) {
+function startAttack(f, opp, kind, ctrl) {
   if (f.state === 'hit' || f.state === 'ko' || f.state === 'yell') return;
   if (f.state === 'attack') {
-    if (f.grounded && f.moveT > MOVES[f.move].startup * 0.75) {
+    if (f.grounded && f.moveT > MOVES[f.move].startup * 0.72) {
       f.queuedAction = kind;
     }
     return;
   }
+
+  f.jumpPrepT = 0;
+  const dist = Math.abs(f.x - opp.x);
+  const moveX = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+  const fwdHeld = moveX !== 0 && Math.sign(moveX) === f.facing;
+  const backHeld = moveX !== 0 && Math.sign(moveX) === -f.facing;
+  const downHeld = !!ctrl.down;
 
   let moveKey = 'jab';
   if (kind === 'hand') {
     f.kickCombo = 0;
     if (!f.grounded) moveKey = 'airpunch';
     else if (downHeld || f.crouching) moveKey = 'lowpunch';
-    else if (f.comboWindow > 0 && f.handCombo === 1) { moveKey = 'hook'; f.handCombo = 2; }
-    else if (f.comboWindow > 0 && f.handCombo === 2) { moveKey = 'haymaker'; f.handCombo = 0; }
+    else if (fwdHeld && dist < 1.38) { moveKey = 'headbutt'; f.handCombo = 0; }
+    else if (fwdHeld) { moveKey = 'uppercut'; f.handCombo = 0; }
+    else if (backHeld) { moveKey = 'haymaker'; f.handCombo = 0; }
+    else if (dist < 1.24 && f.handCombo === 0) { moveKey = 'elbow'; f.handCombo = 1; }
+    else if (f.comboWindow > 0 && f.handCombo === 1) { moveKey = 'backfist'; f.handCombo = 2; }
+    else if (f.comboWindow > 0 && f.handCombo === 2) { moveKey = 'uppercut'; f.handCombo = 3; }
+    else if (f.comboWindow > 0 && f.handCombo === 3) { moveKey = 'haymaker'; f.handCombo = 0; }
     else { moveKey = 'jab'; f.handCombo = 1; }
   } else {
     f.handCombo = 0;
     if (!f.grounded) moveKey = 'airkick';
     else if (downHeld || f.crouching) moveKey = 'sweep';
-    else if (f.comboWindow > 0 && f.kickCombo === 1) { moveKey = 'roundkick'; f.kickCombo = 0; }
+    else if (fwdHeld) { moveKey = 'axekick'; f.kickCombo = 0; }
+    else if (backHeld) { moveKey = 'spinkick'; f.kickCombo = 0; }
+    else if (dist < 1.28 && f.kickCombo === 0) { moveKey = 'knee'; f.kickCombo = 1; }
+    else if (f.comboWindow > 0 && f.kickCombo === 1) { moveKey = 'roundkick'; f.kickCombo = 2; }
+    else if (f.comboWindow > 0 && f.kickCombo === 2) { moveKey = 'axekick'; f.kickCombo = 0; }
     else { moveKey = 'frontkick'; f.kickCombo = 1; }
   }
 
@@ -3165,94 +3649,134 @@ function startAttack(f, kind, downHeld) {
   f.moveT = 0;
   f.moveHit = false;
   f.queuedAction = null;
-  f.comboWindow = 0.62;
+  f.comboWindow = 0.68;
   const mv = MOVES[moveKey];
   if (f.grounded) f.vx = f.facing * mv.lunge * 2.15 * f.def.speedMult;
+  else if (moveKey === 'airkick') f.vx = f.facing * 4.4 * f.def.speedMult;
   f.leanVel += (kind === 'kick' ? -3.4 : 2.8);
   f.tieVel += (Math.random() - 0.5) * 8 + 4.5;
   sfx.whoosh(kind === 'kick', f.def ? f.def.id : '');
+  if (mv.dmg >= 14 || mv.guardBreak) sfx.attackEffort(f.def.voicePitch, mv.dmg >= 16);
+}
+
+function getMoveLabel(atk, mv) {
+  if (atk.def.id === 'glamour' && (atk.move === 'backfist' || atk.move === 'haymaker')) return 'ХЛЁСТ СУМОЧКОЙ!';
+  if (atk.def.id === 'romantic' && (atk.move === 'backfist' || atk.move === 'haymaker')) return 'БУКЕТОМ ПО ЩАМ!';
+  return mv.name.toUpperCase();
 }
 
 function resolveHit(atk, def, moveKey) {
   const mv = MOVES[moveKey];
   const dist = Math.abs(atk.x - def.x);
   if (dist > mv.range * atk.def.rangeMult) return;
-  if (mv.height === 'high' && def.crouching && def.grounded) {
+  if (mv.height === 'high' && !mv.guardBreak && def.crouching && def.grounded) {
     setFighterTag(def, 'УКЛОНИЛСЯ!', 0.7);
     return;
   }
   if (mv.height === 'low' && !def.grounded && def.y > 0.35) return;
-  if (mv.height === 'air' && def.y > atk.y + 1.1) return;
+  if (mv.height === 'air' && def.y > atk.y + 1.15) return;
 
   atk.moveHit = true;
 
-  const blocked = def.blocking && def.state !== 'attack' && def.state !== 'hit' && def.state !== 'yell' && (
+  const isBlocking = def.blocking && def.state !== 'attack' && def.state !== 'hit' && def.state !== 'yell' && (
     (mv.height === 'low' && def.crouching) ||
     (mv.height !== 'low' && !def.crouching)
   );
+  const blocked = isBlocking && !mv.guardBreak;
 
-  const hitX = (atk.x + def.x) * 0.5 + atk.facing * 0.15;
-  const hitY = mv.height === 'low' ? 0.35 : (def.crouching ? 0.85 : 1.38 * def.def.scaleY) + def.y * 0.6;
+  const hitX = (atk.x + def.x) * 0.5 + atk.facing * 0.16;
+  const zoneY = mv.hitZone === 'low' ? 0.35 : (mv.hitZone === 'body' ? 1.05 : 1.48);
+  const hitY = (def.crouching ? zoneY * 0.65 : zoneY * def.def.scaleY) + def.y * 0.65;
   const boosted = atk.courageT > 0;
   const baseDmg = mv.dmg * atk.def.dmgMult;
   const dmg = Math.max(1, Math.round(boosted ? baseDmg * 1.25 : baseDmg));
-  const heavy = dmg >= 14;
+  const heavy = dmg >= 14 || boosted;
+  const crunch = !!mv.crunch || boosted;
   const floral = atk.def.id === 'romantic' && mv.kind === 'hand';
+  const gold = atk.def.id === 'crypto' && heavy;
 
   if (blocked) {
     const chip = Math.max(1, Math.round(dmg * 0.22));
     def.hp = Math.max(1, def.hp - chip);
     def.vx = atk.facing * mv.kb * 0.65;
     def.stunT = 0.16;
-    spawnHitSparks(hitX, hitY, 0.2, true, false, false);
+    spawnHitEffects({ x: hitX, y: hitY, dir: atk.facing, blocked: true });
     setFighterTag(def, 'БЛОК!', 0.6);
-    sfx.block();
+    sfx.block(false);
     hitstopT = 0.04;
     shakeAmt = Math.max(shakeAmt, 0.08);
     shakeT = Math.max(shakeT, 0.10);
     return;
   }
 
+  if (isBlocking && mv.guardBreak) {
+    sfx.block(true);
+    spawnHitEffects({ x: hitX, y: hitY + 0.1, dir: atk.facing, blocked: true, guardBreak: true });
+  }
+
   if (boosted) atk.courageT = 0;
 
   def.hp = Math.max(0, def.hp - dmg);
   def.vx = atk.facing * mv.kb;
-  def.leanVel -= 7.5;
-  def.tieVel += 11;
-  if (mv.launch && def.grounded) { def.vy = mv.launch; def.grounded = false; }
+  def.hitZone = mv.hitZone || 'head';
+  def.leanVel -= (mv.hitZone === 'body' ? -8.5 : 8.2);
+  def.tieVel += 12;
+  if (mv.launch) {
+    def.vy = Math.max(def.vy, mv.launch);
+    def.grounded = false;
+    def.airSpin = (mv.launch >= 4.5 ? 1 : 0.45) * -atk.facing;
+  } else if (mv.slam && !def.grounded) {
+    def.vy = -8.5;
+  }
   def.move = null;
   def.queuedAction = null;
   def.handCombo = 0;
   def.kickCombo = 0;
+  def.jumpPrepT = 0;
 
   if (def.state === 'hit') def.comboTaken++;
   else def.comboTaken = 1;
   def.comboDisplayT = 1.15;
 
-  spawnHitSparks(hitX, hitY, 0.25, false, heavy, floral);
-  setFighterTag(atk, (boosted ? '🔥 ' : '') + mv.name.toUpperCase(), 0.85);
+  const isKO = def.hp <= 0;
+  spawnHitEffects({
+    x: hitX, y: hitY, dir: atk.facing,
+    blocked: false, heavy, crunch,
+    bloodLevel: mv.blood || 1,
+    floral, gold, ko: isKO, zone: def.hitZone
+  });
+  setFighterTag(atk, (boosted ? '🔥 ' : '') + getMoveLabel(atk, mv), 0.90);
 
-  if (def.hp <= 0) {
+  if (isKO) {
     def.state = 'ko';
     def.stunT = 99;
-    def.vy = 4.6;
-    def.vx = atk.facing * 6.2;
+    def.vy = 5.4;
+    def.vx = atk.facing * 6.8;
     def.grounded = false;
+    def.koBounced = false;
+    def.airSpin = -atk.facing * 1.4;
     def.mesh.userData.stars.visible = true;
     timeScale = 0.22;
     slowMoT = 1.35;
-    flashAlpha = 0.45;
-    shakeAmt = 0.42;
-    shakeT = 0.5;
-    sfx.ko();
+    flashAlpha = 0.48;
+    shakeAmt = 0.45;
+    shakeT = 0.52;
+    sfx.ko(def.def.voicePitch);
     endRound(atk);
   } else {
     def.state = 'hit';
     def.stunT = mv.stun;
-    hitstopT = heavy ? 0.09 : 0.05;
+    hitstopT = heavy ? 0.095 : 0.05;
     shakeAmt = Math.max(shakeAmt, mv.shake);
-    shakeT = Math.max(shakeT, heavy ? 0.26 : 0.14);
-    sfx.hit(heavy, atk.def ? atk.def.id : '');
+    shakeT = Math.max(shakeT, heavy ? 0.28 : 0.15);
+    sfx.hit(heavy, atk.def ? atk.def.id : '', crunch);
+    sfx.painGrunt(def.def.voicePitch, heavy || crunch, def.hitZone, false);
+
+    // Expressive human injury reaction in state tag (and occasional short pain exclamation!)
+    if (heavy || crunch) {
+      const words = def.hitZone === 'body' ? PAIN_WORDS_BODY : PAIN_WORDS_HEAD;
+      setFighterTag(def, words[Math.floor(Math.random() * words.length)], 0.85);
+    }
   }
 }
 
@@ -3275,8 +3799,8 @@ function endRound(winner) {
   updateFightHud(true);
 }
 
-// ---------- Tipsy Bar-Regular AI (uses Punches, Kicks, and Drunken Yells!) ----------
-const ai = { thinkT: 0.35, action: 'approach', actionT: 0.5, wantPunch: false, wantKick: false, wantYell: false, wantJump: false, wantCrouch: false };
+// ---------- Tipsy Bar-Regular AI (uses Full 15-Move Arsenal, Dynamic Jumps, and Drunken Yells!) ----------
+const ai = { thinkT: 0.35, action: 'approach', actionT: 0.5, wantPunch: false, wantKick: false, wantYell: false, wantJump: false, wantCrouch: false, wantDir: 0 };
 
 function updateAI(dt) {
   const dist = Math.abs(p2.x - p1.x);
@@ -3287,34 +3811,40 @@ function updateAI(dt) {
   ai.wantYell = false;
   ai.wantJump = false;
 
-  const aggro = 0.38 + (roundNum - 1) * 0.11;
+  const aggro = 0.40 + (roundNum - 1) * 0.11;
 
   if (ai.thinkT <= 0) {
-    ai.thinkT = 0.20 + Math.random() * 0.26;
+    ai.thinkT = 0.19 + Math.random() * 0.25;
     ai.wantCrouch = false;
+    ai.wantDir = 0;
 
-    if (p1.state === 'attack' && dist < 2.25 && Math.random() < 0.40) {
+    if (p1.state === 'attack' && dist < 2.25 && Math.random() < 0.38) {
       ai.action = 'retreat';
-      ai.actionT = 0.35;
+      ai.actionT = 0.34;
       if (p1.move === 'sweep') ai.wantCrouch = true;
-    } else if (dist > 2.05) {
+    } else if (dist > 2.15) {
       if (p2.yellCooldown <= 0 && Math.random() < 0.11) {
         ai.action = 'sway';
         ai.wantYell = true;
       } else {
-        ai.action = Math.random() < 0.82 ? 'approach' : 'sway';
+        ai.action = Math.random() < 0.84 ? 'approach' : 'sway';
         ai.actionT = 0.4 + Math.random() * 0.4;
-        if (dist < 3.5 && Math.random() < 0.09) ai.wantJump = true;
+        if (dist < 3.6 && Math.random() < 0.13) ai.wantJump = true;
       }
     } else {
       const r = Math.random();
       if (r < aggro) {
         ai.action = 'attack';
+        // Mix directional specials (uppercut, headbutt, haymaker, axekick, spinkick, knee, elbow, sweep)
+        const style = Math.random();
+        if (style < 0.24) ai.wantDir = p2.facing;       // forward special
+        else if (style < 0.42) ai.wantDir = -p2.facing; // back special
         if (Math.random() < 0.54) {
           ai.wantPunch = true;
+          if (Math.random() < 0.18) ai.wantCrouch = true;
         } else {
           ai.wantKick = true;
-          if (Math.random() < 0.32) ai.wantCrouch = true;
+          if (Math.random() < 0.26) ai.wantCrouch = true;
         }
       } else if (r < aggro + 0.12 && p2.yellCooldown <= 0) {
         ai.action = 'sway';
@@ -3329,20 +3859,27 @@ function updateAI(dt) {
     }
   }
 
-  let moveDir = 0;
-  if (ai.action === 'approach') moveDir = p2.facing;
-  else if (ai.action === 'retreat') moveDir = -p2.facing;
-  else if (ai.action === 'attack' && dist > 1.55) moveDir = p2.facing;
+  let moveDir = ai.wantDir;
+  if (moveDir === 0) {
+    if (ai.action === 'approach') moveDir = p2.facing;
+    else if (ai.action === 'retreat') moveDir = -p2.facing;
+    else if (ai.action === 'attack' && dist > 1.55) moveDir = p2.facing;
+  }
 
-  if (p2.state === 'attack' && dist < 1.9 && Math.random() < 0.04) {
-    if (p2.move === 'jab' || p2.move === 'hook') ai.wantPunch = true;
-    else if (p2.move === 'frontkick') ai.wantKick = true;
+  // Mid-air attack follow-up!
+  if (!p2.grounded && dist < 2.2 && p2.vy < 3 && Math.random() < 0.14) {
+    if (Math.random() < 0.55) ai.wantKick = true; else ai.wantPunch = true;
+  }
+  if (p2.state === 'attack' && dist < 1.9 && Math.random() < 0.05) {
+    if (p2.move === 'jab' || p2.move === 'backfist' || p2.move === 'elbow') ai.wantPunch = true;
+    else if (p2.move === 'frontkick' || p2.move === 'knee') ai.wantKick = true;
   }
 
   return {
     left: moveDir < 0,
     right: moveDir > 0,
     up: ai.wantJump,
+    upHeld: ai.wantJump,
     down: ai.wantCrouch,
     punch: ai.wantPunch,
     kick: ai.wantKick,
@@ -3350,7 +3887,7 @@ function updateAI(dt) {
   };
 }
 
-// ---------- Fighter Physics & Secondary Drunken Inertia ----------
+// ---------- Fighter Physics, Dynamic Jumps & Secondary Drunken Inertia ----------
 function stepFighter(f, opp, ctrl, dt) {
   if (f.labelT > 0) { f.labelT -= dt; if (f.labelT <= 0) f.stateLabel = ''; }
   if (f.comboWindow > 0) f.comboWindow -= dt;
@@ -3358,6 +3895,7 @@ function stepFighter(f, opp, ctrl, dt) {
   if (f.yellCooldown > 0) f.yellCooldown = Math.max(0, f.yellCooldown - dt);
   if (f.speechT > 0) f.speechT = Math.max(0, f.speechT - dt);
   if (f.courageT > 0) f.courageT = Math.max(0, f.courageT - dt);
+  if (f.landT > 0) f.landT = Math.max(0, f.landT - dt);
 
   if (f.grounded && f.state !== 'attack' && f.state !== 'ko' && f.state !== 'yell') {
     f.facing = opp.x >= f.x ? 1 : -1;
@@ -3366,16 +3904,16 @@ function stepFighter(f, opp, ctrl, dt) {
   const moveX = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
   const holdingBack = moveX !== 0 && Math.sign(moveX) === -f.facing;
   const holdingFwd = moveX !== 0 && Math.sign(moveX) === f.facing;
-  f.blocking = gameMode === 'fight' && holdingBack && f.grounded && f.state !== 'attack' && f.state !== 'hit' && f.state !== 'ko' && f.state !== 'yell';
+  f.blocking = gameMode === 'fight' && holdingBack && f.grounded && f.jumpPrepT <= 0 && f.state !== 'attack' && f.state !== 'hit' && f.state !== 'ko' && f.state !== 'yell';
 
   if (gameMode === 'fight') {
     if (ctrl.yell) startYell(f, opp);
-    else if (ctrl.punch) startAttack(f, 'hand', ctrl.down);
-    else if (ctrl.kick) startAttack(f, 'kick', ctrl.down);
+    else if (ctrl.punch) startAttack(f, opp, 'hand', ctrl);
+    else if (ctrl.kick) startAttack(f, opp, 'kick', ctrl);
 
     if (f.state === 'hit') {
       f.stunT -= dt;
-      if (f.stunT <= 0) { f.state = 'idle'; f.comboTaken = 0; }
+      if (f.stunT <= 0 && f.grounded) { f.state = 'idle'; f.comboTaken = 0; f.airSpin = 0; }
     } else if (f.state === 'yell') {
       f.yellT -= dt;
       f.vx *= Math.exp(-dt * 9);
@@ -3391,34 +3929,56 @@ function stepFighter(f, opp, ctrl, dt) {
         f.state = 'idle';
         f.move = null;
         f.queuedAction = null;
-        if (queued && gameMode === 'fight') startAttack(f, queued, ctrl.down);
+        if (queued && gameMode === 'fight') startAttack(f, opp, queued, ctrl);
       }
     } else if (f.state !== 'ko') {
-      f.crouching = ctrl.down && f.grounded;
-      if (ctrl.up && f.grounded) {
-        f.vy = JUMP_VEL * f.def.jumpMult;
-        f.grounded = false;
-        f.crouching = false;
-        f.vx = moveX * 3.9 * f.def.speedMult;
-        f.leanVel += 2.6;
-        sfx.jump();
-      } else if (f.grounded) {
-        if (!f.crouching && moveX !== 0) {
-          const sp = (holdingFwd ? 3.9 : 3.0) * f.def.speedMult;
-          f.vx = moveX * sp;
-          f.state = 'walk';
-          const prevPhase = Math.floor(f.walkAnim / Math.PI);
-          f.walkAnim += dt * 7.2 * f.def.speedMult * Math.sign(moveX * f.facing);
-          if (Math.floor(f.walkAnim / Math.PI) !== prevPhase) sfx.step(f.def.id);
+      // Dynamic spring-loaded jump anticipation (quick 65ms crouch-coil -> explosive takeoff!)
+      if (f.jumpPrepT > 0) {
+        f.jumpPrepT -= dt;
+        f.vx *= Math.exp(-dt * 10);
+        if (f.jumpPrepT <= 0) {
+          f.vy = JUMP_VEL * f.def.jumpMult;
+          f.grounded = false;
+          f.crouching = false;
+          f.vx = f.jumpDir * 4.5 * f.def.speedMult;
+          f.leanVel += f.jumpDir * f.facing >= 0 ? 3.2 : -2.6;
+          spawnDustPuff(f.x, 0, 5, 1.4);
+          sfx.jump(f.def.voicePitch);
+        }
+      } else {
+        f.crouching = ctrl.down && f.grounded;
+        if (ctrl.up && f.grounded) {
+          f.jumpPrepT = 0.065;
+          f.jumpDir = moveX;
+          f.crouching = false;
+          f.landT = 0;
+        } else if (f.grounded) {
+          if (!f.crouching && moveX !== 0) {
+            const sp = (holdingFwd ? 4.0 : 3.1) * f.def.speedMult;
+            f.vx = moveX * sp;
+            f.state = 'walk';
+            const prevPhase = Math.floor(f.walkAnim / Math.PI);
+            f.walkAnim += dt * 7.2 * f.def.speedMult * Math.sign(moveX * f.facing);
+            if (Math.floor(f.walkAnim / Math.PI) !== prevPhase) sfx.step(f.def.id);
+          } else {
+            f.vx *= Math.exp(-dt * 11);
+            f.state = 'idle';
+          }
         } else {
-          f.vx *= Math.exp(-dt * 11);
-          f.state = 'idle';
+          // Subtle realistic mid-air steering & variable jump height (short hop vs full jump!)
+          if (moveX !== 0) {
+            f.vx = THREE.MathUtils.clamp(f.vx + moveX * 6.5 * dt, -5.2 * f.def.speedMult, 5.2 * f.def.speedMult);
+          }
+          if (!ctrl.upHeld && f.vy > 4.6) {
+            f.vy -= 18 * dt;
+          }
         }
       }
     }
   } else if (f.state !== 'ko') {
     f.vx *= Math.exp(-dt * 10);
     f.crouching = false;
+    f.jumpPrepT = 0;
   }
 
   // Physics integration + springy drunken balance inertia
@@ -3428,21 +3988,39 @@ function stepFighter(f, opp, ctrl, dt) {
   const accel = (f.vx - f.prevVx) * f.facing;
   f.prevVx = f.vx;
   f.leanVel += (-accel * 0.35 - f.leanAngle * 24 - f.leanVel * 5.2) * dt;
-  f.leanAngle = THREE.MathUtils.clamp(f.leanAngle + f.leanVel * dt, -0.55, 0.55);
+  f.leanAngle = THREE.MathUtils.clamp(f.leanAngle + f.leanVel * dt, -0.58, 0.58);
   f.tieVel += (-accel * 0.7 - f.tieAngle * 20 - f.tieVel * 3.2) * dt;
-  f.tieAngle = THREE.MathUtils.clamp(f.tieAngle + f.tieVel * dt, -0.75, 0.75);
+  f.tieAngle = THREE.MathUtils.clamp(f.tieAngle + f.tieVel * dt, -0.78, 0.78);
 
   f.x += f.vx * dt;
   if (!f.grounded) {
+    const prevVy = f.vy;
     f.vy += GRAVITY * dt;
     f.y += f.vy * dt;
     if (f.y <= 0) {
       f.y = 0;
-      f.vy = 0;
-      f.grounded = true;
-      f.leanVel += 2.2; // wobbly landing!
-      sfx.land();
-      if (f.state === 'attack' && (f.move === 'airkick' || f.move === 'airpunch')) { f.state = 'idle'; f.move = null; }
+      if (f.state === 'ko' && !f.koBounced && Math.abs(prevVy) > 3.2) {
+        // Realistic heavy body slam + bounce on stone tiles!
+        f.koBounced = true;
+        f.vy = Math.min(3.4, Math.abs(prevVy) * 0.34);
+        f.vx *= 0.55;
+        sfx.bodyThud(f.def.voicePitch);
+        spawnDustPuff(f.x, 0, 9, 2.2);
+        spawnBloodDecal(f.x, (Math.random() - 0.5) * 0.35, 1.05);
+        shakeAmt = Math.max(shakeAmt, 0.22);
+        shakeT = Math.max(shakeT, 0.22);
+      } else {
+        const heavyFall = Math.abs(prevVy) > 9.5 || f.state === 'hit';
+        f.vy = 0;
+        f.grounded = true;
+        f.airSpin = 0;
+        f.landT = heavyFall ? 0.20 : 0.14;
+        f.leanVel += heavyFall ? 3.2 : 2.1;
+        spawnDustPuff(f.x, 0, heavyFall ? 7 : 4, heavyFall ? 1.8 : 1.2);
+        if (f.state === 'hit') sfx.bodyThud(f.def.voicePitch);
+        else if (f.state !== 'ko') sfx.land(f.def.voicePitch, heavyFall);
+        if (f.state === 'attack' && (f.move === 'airkick' || f.move === 'airpunch')) { f.state = 'idle'; f.move = null; }
+      }
     }
   }
   f.x = THREE.MathUtils.clamp(f.x, STAGE_MIN_X, STAGE_MAX_X);
@@ -3461,7 +4039,7 @@ function animateFighter(f, t) {
   u.rig.rotation.y = gameMode === 'title'
     ? (f.facing > 0 ? 0.56 : -0.56)
     : (f.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
-  u.shadow.scale.setScalar(Math.max(0.45, 1 - f.y * 0.16));
+  u.shadow.scale.setScalar(Math.max(0.38, 1 - f.y * 0.15));
 
   // Courage floor ring glow
   if (f.courageT > 0 && f.state !== 'ko') {
@@ -3471,12 +4049,13 @@ function animateFighter(f, t) {
     u.courageRing.material.opacity = 0;
   }
 
-  // Animated mouth: open when yelling or getting smacked!
-  const mouthWide = f.state === 'yell' || f.state === 'hit' || (f.state === 'attack' && (f.move === 'haymaker' || f.move === 'roundkick'));
+  // Animated mouth: open when yelling, taking pain, or exerting on heavy moves!
+  const mouthWide = f.state === 'yell' || f.state === 'hit' || f.state === 'ko' ||
+    (f.state === 'attack' && (f.move === 'haymaker' || f.move === 'roundkick' || f.move === 'uppercut' || f.move === 'headbutt' || f.move === 'axekick' || f.move === 'spinkick'));
   u.mouthClosed.visible = !mouthWide;
   u.mouthOpen.visible = mouthWide;
   if (mouthWide) {
-    const chatter = f.state === 'yell' ? 0.65 + Math.abs(Math.sin(t * 22 + f.swaySeed)) * 0.75 : 1.0;
+    const chatter = f.state === 'yell' ? 0.65 + Math.abs(Math.sin(t * 22 + f.swaySeed)) * 0.75 : (f.state === 'hit' ? 1.15 : 0.95);
     u.mouthOpen.scale.set(1, chatter, 1);
   }
 
@@ -3502,7 +4081,6 @@ function animateFighter(f, t) {
   const hic = Math.pow(Math.max(0, Math.sin(t * 0.95 + f.swaySeed * 2)), 24) * 0.055;
   const bob = Math.sin(t * 4.2 + f.swaySeed) * 0.032 + hic;
 
-  // Dynamic swinging crooked necktie & untucked shirt tail!
   if (u.tie) {
     u.tie.rotation.z = -0.24 + sway * 0.14 + f.tieAngle * 0.65;
     u.tie.rotation.x = 0.08 + Math.abs(f.leanAngle) * 0.45;
@@ -3512,9 +4090,10 @@ function animateFighter(f, t) {
   }
 
   if (f.state === 'ko') {
+    const airK = Math.min(1, f.y / 1.2);
     u.rig.position.y = Math.max(0.24, f.y + 0.24);
-    u.rig.rotation.x = -Math.PI / 2 + 0.10;
-    u.rig.rotation.z = 0.26;
+    u.rig.rotation.x = -Math.PI / 2 + 0.10 - airK * 0.45;
+    u.rig.rotation.z = 0.26 + Math.sin(t * 9) * 0.12 * airK;
     u.armL.sh.rotation.set(-0.4, 0, -1.15);
     u.armL.elbow.rotation.x = -0.45;
     u.armR.sh.rotation.set(0.35, 0, 1.35);
@@ -3534,12 +4113,10 @@ function animateFighter(f, t) {
   u.torso.rotation.y = sway * 0.10;
   u.head.rotation.z = sway * 0.22;
   u.head.rotation.x = -0.08 - sway2 * 0.08 - hic * 2.2;
-  // Sloppy uneven swaying fists (out of sync!)
   u.armL.sh.rotation.set(-0.78 + sway * 0.22, 0.22, -0.22 - sway2 * 0.10);
   u.armL.elbow.rotation.x = -1.22 + sway2 * 0.18;
   u.armR.sh.rotation.set(-0.56 - sway * 0.24, -0.24, 0.26 + sway * 0.12);
   u.armR.elbow.rotation.x = -1.05 - sway * 0.20;
-  // Unsteady wide-legged stance
   u.legL.hip.rotation.set(-0.18 - sway2 * 0.06, 0, -0.14);
   u.legL.knee.rotation.x = 0.24 + Math.max(0, sway) * 0.08;
   u.legR.hip.rotation.set(0.18 + sway2 * 0.06, 0, 0.14);
@@ -3555,7 +4132,16 @@ function animateFighter(f, t) {
     u.armR.elbow.rotation.x = -1.62;
   }
 
-  if (f.crouching) {
+  // Spring-loaded jump coil anticipation OR shock-absorbing landing crouch!
+  if (f.jumpPrepT > 0) {
+    const p = smoothstep(1 - f.jumpPrepT / 0.065);
+    u.hips.position.y = 0.95 - p * 0.26;
+    u.torso.rotation.x = 0.38 * p;
+    u.legL.hip.rotation.x = -0.95 * p; u.legL.knee.rotation.x = 1.45 * p;
+    u.legR.hip.rotation.x = -0.95 * p; u.legR.knee.rotation.x = 1.45 * p;
+    u.armL.sh.rotation.set(0.45 * p, 0, -0.35);
+    u.armR.sh.rotation.set(0.45 * p, 0,  0.35);
+  } else if (f.crouching) {
     u.hips.position.y = 0.56;
     u.torso.rotation.x = 0.36;
     u.legL.hip.rotation.x = -1.22;
@@ -3563,13 +4149,31 @@ function animateFighter(f, t) {
     u.legR.hip.rotation.x = -1.08;
     u.legR.knee.rotation.x = 1.62;
   } else if (!f.grounded) {
-    u.torso.rotation.x = 0.18;
-    u.legL.hip.rotation.x = -0.92;
-    u.legL.knee.rotation.x = 1.32;
-    u.legR.hip.rotation.x = -0.45;
-    u.legR.knee.rotation.x = 0.95;
-    u.armL.sh.rotation.set(-1.45, 0, -0.68);
-    u.armR.sh.rotation.set(-1.15, 0, 0.68);
+    // Dynamic 3-phase realistic jump arc: rising drive -> apex tuck -> descending reach!
+    const rise = THREE.MathUtils.clamp(f.vy / 10, -1, 1);
+    const fwdMom = THREE.MathUtils.clamp(f.vx * f.facing / 5, -1, 1);
+    u.torso.rotation.x = 0.24 * fwdMom - rise * 0.16;
+    u.torso.rotation.z = Math.sin(t * 9 + f.swaySeed) * 0.08;
+    u.head.rotation.x = -rise * 0.18;
+    if (rise > 0.2) {
+      // Explosive upward drive: front knee drives high, trail leg extends, arms swing up!
+      u.legL.hip.rotation.x = -1.18; u.legL.knee.rotation.x = 1.55;
+      u.legR.hip.rotation.x = 0.22;  u.legR.knee.rotation.x = 0.38;
+      u.armL.sh.rotation.set(-2.05, 0.15, -0.45); u.armL.elbow.rotation.x = -0.65;
+      u.armR.sh.rotation.set(-1.75, -0.15, 0.45); u.armR.elbow.rotation.x = -0.75;
+    } else if (rise < -0.25) {
+      // Descending preparation: legs extend toward tiles, arms flare for balance!
+      u.legL.hip.rotation.x = -0.42; u.legL.knee.rotation.x = 0.55;
+      u.legR.hip.rotation.x = -0.18; u.legR.knee.rotation.x = 0.36;
+      u.armL.sh.rotation.set(-0.95, 0, -1.05); u.armL.elbow.rotation.x = -0.45;
+      u.armR.sh.rotation.set(-0.95, 0,  1.05); u.armR.elbow.rotation.x = -0.45;
+    } else {
+      // Apex mid-air hang tuck
+      u.legL.hip.rotation.x = -1.02; u.legL.knee.rotation.x = 1.48;
+      u.legR.hip.rotation.x = -0.72; u.legR.knee.rotation.x = 1.25;
+      u.armL.sh.rotation.set(-1.45, 0, -0.78);
+      u.armR.sh.rotation.set(-1.25, 0,  0.78);
+    }
   } else if (f.state === 'walk') {
     const s = Math.sin(f.walkAnim);
     const c = Math.cos(f.walkAnim);
@@ -3586,8 +4190,16 @@ function animateFighter(f, t) {
     u.legR.knee.rotation.x = Math.max(0, s * 0.85) + 0.18;
   }
 
+  // Smooth elastic knee-bend absorption right after landing!
+  if (f.landT > 0 && f.grounded && !f.crouching && f.state !== 'attack') {
+    const lp = Math.sin((f.landT / 0.20) * Math.PI);
+    u.hips.position.y -= lp * 0.22;
+    u.torso.rotation.x += lp * 0.24;
+    u.legL.hip.rotation.x -= lp * 0.65; u.legL.knee.rotation.x += lp * 1.15;
+    u.legR.hip.rotation.x -= lp * 0.65; u.legR.knee.rotation.x += lp * 1.15;
+  }
+
   if (f.state === 'yell') {
-    // Hilarious drunken shouting gesture: lean back, wave arm wildly, jab finger forward!
     const w = Math.sin(t * 20);
     u.hips.position.y = 0.98 + Math.abs(w) * 0.04;
     u.torso.rotation.x = -0.22 + w * 0.06;
@@ -3602,30 +4214,56 @@ function animateFighter(f, t) {
   }
 
   if (f.state === 'hit') {
-    const flail = Math.sin(t * 28) * 0.18;
-    u.torso.rotation.x = -0.46;
-    u.torso.rotation.z = 0.18 + flail;
-    u.head.rotation.x = -0.55;
-    u.head.rotation.z = -0.24;
-    u.armL.sh.rotation.set(-0.55, 0, -1.05 + flail);
-    u.armR.sh.rotation.set(-0.55, 0, 1.05 - flail);
-    u.legL.knee.rotation.x = 0.45;
+    const flail = Math.sin(t * 30) * 0.20;
+    if (!f.grounded && Math.abs(f.airSpin) > 0.1) {
+      // Launched tumbling in mid-air from uppercut / spinkick / haymaker!
+      u.rig.rotation.x = -0.65 - Math.min(0.65, f.y * 0.35);
+      u.torso.rotation.x = -0.35;
+      u.armL.sh.rotation.set(-1.3, 0, -1.25 + flail);
+      u.armR.sh.rotation.set(-1.3, 0,  1.25 - flail);
+      u.legL.hip.rotation.x = -0.6; u.legL.knee.rotation.x = 0.9;
+      u.legR.hip.rotation.x = -0.2; u.legR.knee.rotation.x = 0.5;
+    } else if (f.hitZone === 'body') {
+      // Doubled over in pain clutching liver/stomach ("УУФФ!")
+      u.hips.position.y = 0.78;
+      u.torso.rotation.x = 0.62;
+      u.torso.rotation.z = flail * 0.6;
+      u.head.rotation.x = 0.38;
+      u.armL.sh.rotation.set(-0.95, 0.55, 0.25); u.armL.elbow.rotation.x = -1.65;
+      u.armR.sh.rotation.set(-0.95, -0.55, -0.25); u.armR.elbow.rotation.x = -1.65;
+      u.legL.hip.rotation.x = -0.55; u.legL.knee.rotation.x = 0.95;
+      u.legR.hip.rotation.x = -0.45; u.legR.knee.rotation.x = 0.85;
+    } else if (f.hitZone === 'low') {
+      // Legs swept out — staggering backward off balance!
+      u.hips.position.y = 0.74;
+      u.torso.rotation.x = -0.58;
+      u.armL.sh.rotation.set(-0.3, 0, -1.45);
+      u.armR.sh.rotation.set(-0.3, 0,  1.45);
+      u.legL.hip.rotation.x = -0.95; u.legR.hip.rotation.x = 0.45;
+    } else {
+      // Head snapped back violently from jaw/nose strike!
+      u.torso.rotation.x = -0.48;
+      u.torso.rotation.z = 0.20 + flail;
+      u.head.rotation.x = -0.68;
+      u.head.rotation.z = -0.28 + flail * 0.5;
+      u.armL.sh.rotation.set(-0.55, 0, -1.12 + flail);
+      u.armR.sh.rotation.set(-0.55, 0,  1.12 - flail);
+      u.legL.knee.rotation.x = 0.45;
+    }
     return;
   }
 
   if (f.state === 'attack' && f.move) {
     const mv = MOVES[f.move];
-    // 3-phase sloppy drunken curve: wind-up (0..1), strike snap (0..1), off-balance stumble recovery (0..1)
     const inWind = f.moveT < mv.startup;
     const inAct = !inWind && f.moveT < mv.startup + mv.active;
     const windP = inWind ? smoothstep(f.moveT / mv.startup) : 1;
     const actP = inWind ? 0 : (inAct ? smoothstep((f.moveT - mv.startup) / mv.active) : 1);
     const recP = (!inWind && !inAct) ? smoothstep((f.moveT - mv.startup - mv.active) / mv.recovery) : 0;
     const punch = inWind ? -windP * 0.55 : (inAct ? 1.0 : 1.0 - recP);
-    const stumble = recP * Math.sin(recP * Math.PI); // clumsy overshoot & wobble on recovery!
+    const stumble = recP * Math.sin(recP * Math.PI);
 
     if (f.move === 'jab') {
-      // Sloppy over-extended left poke with shoulder dip & back-foot lift
       u.hips.position.y = 0.94 - Math.abs(punch) * 0.05;
       u.torso.rotation.y = -punch * 0.68;
       u.torso.rotation.x = 0.24 * Math.max(0, punch) + stumble * 0.22;
@@ -3633,10 +4271,18 @@ function animateFighter(f, t) {
       u.head.rotation.z = punch * 0.25;
       u.armL.sh.rotation.set(-1.62 * Math.max(0, punch) - 0.55 * (1 - Math.max(0, punch)), 0.12, -0.22);
       u.armL.elbow.rotation.x = -0.10 * Math.max(0, punch) - 1.2 * (1 - Math.max(0, punch));
-      u.armR.sh.rotation.set(0.35 * Math.max(0, punch) - 0.5, -0.3, 0.55); // trailing arm flails for balance
+      u.armR.sh.rotation.set(0.35 * Math.max(0, punch) - 0.5, -0.3, 0.55);
       u.legL.hip.rotation.x = 0.35 * Math.max(0, punch);
+    } else if (f.move === 'backfist') {
+      // Whipping spinning backfist (or handbag/bouquet whip!)
+      const spin = inWind ? -windP * 1.4 : (inAct ? -1.4 + actP * 3.1 : 1.7 * (1 - recP));
+      u.hips.rotation.y = spin * 0.55;
+      u.torso.rotation.y = spin * 0.72;
+      u.torso.rotation.z = -punch * 0.24 + stumble * 0.24;
+      u.armR.sh.rotation.set(-1.45, 0.65 * Math.max(0, punch), 1.05 * Math.max(0, punch) + 0.35);
+      u.armR.elbow.rotation.x = -0.15;
+      u.armL.sh.rotation.set(-0.5, 0.3, -0.85);
     } else if (f.move === 'hook') {
-      // Wide wild right drunken slap/hook with huge hip & torso twist
       u.hips.position.y = 0.92;
       u.hips.rotation.y = punch * 0.35;
       u.torso.rotation.y = punch * 1.05;
@@ -3647,8 +4293,35 @@ function animateFighter(f, t) {
       u.armR.sh.rotation.set(-1.32, -0.95 + (punch + 0.55) * 1.35, 0.78);
       u.armR.elbow.rotation.x = -0.55;
       u.armL.sh.rotation.set(-0.2, 0.4, -0.95);
+    } else if (f.move === 'uppercut') {
+      // Deep crouching dip -> explosive rising jaw uppercut!
+      u.hips.position.y = inWind ? (0.94 - windP * 0.28) : (0.96 + Math.max(0, punch) * 0.14);
+      u.torso.rotation.x = inWind ? 0.42 * windP : -0.28 * Math.max(0, punch);
+      u.torso.rotation.y = punch * 0.85;
+      u.torso.rotation.z = -punch * 0.22;
+      u.armR.sh.rotation.set(inWind ? 0.45 * windP : -2.35 * Math.max(0, punch) - 0.3, -0.15, 0.25);
+      u.armR.elbow.rotation.x = inWind ? -1.45 : -0.85;
+      u.armL.sh.rotation.set(-0.4, 0.2, -0.75);
+      u.legL.knee.rotation.x = inWind ? 0.95 * windP : 0.15;
+      u.legR.knee.rotation.x = inWind ? 0.95 * windP : 0.15;
+    } else if (f.move === 'elbow') {
+      // Nasty close-range barroom elbow smash!
+      u.hips.position.y = 0.92;
+      u.torso.rotation.y = punch * 1.15;
+      u.torso.rotation.x = 0.22 * Math.max(0, punch);
+      u.armR.sh.rotation.set(-1.55, -0.6 + Math.max(0, punch) * 1.35, 0.45);
+      u.armR.elbow.rotation.x = -2.15;
+      u.armL.sh.rotation.set(-0.6, 0.4, -0.55);
+    } else if (f.move === 'headbutt') {
+      // Classic brutal pub headbutt: pull head far back -> violent skull slam forward!
+      u.hips.position.y = 0.90;
+      u.torso.rotation.x = inWind ? -0.45 * windP : (0.72 * Math.max(0, punch) + stumble * 0.22);
+      u.head.rotation.x = inWind ? -0.45 * windP : 0.42 * Math.max(0, punch);
+      u.armL.sh.rotation.set(0.45 * Math.max(0, punch), 0, -0.85);
+      u.armR.sh.rotation.set(0.45 * Math.max(0, punch), 0,  0.85);
+      u.legL.hip.rotation.x = -0.35 * Math.max(0, punch);
+      u.legR.hip.rotation.x =  0.45 * Math.max(0, punch);
     } else if (f.move === 'haymaker') {
-      // Huge drunken windmill haymaker: big backward lean wind-up -> wild overhead lunge -> nearly trips forward!
       u.hips.position.y = 0.95 - Math.max(0, punch) * 0.12 - stumble * 0.10;
       u.hips.rotation.y = punch * 0.45;
       u.torso.rotation.y = punch * 1.32;
@@ -3662,21 +4335,21 @@ function animateFighter(f, t) {
       u.legR.hip.rotation.x = 0.55 * Math.max(0, punch);
       u.legR.knee.rotation.x = 0.65 * Math.max(0, punch);
     } else if (f.move === 'lowpunch') {
-      u.hips.position.y = 0.56;
-      u.torso.rotation.x = 0.44;
-      u.torso.rotation.y = punch * 0.72;
-      u.armR.sh.rotation.set(-1.35 * Math.max(0, punch) - 0.4, -0.2, 0.3);
-      u.armR.elbow.rotation.x = -0.25;
-      u.legL.hip.rotation.x = -1.2; u.legL.knee.rotation.x = 1.7;
-      u.legR.hip.rotation.x = -1.0; u.legR.knee.rotation.x = 1.6;
+      u.hips.position.y = 0.64;
+      u.torso.rotation.x = 0.48;
+      u.torso.rotation.y = -punch * 0.85;
+      u.armL.sh.rotation.set(-1.32 * Math.max(0, punch) - 0.4, 0.25, -0.3);
+      u.armL.elbow.rotation.x = -0.65;
+      u.legL.hip.rotation.x = -1.05; u.legL.knee.rotation.x = 1.5;
+      u.legR.hip.rotation.x = -0.85; u.legR.knee.rotation.x = 1.35;
     } else if (f.move === 'airpunch') {
-      u.torso.rotation.x = 0.38 * Math.max(0, punch);
-      u.armL.sh.rotation.set(-2.2 + actP * 1.6, 0.15, -0.25);
-      u.armR.sh.rotation.set(-2.2 + actP * 1.6, -0.15, 0.25);
+      // Double-fisted overhead hammer smash in mid-air!
+      u.torso.rotation.x = inWind ? -0.28 * windP : 0.48 * Math.max(0, punch);
+      u.armL.sh.rotation.set(-2.4 + actP * 1.85, 0.18, -0.22);
+      u.armR.sh.rotation.set(-2.4 + actP * 1.85, -0.18, 0.22);
       u.armL.elbow.rotation.x = -0.35;
       u.armR.elbow.rotation.x = -0.35;
     } else if (f.move === 'frontkick') {
-      // Clumsy drunken mid-kick: leans way back waving BOTH arms wildly to stay upright!
       u.hips.position.y = 0.94;
       u.torso.rotation.x = -0.46 * Math.max(0, punch) - stumble * 0.22;
       u.torso.rotation.z = -0.22 * Math.max(0, punch) + stumble * 0.28;
@@ -3686,8 +4359,16 @@ function animateFighter(f, t) {
       u.legR.hip.rotation.set(-1.62 * Math.max(0, punch) - 0.35 * windP, 0, 0.18);
       u.legR.knee.rotation.x = inWind ? 1.45 * windP : 0.12;
       u.legL.knee.rotation.x = 0.35;
+    } else if (f.move === 'knee') {
+      // Clinch-style violent rising knee into ribs/gut!
+      u.hips.position.y = 0.98 + Math.max(0, punch) * 0.09;
+      u.torso.rotation.x = -0.28 * Math.max(0, punch);
+      u.armL.sh.rotation.set(-1.45 * Math.max(0, punch), 0.2, -0.2); u.armL.elbow.rotation.x = -0.9;
+      u.armR.sh.rotation.set(-1.45 * Math.max(0, punch), -0.2, 0.2); u.armR.elbow.rotation.x = -0.9;
+      u.legR.hip.rotation.set(-1.82 * Math.max(0, punch), 0, 0.08);
+      u.legR.knee.rotation.x = 2.05 * Math.max(0, punch);
+      u.legL.knee.rotation.x = 0.25;
     } else if (f.move === 'roundkick') {
-      // Wild off-balance spinning drunken roundhouse kick!
       u.hips.position.y = 0.98 + (inAct ? 0.08 : 0);
       u.hips.rotation.y = punch * 0.72;
       u.torso.rotation.y = punch * 0.65;
@@ -3698,8 +4379,29 @@ function animateFighter(f, t) {
       u.legR.hip.rotation.set(-1.55 * Math.max(0, punch), 0.35, 0.65 * Math.max(0, punch));
       u.legR.knee.rotation.x = inWind ? 1.55 * windP : 0.14;
       u.legL.hip.rotation.x = 0.15;
+    } else if (f.move === 'axekick') {
+      // High rising heel wind-up -> crushing downward axe-kick slam!
+      const legPitch = inWind ? -2.45 * windP : (inAct ? -2.45 + actP * 1.35 : -1.1 * (1 - recP));
+      u.hips.position.y = 0.96 - (inAct ? actP * 0.08 : 0);
+      u.torso.rotation.x = inWind ? -0.42 * windP : 0.38 * actP;
+      u.torso.rotation.z = -0.18 + stumble * 0.25;
+      u.armL.sh.rotation.set(-0.6, 0, -1.35);
+      u.armR.sh.rotation.set(-0.6, 0,  1.35);
+      u.legR.hip.rotation.set(legPitch, 0, 0.14);
+      u.legR.knee.rotation.x = 0.08;
+      u.legL.knee.rotation.x = 0.32;
+    } else if (f.move === 'spinkick') {
+      // Full 360-degree drunken tornado spinning heel kick!
+      const fullTurn = smoothstep(f.moveT / (mv.startup + mv.active + mv.recovery * 0.7)) * Math.PI * 2;
+      u.rig.rotation.y += fullTurn;
+      u.hips.position.y = 1.02 + (inAct ? 0.12 : 0);
+      u.torso.rotation.x = -0.35 * Math.max(0, punch);
+      u.torso.rotation.z = -0.38 * Math.max(0, punch);
+      u.armL.sh.rotation.set(-0.5, 0, -1.55);
+      u.armR.sh.rotation.set(-0.5, 0,  1.55);
+      u.legR.hip.rotation.set(-1.68 * Math.max(0, punch), 0.25, 0.55 * Math.max(0, punch));
+      u.legR.knee.rotation.x = 0.10;
     } else if (f.move === 'sweep') {
-      // Low drunken leg sweep leaning back clumsily on left arm!
       u.hips.position.y = 0.50;
       u.torso.rotation.x = -0.34;
       u.torso.rotation.y = punch * 0.95;
@@ -3711,14 +4413,13 @@ function animateFighter(f, t) {
       u.legL.hip.rotation.x = -1.18;
       u.legL.knee.rotation.x = 1.68;
     } else if (f.move === 'airkick') {
-      u.torso.rotation.x = -0.34;
-      u.torso.rotation.z = -0.18;
-      u.legR.hip.rotation.set(-1.62, 0, 0.14);
-      u.legR.knee.rotation.x = 0.08;
-      u.legL.hip.rotation.x = -0.78;
-      u.legL.knee.rotation.x = 1.48;
-      u.armL.sh.rotation.set(-0.65, 0, -1.15);
-      u.armR.sh.rotation.set(-0.65, 0,  1.15);
+      // Dynamic flying double-foot dropkick!
+      u.torso.rotation.x = -0.68;
+      u.torso.rotation.z = -0.15;
+      u.legR.hip.rotation.set(-1.55, 0, 0.16); u.legR.knee.rotation.x = 0.08;
+      u.legL.hip.rotation.set(-1.42, 0, -0.16); u.legL.knee.rotation.x = 0.14;
+      u.armL.sh.rotation.set(-0.45, 0, -1.35);
+      u.armR.sh.rotation.set(-0.45, 0,  1.35);
     }
   }
 }
@@ -3893,13 +4594,14 @@ function renderRoster() {
 function openCharacterSelect() {
   gameMode = 'title';
   hideBanner();
+  clearBloodDecals();
   $('overlay').classList.add('hidden');
   $('selectOverlay').classList.remove('hidden');
   $('fightHud').classList.add('hidden-hud');
   $('speech1').classList.remove('show');
   $('speech2').classList.remove('show');
-  p1.x = -1.65; p1.y = 0; p1.facing = 1; p1.state = 'idle'; p1.crouching = false; p1.courageT = 0;
-  p2.x =  1.65; p2.y = 0; p2.facing = -1; p2.state = 'idle'; p2.crouching = false; p2.courageT = 0;
+  p1.x = -1.65; p1.y = 0; p1.facing = 1; p1.state = 'idle'; p1.crouching = false; p1.courageT = 0; p1.jumpPrepT = 0; p1.landT = 0;
+  p2.x =  1.65; p2.y = 0; p2.facing = -1; p2.state = 'idle'; p2.crouching = false; p2.courageT = 0; p2.jumpPrepT = 0; p2.landT = 0;
   setFighterChar(p1, selectedP1);
   setFighterChar(p2, selectedP2);
   resetCameraView();
@@ -3939,7 +4641,7 @@ function setOverlay(mode) {
     $('oText').textContent = won
       ? `${p1.def.name} победил со счётом ${p1.wins}:${p2.wins}! Уважение восстановлено.`
       : `${p2.def.name} оказался крепче (${p2.wins}:${p1.wins}). Но реванш никто не отменял!`;
-    $('oHint').textContent = 'Совет: крикни на E для «Куража» (+25% урона), бей серию Q-Q-Q рукой или подсечку ↓+W ногой!';
+    $('oHint').textContent = 'Совет: попробуй →+Q (апперкот/удар лбом), →+W (топор пяткой), ←+W (вертушка 360°) или крик E для «Куража»!';
     $('oBtn').textContent = 'РЕВАНШ';
   } else {
     setMusicDucked(false);
@@ -3947,6 +4649,7 @@ function setOverlay(mode) {
 }
 
 // ---------- Main Update Loop ----------
+const _velDir = new THREE.Vector3();
 function update(rawDt) {
   clock += rawDt;
 
@@ -3961,18 +4664,70 @@ function update(rawDt) {
 
   if (gameMode === 'pause') return;
 
-  for (const s of sparks) {
+  // Update visceral particles: blood droplets (staining floor!), bouncing bones/teeth, petals, dust & sparks
+  for (const s of particles) {
     s.t -= rawDt;
-    s.vy -= 14 * rawDt;
+    s.vy -= s.grav * rawDt;
     s.mesh.position.x += s.vx * rawDt;
     s.mesh.position.y += s.vy * rawDt;
     s.mesh.position.z += s.vz * rawDt;
-    s.mesh.rotation.x += rawDt * 10;
-    s.mesh.rotation.y += rawDt * 12;
-    s.mesh.scale.setScalar(Math.max(0.01, (s.t / s.maxT) * 0.22));
-    if (s.t <= 0) fxGroup.remove(s.mesh);
+
+    if (s.kind === 'blood') {
+      // Orient elongated blood droplet along flight vector
+      _velDir.set(s.mesh.position.x + s.vx, s.mesh.position.y + s.vy, s.mesh.position.z + s.vz);
+      s.mesh.lookAt(_velDir);
+      if (s.mesh.position.y <= 0.02) {
+        if (s.canStain) spawnBloodDecal(s.mesh.position.x, s.mesh.position.z, 0.30 + Math.random() * 0.42);
+        s.t = 0;
+      }
+    } else if (s.kind === 'bone') {
+      s.mesh.rotation.x += rawDt * 14;
+      s.mesh.rotation.y += rawDt * 11;
+      if (s.mesh.position.y <= 0.04 && s.vy < 0) {
+        s.mesh.position.y = 0.04;
+        s.vy = -s.vy * 0.42;
+        s.vx *= 0.65;
+        s.vz *= 0.65;
+        s.bounces = (s.bounces || 0) + 1;
+        if (s.bounces === 1) playNoise(0.02, 0.04, 3400, 'bandpass'); // tiny bone/tooth clink on stone!
+      }
+    } else if (s.kind === 'petal') {
+      s.vx *= Math.exp(-rawDt * 2.2);
+      s.vz *= Math.exp(-rawDt * 2.2);
+      s.mesh.rotation.x += rawDt * 6;
+      s.mesh.rotation.z += rawDt * 5;
+      if (s.mesh.position.y < 0.02) { s.mesh.position.y = 0.02; s.vy = 0; s.vx *= 0.5; }
+    } else if (s.kind === 'dust') {
+      const p = 1 - Math.max(0, s.t / s.maxT);
+      const sc = s.baseScale * (1 + p * 1.6);
+      s.mesh.scale.set(sc * 1.3, sc * 0.55 * (1 - p * 0.5), sc * 1.3);
+      s.vx *= Math.exp(-rawDt * 3.5);
+      s.vz *= Math.exp(-rawDt * 3.5);
+    } else {
+      s.mesh.rotation.x += rawDt * 14;
+      s.mesh.rotation.y += rawDt * 12;
+      s.mesh.scale.setScalar(Math.max(0.01, (s.t / s.maxT) * s.baseScale));
+    }
+
+    if (s.t <= 0) {
+      fxGroup.remove(s.mesh);
+      if (s.kind === 'petal') s.mesh.material.dispose();
+    }
   }
-  sparks = sparks.filter(s => s.t > 0);
+  particles = particles.filter(s => s.t > 0);
+
+  // Update expanding shockwave rings & impact slashes
+  for (const w of shockwaves) {
+    w.t -= rawDt;
+    const prog = 1 - Math.max(0, w.t / w.maxT);
+    w.mesh.scale.setScalar(0.35 + prog * w.maxScale);
+    w.mesh.material.opacity = Math.max(0, (1 - prog) * 0.92);
+    if (w.t <= 0) {
+      fxGroup.remove(w.mesh);
+      w.mesh.material.dispose();
+    }
+  }
+  shockwaves = shockwaves.filter(w => w.t > 0);
 
   if (gameMode === 'title') {
     animateFighter(p1, clock);
@@ -4005,7 +4760,7 @@ function update(rawDt) {
 
   if (gameMode === 'roundEnd') {
     phaseT -= rawDt;
-    const idleCtrl = { left: false, right: false, up: false, down: false, punch: false, kick: false, yell: false };
+    const idleCtrl = { left: false, right: false, up: false, upHeld: false, down: false, punch: false, kick: false, yell: false };
     stepFighter(p1, p2, idleCtrl, dt);
     stepFighter(p2, p1, idleCtrl, dt);
     animateFighter(p1, clock);
@@ -4033,7 +4788,7 @@ function update(rawDt) {
   const jumpEdge = input.up && !prevUp;
   prevUp = input.up;
   const p1Ctrl = {
-    left: input.left, right: input.right, up: jumpEdge, down: input.down,
+    left: input.left, right: input.right, up: jumpEdge, upHeld: input.up, down: input.down,
     punch: input.punchQueued, kick: input.kickQueued, yell: input.yellQueued
   };
   input.punchQueued = false;
