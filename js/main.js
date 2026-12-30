@@ -5,7 +5,10 @@ import { ROSTER, getCharDef, DRUNK_YELLS, PAIN_SHOUTS } from './data/roster.js';
 import { LOCATIONS } from './data/locations.js';
 import { COMBO_WINDOW, COMBO_LINK, matchCombo, pushChain, comboDamageScale, JUGGLE_MAX_AIR_HITS } from './combat/combos.js';
 import { GUARD_MAX, GUARD_REGEN_DELAY, GUARD_CRUSH_STUN, PARRY_WINDOW, PARRY_STUN, FATALITY_MOTION_WINDOW, guardDamage, blockStun, blockRecovery, regenGuard } from './combat/guard.js';
-import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDisconnected, stopVoiceChat, setVoiceOutputMuted, getVoiceState } from './net/voice.js';
+import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDisconnected, stopVoiceChat, setVoiceOutputMuted, getVoiceState, setVoiceVolume, setMicGain, setGateThreshold, getMicLevel } from './net/voice.js';
+import { getMixer, setMixer, resetMixer, onMixerChange } from './audio/settings.js';
+import { createStateEncoder, createStateDecoder } from './net/statecodec.js';
+import { setupChat, setChatEnabled, chatReceive, openChat, isChatOpen } from './net/chat.js';
 
 const $ = id => document.getElementById(id);
 
@@ -30,6 +33,8 @@ let muted = false;
 let musicMuted = false;
 let musicDucked = false;
 let voiceSpeaking = false;
+let voiceChatTalking = false; // friend is talking in voice chat
+let localTalking = false;     // my mic gate is open
 let musicMode = 'none'; // 'none' | 'metal' | 'fight'
 let audioUnlocked = false;
 
@@ -77,11 +82,14 @@ function initAudioGraph() {
 }
 
 function syncAudioGains() {
-  const duck = musicDucked || voiceSpeaking || voiceChatTalking;
+  const mx = getMixer();
+  // Voice chat always wins: friend talking pushes music/hits far down, my own talking a bit (less leaks into the mic).
+  const talkMus = voiceChatTalking ? 0.25 : (localTalking ? 0.55 : 1);
+  const talkSfx = voiceChatTalking ? 0.45 : (localTalking ? 0.75 : 1);
   if (actx && sfxGain && musicGain) {
     const now = actx.currentTime;
-    const sfxTarget = muted ? 0.0001 : 0.95;
-    const musTarget = (muted || musicMuted) ? 0.0001 : (voiceSpeaking ? 0.09 : ((musicDucked || voiceChatTalking) ? 0.14 : 0.42));
+    const sfxTarget = muted ? 0.0001 : Math.max(0.0001, 0.95 * mx.sfx * talkSfx);
+    const musTarget = (muted || musicMuted) ? 0.0001 : Math.max(0.0001, (voiceSpeaking ? 0.09 : (musicDucked ? 0.14 : 0.42)) * mx.music * talkMus);
     try {
       sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.03);
       musicGain.gain.setTargetAtTime(musTarget, now, 0.04);
@@ -93,11 +101,20 @@ function syncAudioGains() {
         ytPlayer.mute();
       } else {
         ytPlayer.unMute();
-        ytPlayer.setVolume(voiceSpeaking ? 16 : (duck ? 22 : 74));
+        ytPlayer.setVolume(ytVolume());
       }
     } catch (e) {}
   }
   updateMusicPill();
+}
+
+function ytVolume() {
+  const talk = voiceChatTalking ? 0.25 : (localTalking ? 0.55 : 1);
+  return Math.round((voiceSpeaking ? 16 : (musicDucked ? 22 : 74)) * getMixer().music * talk);
+}
+
+function ytEnabled() {
+  return getMixer().ytMusic >= 0.5;
 }
 
 function unlockAudio() {
@@ -376,12 +393,12 @@ function getYtIdForMode(mode) {
 }
 
 function playYtTrack(mode, restartTrack = false) {
-  if (!ytPlayer || !ytReady || ytFailed || muted || musicMuted) return false;
+  if (!ytEnabled() || !ytPlayer || !ytReady || ytFailed || muted || musicMuted) return false;
   if (mode !== 'metal' && mode !== 'fight') return false;
   const targetId = getYtIdForMode(mode);
   try {
     ytPlayer.unMute();
-    ytPlayer.setVolume(voiceSpeaking ? 16 : (musicDucked ? 22 : 74));
+    ytPlayer.setVolume(ytVolume());
     if (ytCurrentVideoId !== targetId) {
       ytCurrentVideoId = targetId;
       ytPlayer.loadVideoById({ videoId: targetId, startSeconds: 0, suggestedQuality: 'tiny' });
@@ -432,7 +449,7 @@ function loadYouTubeAPI() {
           onReady: () => {
             ytReady = true;
             forceYtLowQuality();
-            try { ytPlayer.setVolume(74); } catch (e) {}
+            try { ytPlayer.setVolume(ytVolume()); } catch (e) {}
             if ((musicMode === 'metal' || musicMode === 'fight') && !muted && !musicMuted) {
               playYtTrack(musicMode, false);
             }
@@ -581,7 +598,7 @@ function startNightFallback() {
   fbStep = 0;
   fbNextTime = actx.currentTime + 0.05;
   fallbackTimer = setInterval(() => {
-    if (!actx || actx.state !== 'running' || musicMode !== 'fight' || ytPlaying) return;
+    if (!actx || actx.state !== 'running' || (musicMode !== 'fight' && musicMode !== 'metal') || ytPlaying) return;
     if (fbNextTime < actx.currentTime - 0.25) fbNextTime = actx.currentTime + 0.04;
     while (fbNextTime < actx.currentTime + 0.18) {
       if (!muted && !musicMuted) scheduleNightFallbackStep(fbStep, fbNextTime);
@@ -609,11 +626,14 @@ function setMusicMode(mode, restartTrack = false) {
     stopMetalLoop();
     stopNightFallback();
     if (!muted && !musicMuted) {
-      playYtTrack('metal', restartTrack);
+      if (ytEnabled()) playYtTrack('metal', restartTrack);
+      else startNightFallback(); // built-in synth, zero traffic
     }
   } else if (mode === 'fight') {
     stopMetalLoop();
-    if (!muted && !musicMuted) {
+    if (!muted && !musicMuted && !ytEnabled()) {
+      startNightFallback();
+    } else if (!muted && !musicMuted) {
       const ok = playYtTrack('fight', restartTrack);
       if (ytFailed) {
         startNightFallback();
@@ -651,6 +671,9 @@ function updateMusicPill() {
   if (off) {
     pill.classList.remove('pulse');
     pill.textContent = '🔇 МУЗЫКА ВЫКЛ';
+  } else if (!ytEnabled() && (musicMode === 'metal' || musicMode === 'fight')) {
+    pill.classList.toggle('pulse', !fallbackTimer);
+    pill.textContent = fallbackTimer ? '🎹 ВСТРОЕННАЯ МУЗЫКА' : '🎹 ВКЛЮЧИТЬ МУЗЫКУ';
   } else if (musicMode === 'metal') {
     pill.classList.toggle('pulse', !ytPlaying);
     pill.textContent = ytPlaying ? '🔥 MORTAL KOMBAT · ПО БАРАМ' : '🔥 ВКЛЮЧИТЬ МУЗЫКУ';
@@ -1535,7 +1558,7 @@ function speakPhrase(fighterOrDef, text, opts = {}) {
           : (vp.pitch + (urgent ? 0.06 : 0));
         u.pitch = THREE.MathUtils.clamp(targetPitch + jitter, 0.72, 1.52);
         u.rate = THREE.MathUtils.clamp(1.12 + (urgent ? 0.10 : 0) + jitter * 0.4, 1.04, 1.28);
-        u.volume = 1.0;
+        u.volume = Math.max(0, Math.min(1, getMixer().sfx * (voiceChatTalking ? 0.5 : 1)));
 
         activeUtterance = u; // prevent GC before onend in Chrome/Safari
         voicePriority = prio;
@@ -1566,7 +1589,8 @@ function speakPhrase(fighterOrDef, text, opts = {}) {
 }
 
 // Kick off YouTube API loading immediately so fight music is ready when the user clicks "В БОЙ!"
-loadYouTubeAPI();
+// (skipped when the player chose built-in music: the YouTube player alone is ~1 MB of scripts)
+if (ytEnabled()) loadYouTubeAPI();
 
 // ---------- Three.js Renderer, Scene, Lights ----------
 const canvas = $('gl');
@@ -7652,8 +7676,9 @@ function sendNetState() {
   netSend({
     t: 'st', gm: gameMode, rn: roundNum, rt: +roundTimer.toFixed(2),
     ts: +timeScale.toFixed(2), sm: +slowMoT.toFixed(2),
-    p1: packF(p1), p2: packF(p2)
+    p1: netEnc.encode('p1', packF(p1)), p2: netEnc.encode('p2', packF(p2))
   });
+  netEnc.tick();
 }
 
 function sendGuestInput(force = false) {
@@ -7703,7 +7728,6 @@ function consumeRemoteP2Ctrl() {
 
 
 // ---------- Voice chat UI (logic lives in ./net/voice.js) ----------
-let voiceChatTalking = false;
 let lastVoiceError = '';
 
 function updateVoiceUi(vs = getVoiceState()) {
@@ -7711,6 +7735,8 @@ function updateVoiceUi(vs = getVoiceState()) {
   const nb = $('btnNetVoice');
   if (!btn || !nb) return;
   const show = netRole !== 'offline' && netConnected;
+  setChatEnabled(show);
+  $('mxVoiceRows').classList.toggle('hidden', !show);
   btn.classList.toggle('hidden', !show);
   nb.classList.toggle('hidden', !show);
   let label, title;
@@ -7732,10 +7758,30 @@ function updateVoiceUi(vs = getVoiceState()) {
   lastVoiceError = vs.error;
 }
 
+// Netplay state compression (see ./net/statecodec.js)
+const netEnc = createStateEncoder();
+const netDec = createStateDecoder();
+
+setupChat({
+  send: text => {
+    if (netRole === 'offline' || !netConnected) return false;
+    netSend({ t: 'chat', m: text });
+    return true;
+  },
+  onOpenChange: isOpen => {
+    if (!isOpen) return;
+    // keys pressed before opening would otherwise stay "held" while typing
+    input.left = input.right = input.up = input.down = false;
+    if (netRole === 'guest') sendGuestInput(true);
+  },
+  onIncoming: () => { try { sfx.uiClick(); } catch (e) {} }
+});
+
 setupVoice({
   getRemoteId: () => (netConn && netConn.peer) || null,
   onChange: vs => updateVoiceUi(vs),
-  onRemoteSpeaking: talking => { voiceChatTalking = talking; syncAudioGains(); }
+  onRemoteSpeaking: talking => { voiceChatTalking = talking; syncAudioGains(); },
+  onLocalSpeaking: talking => { localTalking = talking; syncAudioGains(); }
 });
 
 function updateNetUi() {
@@ -8035,6 +8081,7 @@ function handleNetEvent(ev, d = {}) {
 
 function onNetData(msg) {
   if (!msg || typeof msg !== 'object') return;
+  if (msg.t === 'chat') { chatReceive(msg.m); return; }
   if (netRole === 'host') {
     if (msg.t === 'inp') {
       remoteP2.left = !!msg.l;
@@ -8072,8 +8119,8 @@ function onNetData(msg) {
       if (typeof msg.rt === 'number') roundTimer = msg.rt;
       if (typeof msg.ts === 'number') timeScale = msg.ts;
       if (typeof msg.sm === 'number') slowMoT = msg.sm;
-      unpackF(p1, msg.p1);
-      unpackF(p2, msg.p2);
+      unpackF(p1, netDec.decode('p1', msg.p1));
+      unpackF(p2, netDec.decode('p2', msg.p2));
     } else if (msg.t === 'ev') {
       handleNetEvent(msg.ev, msg.d);
     }
@@ -8116,6 +8163,7 @@ function createOnlineRoom(retry = 0) {
       netConnected = true;
       netStatusKind = 'ok';
       netStatusMsg = 'Друг (P2) подключился! Выбирайте бойцов и жмите «В БОЙ С ДРУГОМ!»';
+      netEnc.reset();
       voiceOnConnected();
       sfx.bell();
       broadcastLobbyConfig();
@@ -8171,6 +8219,7 @@ function joinOnlineRoom(rawCode) {
       netStatusMsg = 'Подключено! Ты играешь за P2 — выбери бойца и жди старт хоста.';
       sfx.bell();
       netSend({ t: 'hello', char: selectedP2 });
+      netDec.reset();
       voiceOnConnected();
       updateNetUi();
       renderRoster();
@@ -10570,6 +10619,71 @@ $('btnCoop').addEventListener('click', () => {
   else leaveOnlineRoom(true);
 });
 $('btnCopyLink').addEventListener('click', copyInviteLink);
+
+// ---------- Mixer panel ----------
+const MIXER_SLIDERS = [['mxMusic', 'music', 100], ['mxSfx', 'sfx', 100], ['mxVoice', 'voice', 100], ['mxMic', 'mic', 100], ['mxGate', 'gate', 1000]];
+const GATE_MAX = 0.15;
+let mixerMeterRaf = 0;
+
+function renderMixer() {
+  const m = getMixer();
+  MIXER_SLIDERS.forEach(([id, k, sc]) => {
+    $(id).value = String(Math.round(m[k] * sc));
+    $(id + 'V').textContent = k === 'gate' ? String(Math.round(m[k] / GATE_MAX * 100)) : Math.round(m[k] * 100) + '%';
+  });
+  $('mxYt').checked = m.ytMusic >= 0.5;
+  $('mxGateMark').style.left = Math.min(100, m.gate / GATE_MAX * 100) + '%';
+}
+
+function applyMixer(m, key) {
+  setVoiceVolume(m.voice);
+  setMicGain(m.mic);
+  setGateThreshold(m.gate);
+  if (key === 'ytMusic') {
+    if (ytEnabled()) {
+      stopNightFallback();
+      loadYouTubeAPI();
+    } else {
+      if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+      ytPlaying = false;
+    }
+    if (musicMode === 'metal' || musicMode === 'fight') setMusicMode(musicMode, false);
+  }
+  syncAudioGains();
+}
+
+function mixerMeterLoop() {
+  if ($('mixerPanel').classList.contains('hidden')) { mixerMeterRaf = 0; return; }
+  $('mxLevel').style.width = Math.min(100, getMicLevel() / GATE_MAX * 100) + '%';
+  mixerMeterRaf = requestAnimationFrame(mixerMeterLoop);
+}
+
+function toggleMixer(force) {
+  const panel = $('mixerPanel');
+  const show = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !show);
+  $('btnMixer').classList.toggle('active', show);
+  if (show) { renderMixer(); if (!mixerMeterRaf) mixerMeterLoop(); }
+}
+
+MIXER_SLIDERS.forEach(([id, k, sc]) => {
+  $(id).addEventListener('input', e => setMixer(k, Number(e.target.value) / sc));
+  // give the keyboard back to the game after dragging, or arrows would keep moving the slider
+  $(id).addEventListener('change', e => e.target.blur());
+});
+$('mxYt').addEventListener('change', e => { unlockAudio(); setMixer('ytMusic', e.target.checked ? 1 : 0); e.target.blur(); });
+$('mxReset').addEventListener('click', () => resetMixer());
+$('mxClose').addEventListener('click', () => toggleMixer(false));
+$('btnMixer').addEventListener('click', () => { unlockAudio(); toggleMixer(); });
+addEventListener('pointerdown', e => {
+  const panel = $('mixerPanel');
+  if (panel.classList.contains('hidden')) return;
+  if (panel.contains(e.target) || $('btnMixer').contains(e.target)) return;
+  toggleMixer(false);
+}, true);
+onMixerChange((m, key) => { applyMixer(m, key); renderMixer(); });
+applyMixer(getMixer(), null);
 $('btnVoice').addEventListener('click', () => { unlockAudio(); toggleMic(); });
 $('btnNetVoice').addEventListener('click', () => { unlockAudio(); toggleMic(); });
 $('netLinkInput').addEventListener('click', e => { e.target.select(); });
@@ -10654,6 +10768,11 @@ $('btnPause').addEventListener('click', () => {
 
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.code === 'Enter' && !e.repeat && netRole !== 'offline' && netConnected && !isChatOpen()) {
+    e.preventDefault();
+    openChat();
+    return;
+  }
   unlockAudio();
   if (e.code === 'KeyM' && !e.repeat) { toggleMusic(); return; }
   if (e.code === 'KeyV' && !e.repeat) { $('btnSnd').click(); return; }
