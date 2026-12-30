@@ -1,12 +1,12 @@
 // ---------- User mixer settings (persisted in localStorage) ----------
-const KEY = 'pobaram.mixer.v1';
+const KEY = 'pobaram.mixer.v2'; // v2: old saved gate (0.025) was too high for quiet mics
 
 export const MIXER_DEFAULTS = {
   music: 0.6,   // 0..1   music (YouTube + built-in synth)
   sfx: 0.8,     // 0..1   hits, yells, UI sounds
   voice: 1.0,   // 0..1   friend's voice
   mic: 1.0,     // 0..2   my microphone gain
-  gate: 0.025,  // 0..0.15 noise gate threshold (RMS) for my microphone
+  gate: 0.008,  // 0..0.15 manual lower bound for the adaptive mic gate (RMS)
   ytMusic: 1    // 1 = music from YouTube, 0 = built-in synth (no traffic)
 };
 

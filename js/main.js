@@ -5,7 +5,7 @@ import { ROSTER, getCharDef, DRUNK_YELLS, PAIN_SHOUTS } from './data/roster.js';
 import { LOCATIONS } from './data/locations.js';
 import { COMBO_WINDOW, COMBO_LINK, matchCombo, pushChain, comboDamageScale, JUGGLE_MAX_AIR_HITS } from './combat/combos.js';
 import { GUARD_MAX, GUARD_REGEN_DELAY, GUARD_CRUSH_STUN, PARRY_WINDOW, PARRY_STUN, FATALITY_MOTION_WINDOW, guardDamage, blockStun, blockRecovery, regenGuard } from './combat/guard.js';
-import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDisconnected, stopVoiceChat, setVoiceOutputMuted, getVoiceState, setVoiceVolume, setMicGain, setGateThreshold, getMicLevel } from './net/voice.js';
+import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDisconnected, stopVoiceChat, setVoiceOutputMuted, getVoiceState, setVoiceVolume, setMicGain, setGateThreshold, getMicLevel, getVoiceLinkStats } from './net/voice.js';
 import { getMixer, setMixer, resetMixer, onMixerChange } from './audio/settings.js';
 import { createStateEncoder, createStateDecoder } from './net/statecodec.js';
 import { setupChat, setChatEnabled, chatReceive, openChat, isChatOpen } from './net/chat.js';
@@ -7729,6 +7729,7 @@ function consumeRemoteP2Ctrl() {
 
 // ---------- Voice chat UI (logic lives in ./net/voice.js) ----------
 let lastVoiceError = '';
+let voiceCallFailed = false;
 
 function updateVoiceUi(vs = getVoiceState()) {
   const btn = $('btnVoice');
@@ -7745,6 +7746,7 @@ function updateVoiceUi(vs = getVoiceState()) {
   else if (!vs.hasMic) { label = '🎙 ВКЛЮЧИТЬ ГОЛОС'; title = 'Включить микрофон (T)'; }
   else if (vs.micOn) { label = '🎙 МИКРОФОН ВКЛ'; title = 'Выключить микрофон (T)'; }
   else { label = '🔇 МИКРОФОН ВЫКЛ'; title = 'Включить микрофон (T)'; }
+  if (voiceCallFailed && !vs.requesting) { label = '⚠️ ГОЛОС НЕ СОЕДИНИЛСЯ'; title = '⚠️ ГОЛОС НЕ СОЕДИНИЛСЯ — проверь сеть или переподключитесь'; }
   if (vs.remoteSpeaking) title += ' · друг говорит';
   btn.textContent = vs.hasMic && !vs.micOn ? '🔇' : '🎙';
   btn.title = title;
@@ -7778,6 +7780,8 @@ setupChat({
 });
 
 setupVoice({
+  getRole: () => netRole,
+  isConnected: () => netConnected,
   getRemoteId: () => (netConn && netConn.peer) || null,
   onChange: vs => updateVoiceUi(vs),
   onRemoteSpeaking: talking => { voiceChatTalking = talking; syncAudioGains(); },
@@ -10659,12 +10663,68 @@ function mixerMeterLoop() {
   mixerMeterRaf = requestAnimationFrame(mixerMeterLoop);
 }
 
+const CALL_STATE_RU = { none: 'звонка нет', connecting: 'соединяется', connected: 'соединено', failed: 'не соединилось' };
+let mixerLinkTimer = 0;
+
+function setLinkCell(el, text, cls) {
+  el.textContent = text;
+  el.className = cls;
+}
+
+async function refreshVoiceLink() {
+  const box = $('mxLink');
+  const fn = getVoiceLinkStats;
+  const online = netRole !== 'offline' && netConnected;
+  if (typeof fn !== 'function' || !online) { box.classList.add('hidden'); return; }
+  let st;
+  try { st = await fn(); } catch (e) { st = null; }
+  if (!st) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const linked = st.callState === 'connected';
+  const send = Math.round(st.sendKbps || 0);
+  const recv = Math.round(st.recvKbps || 0);
+  if (!st.micOn) setLinkCell($('mxLinkSend'), 'микрофон выключен', 'idle');
+  else if (!linked && !st.sending) setLinkCell($('mxLinkSend'), 'нет связи', 'bad');
+  else if (send > 3) setLinkCell($('mxLinkSend'), `идёт · ${send} кбит/с`, 'ok');
+  else setLinkCell($('mxLinkSend'), 'тишина', 'idle');
+  if (!linked && recv <= 3) setLinkCell($('mxLinkRecv'), 'нет связи', 'bad');
+  else if (recv > 3) setLinkCell($('mxLinkRecv'), `идёт · ${recv} кбит/с`, 'ok');
+  else setLinkCell($('mxLinkRecv'), 'молчит', 'idle');
+  $('mxLinkState').textContent = `звонок: ${CALL_STATE_RU[st.callState] || st.callState || '—'} · ICE: ${st.ice || '—'}`;
+  const failed = st.callState === 'failed';
+  if (failed !== voiceCallFailed) { voiceCallFailed = failed; updateVoiceUi(); }
+}
+
+function startMixerLink() {
+  if (mixerLinkTimer) return;
+  refreshVoiceLink();
+  mixerLinkTimer = setInterval(() => {
+    if ($('mixerPanel').classList.contains('hidden')) { clearInterval(mixerLinkTimer); mixerLinkTimer = 0; return; }
+    refreshVoiceLink();
+  }, 1000);
+}
+
+// The failed-call warning on the 🎙 buttons must show even with the panel closed.
+setInterval(async () => {
+  const fn = getVoiceLinkStats;
+  if (typeof fn !== 'function' || netRole === 'offline' || !netConnected) {
+    if (voiceCallFailed) { voiceCallFailed = false; updateVoiceUi(); }
+    return;
+  }
+  if (!$('mixerPanel').classList.contains('hidden')) return; // panel loop already polls
+  try {
+    const st = await fn();
+    const failed = !!st && st.callState === 'failed';
+    if (failed !== voiceCallFailed) { voiceCallFailed = failed; updateVoiceUi(); }
+  } catch (e) {}
+}, 2000);
+
 function toggleMixer(force) {
   const panel = $('mixerPanel');
   const show = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
   panel.classList.toggle('hidden', !show);
   $('btnMixer').classList.toggle('active', show);
-  if (show) { renderMixer(); if (!mixerMeterRaf) mixerMeterLoop(); }
+  if (show) { renderMixer(); if (!mixerMeterRaf) mixerMeterLoop(); startMixerLink(); }
 }
 
 MIXER_SLIDERS.forEach(([id, k, sc]) => {

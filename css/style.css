@@ -1073,6 +1073,15 @@ body.touch-on #touch { display: flex; }
 .mx-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #2ee098, #ffcf4d, #e84338); transition: width 0.06s linear; }
 .mx-meter s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; }
 .mx-hint { margin: 0; font-size: 10.5px; opacity: 0.65; line-height: 1.35; }
+.mx-row small { opacity: 0.6; font-weight: 400; font-size: 10px; }
+.mx-link { display: flex; flex-direction: column; gap: 4px; padding: 7px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.mx-link.hidden { display: none !important; }
+.mx-link-row { display: flex; justify-content: space-between; gap: 8px; }
+.mx-link-row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mx-link-row b.ok { color: #5dffbe; }
+.mx-link-row b.idle { color: var(--cream); opacity: 0.7; }
+.mx-link-row b.bad { color: #ff7a6e; }
+.mx-link-state { font-size: 10px; opacity: 0.55; }
 
 /* ---------- Text chat ---------- */
 #chatBox {

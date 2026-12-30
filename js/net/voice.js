@@ -1,20 +1,25 @@
 // ---------- Voice chat over the existing PeerJS link (no backend) ----------
-// Each side that turns its mic on places a one-way media call to the other side;
-// incoming calls are answered receive-only. Two one-way calls = full duplex, and
-// no renegotiation is needed when one player enables the mic later than the other.
+// ONE two-way media call per room. The host dials the guest as soon as the data link is up,
+// the guest answers. Both sides always send a track: a silent stub until the mic is on, then the
+// processed mic track, swapped with RTCRtpSender.replaceTrack() — no redial, no renegotiation.
+// (The old scheme with two one-way calls broke on many browsers: receive-only answers often never
+// negotiated the return direction, so only one player could be heard.)
 
-const SPEAK_THRESHOLD = 0.035; // RMS level that counts as "talking"
+import { createMicChain } from '../audio/micchain.js';
+
+const SPEAK_THRESHOLD = 0.035; // remote RMS level that counts as "talking"
 const SPEAK_HOLD_MS = 450;
+const REDIAL_MAX = 3;
+const REDIAL_DELAY_MS = 1500;
 
 // Speech-tuned Opus: low bitrate + in-band FEC survives packet loss far better than
-// the browser default (~32-40 kbps, no FEC), which is what made the voice choppy.
-// 24 kbps: with FEC on, 16 kbps left too little for the voice itself once game noise leaked in.
+// the browser default (~32-40 kbps, no FEC).
 const VOICE_BITRATE = 24000;       // bps, super-wideband speech
 const VOICE_JITTER_MS = 100;       // receiver jitter buffer target
 const OPUS_FMTP = {
   minptime: 10,
   useinbandfec: 1,                 // forward error correction for lost packets
-  usedtx: 1,                       // don't send packets during silence
+  usedtx: 1,                       // don't send packets during silence (the stub costs ~nothing)
   stereo: 0,
   'sprop-stereo': 0,
   maxaveragebitrate: VOICE_BITRATE,
@@ -39,24 +44,28 @@ function tuneOpusSdp(sdp) {
 
 const SDP_OPTS = { sdpTransform: tuneOpusSdp };
 
+function audioSender(call) {
+  const pc = call && call.peerConnection;
+  if (!pc) return null;
+  const senders = pc.getSenders();
+  return senders.find(s => s.track && s.track.kind === 'audio') || senders[0] || null;
+}
+
 // Hard cap on the sender, in case the remote browser ignores the fmtp hint.
 function capSender(call, tries = 0) {
-  const pc = call && call.peerConnection;
-  const senders = pc ? pc.getSenders().filter(x => x.track && x.track.kind === 'audio') : [];
-  if (!senders.length) {
+  const sender = audioSender(call);
+  if (!sender) {
     if (tries < 20) setTimeout(() => capSender(call, tries + 1), 150);
     return;
   }
-  senders.forEach(sender => {
-    try {
-      const prm = sender.getParameters();
-      if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
-      prm.encodings[0].maxBitrate = VOICE_BITRATE;
-      prm.encodings[0].priority = 'high';
-      prm.encodings[0].networkPriority = 'high';
-      sender.setParameters(prm).catch(() => {});
-    } catch (e) {}
-  });
+  try {
+    const prm = sender.getParameters();
+    if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+    prm.encodings[0].maxBitrate = VOICE_BITRATE;
+    prm.encodings[0].priority = 'high';
+    prm.encodings[0].networkPriority = 'high';
+    sender.setParameters(prm).catch(() => {});
+  } catch (e) {}
 }
 
 function tuneReceivers(call) {
@@ -72,14 +81,16 @@ function tuneReceivers(call) {
 
 const state = {
   peer: null,
-  rawStream: null,   // microphone as captured (stopped on leave)
-  localStream: null, // processed stream that is actually sent
-  outCall: null,
-  inCall: null,
-  micOn: false,      // mic stream acquired and track enabled
+  call: null,            // the single two-way media call
+  callState: 'none',     // 'none' | 'connecting' | 'connected' | 'failed'
+  redials: 0,
+  redialTimer: 0,
+  rawStream: null,       // microphone as captured (stopped on leave)
+  chain: null,           // processing chain from ../audio/micchain.js
+  micOn: false,
   requesting: false,
   error: '',
-  remoteLive: false, // receiving remote audio
+  remoteLive: false,
   remoteSpeaking: false,
   localSpeaking: false
 };
@@ -87,39 +98,100 @@ const state = {
 // Mixer values pushed in from the settings panel.
 const mix = { voiceVol: 1, outMuted: false, micGain: 1, gate: 0.025 };
 
-// Microphone processing graph: band-pass for speech, leveler, noise gate, gain.
-let micCtx = null;
-let micNodes = null;
-let micLevel = 0;
-let micTimer = 0;
-let micLoudAt = 0;
+let hooks = {
+  getRemoteId: () => null,
+  getRole: () => 'guest',
+  isConnected: null,
+  onChange: () => {},
+  onRemoteSpeaking: () => {},
+  onLocalSpeaking: () => {}
+};
 
-let hooks = { getRemoteId: () => null, onChange: () => {}, onRemoteSpeaking: () => {}, onLocalSpeaking: () => {} };
+let ctx = null;          // shared AudioContext: silent stub, mic chain, remote level meter
+let stubTrack = null;
 let audioEl = null;
-let levelCtx = null;
-let levelAnalyser = null;
 let levelSource = null;
+let levelAnalyser = null;
 let levelTimer = 0;
 let lastLoudAt = 0;
+let statPrev = null;     // { pc, t, sent, recv } for kbps deltas
 
 export function setupVoice(h) {
   hooks = { ...hooks, ...h };
 }
 
+function isLinkUp() {
+  return hooks.isConnected ? !!hooks.isConnected() : !!hooks.getRemoteId();
+}
+
 export function getVoiceState() {
   return {
-    hasMic: !!state.localStream,
+    hasMic: !!state.chain,
     micOn: state.micOn,
     requesting: state.requesting,
     error: state.error,
     remoteLive: state.remoteLive,
     remoteSpeaking: state.remoteSpeaking,
-    localSpeaking: state.localSpeaking
+    localSpeaking: state.localSpeaking,
+    callState: state.callState
   };
 }
 
 function changed() {
   try { hooks.onChange(getVoiceState()); } catch (e) {}
+}
+
+function getCtx() {
+  if (ctx) return ctx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  try { ctx = new Ctx(); } catch (e) { ctx = null; }
+  return ctx;
+}
+
+function resumeCtx() {
+  const c = getCtx();
+  if (c && c.state === 'suspended') c.resume().catch(() => {});
+  return c;
+}
+
+// Silent track sent while the mic is off: keeps the call two-way from the first second.
+function getStubTrack() {
+  if (stubTrack && stubTrack.readyState === 'live') return stubTrack;
+  const c = getCtx();
+  if (c) {
+    try {
+      stubTrack = c.createMediaStreamDestination().stream.getAudioTracks()[0] || null;
+    } catch (e) { stubTrack = null; }
+  }
+  return stubTrack;
+}
+
+function micTrack() {
+  return state.chain && state.chain.stream ? (state.chain.stream.getAudioTracks()[0] || null) : null;
+}
+
+function currentTrack() {
+  return (state.micOn && micTrack()) || getStubTrack();
+}
+
+function outgoingStream() {
+  const t = currentTrack();
+  return t ? new MediaStream([t]) : new MediaStream();
+}
+
+// Put the right track (mic or stub) on the live call's sender.
+function applyTrack(tries = 0) {
+  const call = state.call;
+  if (!call) return; // picked up by outgoingStream() when the call starts
+  const sender = audioSender(call);
+  const t = currentTrack();
+  if (!sender || !t) {
+    if (tries < 20) setTimeout(() => { if (state.call === call) applyTrack(tries + 1); }, 150);
+    return;
+  }
+  if (sender.track === t) return;
+  sender.replaceTrack(t).then(() => capSender(call)).catch(() => {});
 }
 
 function ensureAudioEl() {
@@ -132,11 +204,12 @@ function ensureAudioEl() {
   // Autoplay policy: if remote audio arrived before any click/key, start it on the next gesture.
   const kick = () => resumeVoicePlayback();
   ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, kick, { capture: true, passive: true }));
+  applyOutput();
   return audioEl;
 }
 
 function resumeVoicePlayback() {
-  if (levelCtx && levelCtx.state === 'suspended') levelCtx.resume().catch(() => {});
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
   if (audioEl && audioEl.srcObject && audioEl.paused) {
     const pr = audioEl.play();
     if (pr && pr.catch) pr.catch(() => {});
@@ -144,102 +217,39 @@ function resumeVoicePlayback() {
 }
 
 function applyOutput() {
-  const el = ensureAudioEl();
-  el.muted = mix.outMuted;
-  el.volume = Math.min(1, Math.max(0, mix.voiceVol));
+  if (!audioEl) return;
+  audioEl.muted = mix.outMuted;
+  audioEl.volume = Math.min(1, Math.max(0, mix.voiceVol));
 }
 
 export function setVoiceOutputMuted(m) {
   mix.outMuted = !!m;
+  ensureAudioEl();
   applyOutput();
 }
 
 export function setVoiceVolume(v) {
   mix.voiceVol = v;
+  ensureAudioEl();
   applyOutput();
 }
 
 export function setMicGain(v) {
   mix.micGain = v;
-  if (micNodes && micCtx) micNodes.gain.gain.setTargetAtTime(v, micCtx.currentTime, 0.05);
+  if (state.chain) { try { state.chain.setGain(v); } catch (e) {} }
 }
 
 export function setGateThreshold(v) {
-  mix.gate = v;
+  mix.gate = v; // the chain reads it through getGate()
 }
 
 // Live microphone level (RMS, 0..~0.5) for the settings meter.
 export function getMicLevel() {
-  return micLevel;
+  if (!state.chain) return 0;
+  try { return state.chain.getLevel() || 0; } catch (e) { return 0; }
 }
 
-function buildMicChain(raw) {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return raw;
-  try {
-    if (!micCtx) micCtx = new Ctx();
-    if (micCtx.state === 'suspended') micCtx.resume().catch(() => {});
-    const src = micCtx.createMediaStreamSource(raw);
-    const hp = micCtx.createBiquadFilter();
-    hp.type = 'highpass'; hp.frequency.value = 110; hp.Q.value = 0.7;   // rumble, bass from speakers
-    const lp = micCtx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 7800; lp.Q.value = 0.7;   // cymbals, hiss
-    const comp = micCtx.createDynamicsCompressor();                    // even out loud/quiet speech
-    comp.threshold.value = -26; comp.knee.value = 10; comp.ratio.value = 4;
-    comp.attack.value = 0.005; comp.release.value = 0.2;
-    const gate = micCtx.createGain();
-    gate.gain.value = 0;
-    const gain = micCtx.createGain();
-    gain.gain.value = mix.micGain;
-    const analyser = micCtx.createAnalyser();
-    analyser.fftSize = 512;
-    const dest = micCtx.createMediaStreamDestination();
-    src.connect(hp).connect(lp);
-    lp.connect(analyser);
-    lp.connect(comp).connect(gate).connect(gain).connect(dest);
-    micNodes = { src, gate, gain, analyser, dest };
-
-    // Noise gate: open fast on speech, hold, close softly. Leaked music/hits below the threshold never go out,
-    // and with DTX a closed gate means almost no packets are sent at all.
-    const buf = new Uint8Array(analyser.fftSize);
-    let open = false;
-    micTimer = setInterval(() => {
-      analyser.getByteTimeDomainData(buf);
-      let sum = 0;
-      for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-      micLevel = Math.sqrt(sum / buf.length);
-      const now = performance.now();
-      if (micLevel > mix.gate) micLoudAt = now;
-      const shouldOpen = state.micOn && now - micLoudAt < 320;
-      if (shouldOpen !== open) {
-        open = shouldOpen;
-        gate.gain.setTargetAtTime(open ? 1 : 0, micCtx.currentTime, open ? 0.008 : 0.08);
-      }
-      if (state.localSpeaking !== open) {
-        state.localSpeaking = open;
-        try { hooks.onLocalSpeaking && hooks.onLocalSpeaking(open); } catch (e) {}
-        changed();
-      }
-    }, 30);
-    const out = dest.stream;
-    out.getAudioTracks().forEach(t => { try { t.contentHint = 'speech'; } catch (e) {} });
-    return out;
-  } catch (e) {
-    return raw;
-  }
-}
-
-function destroyMicChain() {
-  clearInterval(micTimer);
-  micTimer = 0;
-  if (micNodes) { try { micNodes.src.disconnect(); } catch (e) {} }
-  micNodes = null;
-  micLevel = 0;
-  if (state.localSpeaking) {
-    state.localSpeaking = false;
-    try { hooks.onLocalSpeaking && hooks.onLocalSpeaking(false); } catch (e) {}
-  }
-}
+// ---------- Call lifecycle ----------
 
 // Register the incoming-call handler on a freshly created Peer.
 export function attachVoicePeer(p) {
@@ -248,29 +258,98 @@ export function attachVoicePeer(p) {
     if (state.peer !== p) { try { call.close(); } catch (e) {} return; }
     const remoteId = hooks.getRemoteId();
     if (remoteId && call.peer !== remoteId) { try { call.close(); } catch (e) {} return; }
-    if (state.inCall) { try { state.inCall.close(); } catch (e) {} }
-    state.inCall = call;
-    call.on('stream', stream => {
-      if (state.inCall !== call) return;
-      tuneReceivers(call);
-      playRemote(stream);
-    });
-    const drop = () => {
-      if (state.inCall !== call) return;
-      state.inCall = null;
-      stopRemote();
-    };
-    call.on('close', drop);
-    call.on('error', drop);
-    call.answer(undefined, SDP_OPTS); // receive-only: our own mic goes out on our own outgoing call
+    closeCall(); // a fresh dial from the host replaces whatever was there
+    call.answer(outgoingStream(), SDP_OPTS);
+    bindCall(call);
   });
 }
+
+function placeCall() {
+  const remoteId = hooks.getRemoteId();
+  if (!state.peer || !remoteId || !isLinkUp()) return;
+  closeCall();
+  let call = null;
+  try { call = state.peer.call(remoteId, outgoingStream(), SDP_OPTS); } catch (e) { call = null; }
+  if (!call) { scheduleRedial(); return; }
+  bindCall(call);
+}
+
+function bindCall(call) {
+  state.call = call;
+  state.callState = 'connecting';
+  changed();
+
+  call.on('stream', stream => {
+    if (state.call !== call) return;
+    state.callState = 'connected';
+    state.redials = 0;
+    tuneReceivers(call);
+    playRemote(stream);
+  });
+  const drop = (failed) => {
+    if (state.call !== call) return;
+    state.call = null;
+    state.callState = failed ? 'failed' : 'none';
+    stopRemote();
+    scheduleRedial();
+  };
+  call.on('close', () => drop(false));
+  call.on('error', () => drop(true));
+
+  capSender(call);
+  applyTrack();
+  watchIce(call);
+}
+
+function watchIce(call, tries = 0) {
+  const pc = call.peerConnection;
+  if (!pc) {
+    if (tries < 20) setTimeout(() => { if (state.call === call) watchIce(call, tries + 1); }, 150);
+    return;
+  }
+  pc.addEventListener('iceconnectionstatechange', () => {
+    if (state.call !== call) return;
+    const s = pc.iceConnectionState;
+    if (s === 'connected' || s === 'completed') {
+      if (state.callState !== 'connected') { state.callState = 'connected'; state.redials = 0; changed(); }
+    } else if (s === 'failed') {
+      state.callState = 'failed';
+      changed();
+      try { call.close(); } catch (e) {} // 'close' → drop → redial
+    }
+  });
+}
+
+// Only the host redials, so the two sides never race each other with crossing calls.
+function scheduleRedial() {
+  clearTimeout(state.redialTimer);
+  state.redialTimer = 0;
+  if (hooks.getRole() !== 'host' || !state.peer || !isLinkUp()) { changed(); return; }
+  if (state.redials >= REDIAL_MAX) { state.callState = 'failed'; changed(); return; }
+  state.redials++;
+  state.redialTimer = setTimeout(() => {
+    state.redialTimer = 0;
+    if (!state.call && isLinkUp()) placeCall();
+  }, REDIAL_DELAY_MS);
+  changed();
+}
+
+function closeCall() {
+  clearTimeout(state.redialTimer);
+  state.redialTimer = 0;
+  const call = state.call;
+  state.call = null;
+  if (call) { try { call.close(); } catch (e) {} }
+  statPrev = null;
+}
+
+// ---------- Remote audio ----------
 
 function playRemote(stream) {
   const el = ensureAudioEl();
   el.srcObject = stream;
   const pr = el.play();
-  if (pr && pr.catch) pr.catch(() => {}); // autoplay is unlocked by the in-game gesture
+  if (pr && pr.catch) pr.catch(() => {}); // started on the next gesture by ensureAudioEl's listener
   state.remoteLive = true;
   startLevelMeter(stream);
   changed();
@@ -293,13 +372,11 @@ function setRemoteSpeaking(v) {
 
 function startLevelMeter(stream) {
   stopLevelMeter();
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
+  const c = getCtx();
+  if (!c) return;
   try {
-    if (!levelCtx) levelCtx = new Ctx();
-    if (levelCtx.state === 'suspended') levelCtx.resume().catch(() => {});
-    levelSource = levelCtx.createMediaStreamSource(stream);
-    levelAnalyser = levelCtx.createAnalyser();
+    levelSource = c.createMediaStreamSource(stream);
+    levelAnalyser = c.createAnalyser();
     levelAnalyser.fftSize = 512;
     levelSource.connect(levelAnalyser); // analysis only, not routed to speakers
     const buf = new Uint8Array(levelAnalyser.fftSize);
@@ -324,20 +401,9 @@ function stopLevelMeter() {
   levelAnalyser = null;
 }
 
-function callRemote() {
-  const remoteId = hooks.getRemoteId();
-  if (!state.peer || !state.localStream || !remoteId) return;
-  if (state.outCall) { try { state.outCall.close(); } catch (e) {} }
-  const call = state.peer.call(remoteId, state.localStream, SDP_OPTS);
-  if (!call) return;
-  state.outCall = call;
-  capSender(call);
-  const drop = () => { if (state.outCall === call) state.outCall = null; };
-  call.on('close', drop);
-  call.on('error', drop);
-}
+// ---------- Microphone ----------
 
-async function acquireMic() {
+async function acquireMic(c) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     state.error = 'Браузер не даёт доступ к микрофону (нужен HTTPS)';
     changed();
@@ -348,17 +414,31 @@ async function acquireMic() {
   changed();
   try {
     state.rawStream = await navigator.mediaDevices.getUserMedia({
-      // Browser AGC fights our own leveler and pumps game noise up between words, so it stays off.
+      // Browser AGC fights the chain's leveler and pumps game noise up between words, so it stays off.
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 },
       video: false
     });
+    state.chain = createMicChain(state.rawStream, {
+      ctx: c,
+      getGate: () => mix.gate,
+      getGain: () => mix.micGain,
+      onSpeaking: v => {
+        if (state.localSpeaking === v) return;
+        state.localSpeaking = v;
+        try { hooks.onLocalSpeaking(v); } catch (e) {}
+        changed();
+      }
+    });
     state.micOn = true;
-    state.localStream = buildMicChain(state.rawStream);
+    try { state.chain.setEnabled(true); } catch (e) {}
     return true;
   } catch (e) {
     state.error = (e && e.name === 'NotAllowedError')
       ? 'Доступ к микрофону запрещён — разреши его в настройках сайта'
       : 'Микрофон не найден или занят';
+    if (state.rawStream) state.rawStream.getTracks().forEach(t => { try { t.stop(); } catch (er) {} });
+    state.rawStream = null;
+    state.chain = null;
     return false;
   } finally {
     state.requesting = false;
@@ -368,44 +448,85 @@ async function acquireMic() {
 
 // Mic button: first press asks for the mic and starts sending; later presses mute/unmute.
 export async function toggleMic() {
-  if (state.requesting) return;
+  // Synchronously inside the click: create/resume the context before any await,
+  // otherwise Safari/iOS keeps it suspended and only silence goes out.
+  const c = resumeCtx();
   ensureAudioEl();
   resumeVoicePlayback();
-  if (micCtx && micCtx.state === 'suspended') micCtx.resume().catch(() => {});
-  if (!state.localStream) {
-    const ok = await acquireMic();
-    if (ok) callRemote();
+  if (state.requesting) return;
+  if (!state.chain) {
+    const ok = await acquireMic(c);
+    if (ok) applyTrack();
     return;
   }
   state.micOn = !state.micOn;
-  state.localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
-  if (micNodes && micCtx && !state.micOn) micNodes.gate.gain.setTargetAtTime(0, micCtx.currentTime, 0.02);
+  try { state.chain.setEnabled(state.micOn); } catch (e) {}
+  applyTrack(); // muted → silent stub goes out (and with DTX almost no packets)
   changed();
 }
 
-// Data channel opened: if the mic is already on, start sending right away.
+// Data channel opened: the host dials right away, the guest waits for the call.
 export function voiceOnConnected() {
-  if (state.localStream) callRemote();
+  getStubTrack();
+  state.redials = 0;
+  if (hooks.getRole() === 'host') placeCall();
 }
 
-// Data channel lost: drop calls but keep the mic so a reconnect resumes voice.
+// Data channel lost: drop the call but keep the mic so a reconnect resumes voice.
 export function voiceOnDisconnected() {
-  if (state.outCall) { try { state.outCall.close(); } catch (e) {} state.outCall = null; }
-  if (state.inCall) { try { state.inCall.close(); } catch (e) {} state.inCall = null; }
+  closeCall();
+  state.callState = 'none';
+  state.redials = 0;
   stopRemote();
 }
 
 // Leaving the room: release the microphone completely.
 export function stopVoiceChat() {
   voiceOnDisconnected();
-  destroyMicChain();
-  [state.rawStream, state.localStream].forEach(st => {
-    if (st) st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-  });
+  if (state.chain) { try { state.chain.destroy(); } catch (e) {} }
+  state.chain = null;
+  if (state.rawStream) state.rawStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
   state.rawStream = null;
-  state.localStream = null;
   state.micOn = false;
   state.error = '';
+  if (state.localSpeaking) {
+    state.localSpeaking = false;
+    try { hooks.onLocalSpeaking(false); } catch (e) {}
+  }
   state.peer = null;
   changed();
+}
+
+// ---------- Diagnostics ----------
+
+export async function getVoiceLinkStats() {
+  const call = state.call;
+  const pc = call && call.peerConnection;
+  const sender = audioSender(call);
+  const mt = micTrack();
+  const base = {
+    callState: state.callState,
+    ice: pc ? pc.iceConnectionState : 'none',
+    sendKbps: 0,
+    recvKbps: 0,
+    sending: !!(state.micOn && mt && sender && sender.track === mt),
+    micOn: state.micOn
+  };
+  if (!pc) { statPrev = null; return base; }
+  try {
+    const rep = await pc.getStats();
+    let sent = 0, recv = 0, t = performance.now();
+    rep.forEach(r => {
+      if (r.kind !== 'audio' && r.mediaType !== 'audio') return;
+      if (r.type === 'outbound-rtp') sent += r.bytesSent || 0;
+      else if (r.type === 'inbound-rtp') recv += r.bytesReceived || 0;
+    });
+    if (statPrev && statPrev.pc === pc && t > statPrev.t) {
+      const sec = (t - statPrev.t) / 1000;
+      base.sendKbps = Math.max(0, +((sent - statPrev.sent) * 8 / sec / 1000).toFixed(1));
+      base.recvKbps = Math.max(0, +((recv - statPrev.recv) * 8 / sec / 1000).toFixed(1));
+    }
+    statPrev = { pc, t, sent, recv };
+  } catch (e) {}
+  return base;
 }
