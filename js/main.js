@@ -384,7 +384,7 @@ function playYtTrack(mode, restartTrack = false) {
     ytPlayer.setVolume(voiceSpeaking ? 16 : (musicDucked ? 22 : 74));
     if (ytCurrentVideoId !== targetId) {
       ytCurrentVideoId = targetId;
-      ytPlayer.loadVideoById({ videoId: targetId, startSeconds: 0 });
+      ytPlayer.loadVideoById({ videoId: targetId, startSeconds: 0, suggestedQuality: 'tiny' });
     } else {
       if (restartTrack) ytPlayer.seekTo(0, true);
       ytPlayer.playVideo();
@@ -393,6 +393,14 @@ function playYtTrack(mode, restartTrack = false) {
   } catch (e) {
     return false;
   }
+}
+
+// The music player is invisible, so ask YouTube for the smallest stream to leave bandwidth for voice and netplay.
+// YouTube may ignore the hint (the API marks it deprecated); the tiny player size keeps it low anyway.
+function forceYtLowQuality() {
+  if (!ytPlayer) return;
+  try { if (typeof ytPlayer.setPlaybackQuality === 'function') ytPlayer.setPlaybackQuality('tiny'); } catch (e) {}
+  try { if (typeof ytPlayer.setPlaybackQualityRange === 'function') ytPlayer.setPlaybackQualityRange('tiny', 'small'); } catch (e) {}
 }
 
 function loadYouTubeAPI() {
@@ -415,6 +423,7 @@ function loadYouTubeAPI() {
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
+          vq: 'tiny',          // lowest stream: video is hidden, only the audio matters
           loop: 1,
           playlist: ytCurrentVideoId,
           ...(originParam ? { origin: originParam } : {})
@@ -422,6 +431,7 @@ function loadYouTubeAPI() {
         events: {
           onReady: () => {
             ytReady = true;
+            forceYtLowQuality();
             try { ytPlayer.setVolume(74); } catch (e) {}
             if ((musicMode === 'metal' || musicMode === 'fight') && !muted && !musicMuted) {
               playYtTrack(musicMode, false);
@@ -432,6 +442,7 @@ function loadYouTubeAPI() {
             const YT = window.YT;
             if (!YT) return;
             if (ev.data === YT.PlayerState.PLAYING) {
+              forceYtLowQuality();
               ytPlaying = true;
               ytFailed = false;
               if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
