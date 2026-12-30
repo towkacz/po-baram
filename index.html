@@ -1330,60 +1330,103 @@ const MOVES = {
     name: 'ЗЕМЛЕТРЯСЕНИЕ!', kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 2.15, recovery: 0.36,
     dmg: 14, range: 12.0, height: 'low', hitZone: 'body', blood: 2, crunch: true, guardBreak: true,
     kb: 5.2, stun: 0.64, shake: 0.86, lunge: 0.0, launch: 5.6
-  }
+  },
+  // ---------- 21 Brand-New Cinematic Arena-Shaking Fatalities (3 New per Character -> 4 Total!) ----------
+  // АЙТИШНИК (3 new)
+  fat_it_laser:     { name: 'DDOS-ЛАЗЕР С ОРБИТЫ!',    kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.95, recovery: 0.36, dmg: 14, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 7.4, stun: 0.70, shake: 0.78, lunge: 0, launch: 5.8 },
+  fat_it_bsod:      { name: 'СИНИЙ ЭКРАН СМЕРТИ!',     kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 1.85, recovery: 0.36, dmg: 16, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 8.6, stun: 0.74, shake: 0.88, lunge: 0, launch: 6.0 },
+  fat_it_tornado:   { name: 'ВИХРЬ ГАДЖЕТОВ!',         kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 1.95, recovery: 0.34, dmg: 12, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 7.2, stun: 0.68, shake: 0.72, lunge: 0, launch: 6.8 },
+  // КРИПТАН (3 new)
+  fat_cr_rocket:    { name: 'ТУЗЕМУН-РАКЕТА!',         kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 2.15, recovery: 0.38, dmg: 16, range: 12, height: 'mid', hitZone: 'body', blood: 3, crunch: true, guardBreak: true, kb: 8.8, stun: 0.76, shake: 0.90, lunge: 0, launch: 7.6 },
+  fat_cr_candle:    { name: 'КРАХ БИРЖИ -99%!',        kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.85, recovery: 0.36, dmg: 18, range: 12, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, kb: 8.4, stun: 0.72, shake: 0.88, lunge: 0, launch: 5.8 },
+  fat_cr_bullion:   { name: 'ДОЖДЬ ЗОЛОТЫХ СЛИТКОВ!',  kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 2.05, recovery: 0.36, dmg: 12, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 7.8, stun: 0.70, shake: 0.84, lunge: 0, launch: 5.6 },
+  // БАРИСТА (3 new)
+  fat_ba_geyser:    { name: 'ЭСПРЕССО-ГЕЙЗЕР!',        kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 1.95, recovery: 0.36, dmg: 13, range: 12, height: 'low', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 6.8, stun: 0.68, shake: 0.82, lunge: 0, launch: 6.6 },
+  fat_ba_tsunami:   { name: 'МАТЧА-ЦУНАМИ!',           kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.95, recovery: 0.36, dmg: 15, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 9.2, stun: 0.74, shake: 0.80, lunge: 0, launch: 5.8 },
+  fat_ba_slashes:   { name: 'ТЫСЯЧА РАССЕЧЕНИЙ!',      kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 2.05, recovery: 0.38, dmg: 11, range: 12, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, kb: 8.4, stun: 0.76, shake: 0.86, lunge: 0, launch: 6.2 },
+  // ЭСКОРТНИЦА (3 new)
+  fat_gl_kiss:      { name: 'МЕГА-ПОЦЕЛУЙ!',           kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 1.90, recovery: 0.36, dmg: 18, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 9.0, stun: 0.76, shake: 0.84, lunge: 0, launch: 6.2 },
+  fat_gl_meteor:    { name: 'КАБЛУК-МЕТЕОР!',          kind: 'fatality', fatality: true, ranged: true, startup: 0.36, active: 1.95, recovery: 0.36, dmg: 18, range: 12, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, kb: 8.8, stun: 0.76, shake: 0.92, lunge: 0, launch: 6.6 },
+  fat_gl_paparazzi: { name: 'ОГЛУШЕНИЕ ПАПАРАЦЦИ!',    kind: 'fatality', fatality: true, ranged: true, startup: 0.28, active: 1.95, recovery: 0.34, dmg: 12, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 7.6, stun: 0.74, shake: 0.78, lunge: 0, launch: 5.4 },
+  // ПРОШМАНДОВЕЦ (3 new)
+  fat_ro_thorns:    { name: 'ШИПЫ ИЗ ПРЕИСПОДНЕЙ!',    kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 1.95, recovery: 0.36, dmg: 13, range: 12, height: 'low', hitZone: 'body', blood: 3, crunch: true, guardBreak: true, kb: 7.2, stun: 0.72, shake: 0.84, lunge: 0, launch: 6.4 },
+  fat_ro_champagne: { name: 'ПУШКА ИЗ ШАМПАНСКОГО!',   kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.95, recovery: 0.36, dmg: 15, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 9.4, stun: 0.74, shake: 0.82, lunge: 0, launch: 6.0 },
+  fat_ro_serenade:  { name: 'АККОРД РАЗБИТЫХ СЕРДЕЦ!', kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 1.95, recovery: 0.36, dmg: 13, range: 12, height: 'mid', hitZone: 'head', blood: 2, crunch: true, guardBreak: true, kb: 8.6, stun: 0.72, shake: 0.86, lunge: 0, launch: 5.8 },
+  // ДИДЖЕЙ (3 new)
+  fat_dj_drop:      { name: 'МЕГА-ДРОП 1000 КВТ!',     kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 2.05, recovery: 0.36, dmg: 15, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 9.6, stun: 0.76, shake: 0.92, lunge: 0, launch: 6.6 },
+  fat_dj_vinyl:     { name: 'ВИНИЛОВАЯ ПИЛА!',         kind: 'fatality', fatality: true, ranged: true, startup: 0.30, active: 2.00, recovery: 0.34, dmg: 12, range: 12, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, kb: 8.2, stun: 0.72, shake: 0.80, lunge: 0, launch: 5.8 },
+  fat_dj_lasers:    { name: 'ЛАЗЕРЫ БЕРГХАЙНА!',       kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 2.05, recovery: 0.36, dmg: 14, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 8.8, stun: 0.76, shake: 0.88, lunge: 0, launch: 6.2 },
+  // МАКЛЕР (3 new)
+  fat_br_wreck:     { name: 'СНОС ЗДАНИЯ!',            kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.95, recovery: 0.36, dmg: 18, range: 12, height: 'mid', hitZone: 'body', blood: 3, crunch: true, guardBreak: true, kb: 9.8, stun: 0.78, shake: 0.92, lunge: 0, launch: 6.6 },
+  fat_br_cage:      { name: 'КЛЕТКА ИПОТЕКИ!',         kind: 'fatality', fatality: true, ranged: true, startup: 0.32, active: 2.05, recovery: 0.36, dmg: 15, range: 12, height: 'mid', hitZone: 'body', blood: 2, crunch: true, guardBreak: true, kb: 8.4, stun: 0.74, shake: 0.86, lunge: 0, launch: 6.0 },
+  fat_br_slab:      { name: 'ПЛИТА $5000/МЕС!',        kind: 'fatality', fatality: true, ranged: true, startup: 0.34, active: 1.95, recovery: 0.36, dmg: 18, range: 12, height: 'mid', hitZone: 'head', blood: 3, crunch: true, guardBreak: true, kb: 8.6, stun: 0.76, shake: 0.94, lunge: 0, launch: 6.2 }
 };
 
-const FATALITIES = {
-  glamour: {
-    move: 'fat_glamour',
-    title: 'ВЕРТУШКА СУМОЧКОЙ!',
-    shout: 'Сука!',
-    color: 0xff2e7a,
-    hint: 'Сумочка-вертушка с диким криком'
-  },
-  itguy: {
-    move: 'fat_itguy',
-    title: 'ОЧКИ-БУМЕРАНГ!',
-    shout: 'Бля!',
-    color: 0x38f2ff,
-    hint: 'Запуск очков как бумеранг'
-  },
-  crypto: {
-    move: 'fat_crypto',
-    title: 'КРИПТО-ПУЗО!',
-    shout: 'Сука!',
-    color: 0xffca3a,
-    hint: 'Сейсмический удар пузом'
-  },
-  barista: {
-    move: 'fat_barista',
-    title: 'ПРИЗЫВ ДУХОВ!',
-    shout: 'Ааа!',
-    color: 0x4bffc4,
-    hint: 'Призыв 3 японских духов'
-  },
-  romantic: {
-    move: 'fat_romantic',
-    title: 'БУКЕТ-ГРАНАТА!',
-    shout: 'Пиздец!',
-    color: 0xff5a2b,
-    hint: 'Взрывной бросок букета'
-  },
-  dj: {
-    move: 'fat_dj',
-    title: 'БАС-ПУК!',
-    shout: 'Блядь!',
-    color: 0x7dff2e,
-    hint: 'Громкий убойный саб-бас пук'
-  },
-  broker: {
-    move: 'fat_broker',
-    title: 'ЗЕМЛЕТРЯСЕНИЕ!',
-    shout: 'Пиздец!',
-    color: 0xff8c24,
-    hint: 'Мощное землетрясение на пару секунд'
-  }
+const FATALITY_POOL = {
+  glamour: [
+    { move: 'fat_glamour',      title: 'ВЕРТУШКА СУМОЧКОЙ!',   shout: 'Сука!',   color: 0xff2e7a, cam: 'orbit_low',      pose: 'orig',    hint: 'Сумочка-вертушка с диким криком' },
+    { move: 'fat_gl_kiss',      title: 'МЕГА-ПОЦЕЛУЙ!',        shout: 'Ах!',     color: 0xff1f68, cam: 'side_sweep',     pose: 'kiss',    hint: 'Гигантский неоновый поцелуй-взрыв' },
+    { move: 'fat_gl_meteor',    title: 'КАБЛУК-МЕТЕОР!',       shout: 'Сука!',   color: 0xe638ff, cam: 'hero_sky',       pose: 'meteor',  hint: 'Удар каблуком с неба до трещин' },
+    { move: 'fat_gl_paparazzi', title: 'ОГЛУШЕНИЕ ПАПАРАЦЦИ!', shout: 'Блядь!',  color: 0xfff0f8, cam: 'zoom_cuts',      pose: 'model',   hint: 'Шквал ослепляющих фотовспышек' }
+  ],
+  itguy: [
+    { move: 'fat_itguy',        title: 'ОЧКИ-БУМЕРАНГ!',       shout: 'Бля!',    color: 0x38f2ff, cam: 'side_sweep',     pose: 'orig',    hint: 'Запуск очков как бумеранг' },
+    { move: 'fat_it_laser',     title: 'DDOS-ЛАЗЕР С ОРБИТЫ!', shout: 'Пиздец!', color: 0x18ff6a, cam: 'orbit_low',      pose: 'hacker',  hint: 'Орбитальный матричный лазер' },
+    { move: 'fat_it_bsod',      title: 'СИНИЙ ЭКРАН СМЕРТИ!',  shout: 'Блядь!',  color: 0x1f6bff, cam: 'crash_drop',     pose: 'summon',  hint: 'Гигантский BSOD с молниями' },
+    { move: 'fat_it_tornado',   title: 'ВИХРЬ ГАДЖЕТОВ!',      shout: 'Ёпт!',    color: 0x00f0ff, cam: 'hero_sky',       pose: 'spin',    hint: 'Кибер-торнадо из гаджетов' }
+  ],
+  crypto: [
+    { move: 'fat_crypto',       title: 'КРИПТО-ПУЗО!',         shout: 'Сука!',   color: 0xffca3a, cam: 'crash_drop',     pose: 'orig',    hint: 'Сейсмический удар пузом' },
+    { move: 'fat_cr_rocket',    title: 'ТУЗЕМУН-РАКЕТА!',      shout: 'Пиздец!', color: 0xffae19, cam: 'hero_sky',       pose: 'summon',  hint: 'Запуск в космос и падение метеором' },
+    { move: 'fat_cr_candle',    title: 'КРАХ БИРЖИ -99%!',     shout: 'Блядь!',  color: 0xff2838, cam: 'crash_drop',     pose: 'snap',    hint: 'Гигантская красная свеча с неба' },
+    { move: 'fat_cr_bullion',   title: 'ДОЖДЬ СЛИТКОВ!',       shout: 'Сука!',   color: 0xffd740, cam: 'orbit_low',      pose: 'summon',  hint: 'Метеоритный град золотых слитков' }
+  ],
+  barista: [
+    { move: 'fat_barista',      title: 'ПРИЗЫВ ДУХОВ!',        shout: 'Ааа!',    color: 0x4bffc4, cam: 'orbit_low',      pose: 'orig',    hint: 'Призыв 3 японских духов' },
+    { move: 'fat_ba_geyser',    title: 'ЭСПРЕССО-ГЕЙЗЕР!',     shout: 'Бля!',    color: 0xd47634, cam: 'crash_drop',     pose: 'stomp',   hint: 'Кипящие столбы кофе и пара' },
+    { move: 'fat_ba_tsunami',   title: 'МАТЧА-ЦУНАМИ!',        shout: 'Ааа!',    color: 0x2ee87c, cam: 'side_sweep',     pose: 'summon',  hint: 'Изумрудная волна матча с сакурой' },
+    { move: 'fat_ba_slashes',   title: 'ТЫСЯЧА РАССЕЧЕНИЙ!',   shout: 'Сука!',   color: 0xff7eb6, cam: 'blackout_slash', pose: 'slash',   hint: 'Темнота и 5 аниме-разрезов' }
+  ],
+  romantic: [
+    { move: 'fat_romantic',     title: 'БУКЕТ-ГРАНАТА!',       shout: 'Пиздец!', color: 0xff5a2b, cam: 'side_sweep',     pose: 'orig',    hint: 'Взрывной бросок букета' },
+    { move: 'fat_ro_thorns',    title: 'ШИПЫ ИЗ ПРЕИСПОДНЕЙ!', shout: 'Бля!',    color: 0xe62048, cam: 'orbit_low',      pose: 'kneel',   hint: 'Гигантские шипастые лианы из земли' },
+    { move: 'fat_ro_champagne', title: 'ПУШКА ШАМПАНСКОГО!',   shout: 'Ёпт!',    color: 0xffd54f, cam: 'side_sweep',     pose: 'cannon',  hint: 'Реактивная пробка и золотой салют' },
+    { move: 'fat_ro_serenade',  title: 'АККОРД СЕРДЕЦ!',       shout: 'Ааа!',    color: 0xff3da8, cam: 'zoom_cuts',      pose: 'guitar',  hint: 'Рок-аккорд, сотрясающий квартал' }
+  ],
+  dj: [
+    { move: 'fat_dj',           title: 'БАС-ПУК!',             shout: 'Блядь!',  color: 0x7dff2e, cam: 'crash_drop',     pose: 'orig',    hint: 'Громкий убойный саб-бас пук' },
+    { move: 'fat_dj_drop',      title: 'МЕГА-ДРОП 1000 КВТ!',  shout: 'Пиздец!', color: 0x4cff1a, cam: 'rave_strobe',    pose: 'rave',    hint: 'Гигантские сабвуферы и кислотный дроп' },
+    { move: 'fat_dj_vinyl',     title: 'ВИНИЛОВАЯ ПИЛА!',      shout: 'Бля!',    color: 0xff3864, cam: 'zoom_cuts',      pose: 'spin',    hint: 'Три раскалённых виниловых диска' },
+    { move: 'fat_dj_lasers',    title: 'ЛАЗЕРЫ БЕРГХАЙНА!',    shout: 'Сука!',   color: 0x00e5ff, cam: 'blackout_slash', pose: 'rave',    hint: 'Отключение фонарей и 8 клубных лазеров' }
+  ],
+  broker: [
+    { move: 'fat_broker',       title: 'ЗЕМЛЕТРЯСЕНИЕ!',       shout: 'Пиздец!', color: 0xff8c24, cam: 'crash_drop',     pose: 'orig',    hint: 'Мощное землетрясение на пару секунд' },
+    { move: 'fat_br_wreck',     title: 'СНОС ЗДАНИЯ!',         shout: 'Сука!',   color: 0xff6d1f, cam: 'side_sweep',     pose: 'phone',   hint: 'Гигантский чугунный шар-баба' },
+    { move: 'fat_br_cage',      title: 'КЛЕТКА ИПОТЕКИ!',      shout: 'Блядь!',  color: 0xff2b38, cam: 'orbit_low',      pose: 'summon',  hint: 'Бетонная клетка и взрыв договоров' },
+    { move: 'fat_br_slab',      title: 'ПЛИТА $5000/МЕС!',     shout: 'Пиздец!', color: 0xffb326, cam: 'hero_sky',       pose: 'summon',  hint: 'Бетонная плита ценника с неба' }
+  ]
 };
+const FATALITIES = Object.fromEntries(Object.entries(FATALITY_POOL).map(([k, list]) => [k, list[0]]));
+const FATALITY_BY_MOVE = Object.fromEntries(Object.values(FATALITY_POOL).flat().map(f => [f.move, f]));
+
+function pickNextFatality(f) {
+  const pool = FATALITY_POOL[f.def.id] || FATALITY_POOL.itguy;
+  if (!f.fatBag || f.fatBag.length === 0) {
+    const idxs = pool.map((_, i) => i);
+    for (let i = idxs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+    }
+    // Avoid playing the exact same fatality twice in a row across bag refills!
+    if (f.lastFatMove && pool[idxs[idxs.length - 1]].move === f.lastFatMove && idxs.length > 1) {
+      [idxs[0], idxs[idxs.length - 1]] = [idxs[idxs.length - 1], idxs[0]];
+    }
+    f.fatBag = idxs;
+  }
+  const chosen = pool[f.fatBag.pop()];
+  f.lastFatMove = chosen.move;
+  return chosen;
+}
 
 const DRUNK_YELLS = [
   'Ой!',
@@ -2584,6 +2627,96 @@ const sfx = {
         playNoise(0.24, 0.20, 1450, 'bandpass', d + 0.04);
       }
     } catch (e) {}
+  },
+  fatalityLaser: () => {
+    // High-energy orbital laser charge -> scorching beam roar -> electric crackle
+    playTone(180, 1450, 0.38, 'sawtooth', 0.16, 0.00);
+    playTone(92, 46, 1.35, 'sawtooth', 0.24, 0.26);
+    playTone(54, 28, 1.45, 'sine', 0.30, 0.26);
+    playNoise(1.25, 0.28, 1650, 'bandpass', 0.28);
+    playNoise(0.45, 0.22, 3400, 'highpass', 0.34);
+  },
+  fatalityCrash: () => {
+    // Colossal falling slab / red candle / BSOD / wrecking ball slam!
+    playTone(420, 58, 0.42, 'sawtooth', 0.18, 0.00);
+    playTone(110, 20, 0.95, 'sine', 0.36, 0.32);
+    playTone(82, 18, 0.85, 'sawtooth', 0.26, 0.32);
+    playNoise(0.85, 0.38, 280, 'lowpass', 0.32);
+    playNoise(0.35, 0.26, 1950, 'bandpass', 0.34);
+  },
+  fatalityRocket: () => {
+    // Roaring rocket liftoff -> high whistle -> cataclysmic meteor re-entry!
+    playNoise(0.95, 0.30, 520, 'bandpass', 0.00);
+    playTone(95, 620, 0.78, 'sawtooth', 0.18, 0.02);
+    playTone(1250, 190, 0.52, 'sine', 0.14, 0.82);
+    playTone(115, 22, 0.95, 'sine', 0.38, 1.30);
+    playNoise(0.75, 0.40, 260, 'lowpass', 1.30);
+  },
+  fatalityWave: () => {
+    // Roaring steam geyser / giant matcha tsunami rushing across the street!
+    playNoise(1.45, 0.32, 680, 'bandpass', 0.00);
+    playNoise(1.15, 0.26, 1650, 'highpass', 0.12);
+    playTone(140, 42, 1.25, 'sine', 0.26, 0.04);
+    playTone(260, 74, 0.90, 'triangle', 0.16, 0.18);
+  },
+  fatalitySlashes: () => {
+    // 5 razor-sharp anime katana slashes in the dark -> thunderous sakura burst!
+    for (let i = 0; i < 5; i++) {
+      const d = 0.08 + i * 0.22;
+      playTone(1850 + i * 190, 340, 0.12, 'sawtooth', 0.14, d);
+      playNoise(0.10, 0.20, 3200 + i * 350, 'highpass', d);
+    }
+    playTone(105, 22, 0.85, 'sine', 0.34, 1.28);
+    playNoise(0.55, 0.32, 420, 'lowpass', 1.28);
+  },
+  fatalityRave: () => {
+    // Club riser -> monstrous 1000kW sub-bass rave drop & acid laser sweeps!
+    for (let i = 0; i < 6; i++) {
+      playTone(160 + i * 95, 220 + i * 130, 0.11, 'sawtooth', 0.12, i * 0.11);
+    }
+    playTone(68, 22, 1.15, 'sine', 0.42, 0.68);
+    playTone(136, 36, 0.95, 'sawtooth', 0.24, 0.68);
+    playNoise(0.75, 0.32, 340, 'lowpass', 0.68);
+  },
+  fatalityGuitar: () => {
+    // Distorted arena-rock power chord + shattering glass + sub-boom!
+    const chord = [110, 165, 220, 277, 330];
+    chord.forEach((f, i) => {
+      playTone(f, f * 0.985, 1.35, 'sawtooth', 0.11, i * 0.015);
+      playTone(f * 2, f * 1.98, 0.95, 'square', 0.06, i * 0.015);
+    });
+    playNoise(0.45, 0.24, 2800, 'highpass', 0.22);
+    playTone(88, 24, 0.90, 'sine', 0.30, 0.10);
+  },
+  fatalityCork: () => {
+    // Supersonic champagne cork POP! -> fizzy roaring golden jet -> fireworks!
+    playTone(240, 760, 0.08, 'sine', 0.28, 0.00);
+    playNoise(0.08, 0.26, 1800, 'bandpass', 0.00);
+    playNoise(1.25, 0.28, 2400, 'highpass', 0.09);
+    for (let i = 0; i < 4; i++) {
+      const d = 0.38 + i * 0.26;
+      playTone(140, 28, 0.35, 'sine', 0.24, d);
+      playNoise(0.26, 0.24, 1400 + i * 350, 'bandpass', d);
+    }
+  },
+  fatalityPaparazzi: () => {
+    // Rapid camera shutter clicks + blinding strobe zaps + glitter wave!
+    for (let i = 0; i < 6; i++) {
+      const d = i * 0.22;
+      playNoise(0.05, 0.24, 3800, 'highpass', d);
+      playTone(1200 + (i % 2) * 420, 480, 0.07, 'triangle', 0.14, d);
+    }
+    playTone(105, 26, 0.72, 'sine', 0.30, 1.28);
+    playNoise(0.45, 0.28, 650, 'bandpass', 1.28);
+  },
+  fatalityVortex: () => {
+    // Whirling gadget tornado / spinning vinyl saws + sonic explosion!
+    for (let i = 0; i < 7; i++) {
+      playTone(320 + i * 110, 620 + i * 80, 0.16, 'sawtooth', 0.11, i * 0.16);
+      playNoise(0.16, 0.16, 950 + i * 240, 'bandpass', i * 0.16);
+    }
+    playTone(98, 24, 0.75, 'sine', 0.32, 1.18);
+    playNoise(0.48, 0.30, 380, 'lowpass', 1.18);
   },
   // ---------- Vodka Bottle Gulp, Full-HP Heal Chime & Loud Rolling Burp! ----------
   gulp: () => {
@@ -6482,20 +6615,58 @@ function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak 
 }
 
 // ---------- MK-Style Fatality 3D Projectiles, Summoned Spirits & Cinematic FX ----------
-let specialFx = []; // active 3D projectiles, summoned spirits, floor runes, fireballs
+let specialFx = []; // active 3D projectiles, summoned spirits, floor runes, fireballs, cinema set-pieces
 let fatalityT = 0;  // active fatality dramatic spotlight/vignette duration
+let fatalityDur = 2.2;
+let fatalityElapsed = 0;
 let fatalityActor = null;
+let fatalityMove = null;
 let lastKOByFatality = false;
-let quakeT = 0;     // active 2+ second full-scene earthquake duration
+let quakeT = 0;     // active full-scene earthquake/stage-shake duration
+let quakePower = 1.0;
+let quakeDebrisEnabled = true;
 let quakeDebrisT = 0;
+let blackoutT = 0;  // dramatic night blackout for anime slashes & Berghain lasers
+let strobeT = 0;    // rapid strobe flashes for rave drop, paparazzi & BSOD
+let strobeColor = 0xffffff;
+let savedLightState = null;
+
+function restoreNightLights() {
+  if (!savedLightState) return;
+  hemi.intensity = savedLightState.hemi;
+  rimLight.intensity = savedLightState.rim;
+  lampLight.intensity = savedLightState.lamp1;
+  lampLight2.intensity = savedLightState.lamp2;
+  barGlow.intensity = savedLightState.bar;
+  doorGlow.intensity = savedLightState.door;
+  savedLightState = null;
+}
+
+function triggerArenaShake(dur = 1.6, power = 0.85, debris = true) {
+  quakeT = Math.max(quakeT, dur);
+  quakePower = Math.max(quakePower, power);
+  quakeDebrisEnabled = quakeDebrisEnabled || debris;
+  shakeAmt = Math.max(shakeAmt, 0.55 * power);
+  shakeT = Math.max(shakeT, Math.min(dur, 1.8));
+}
 
 function clearSpecialFx() {
-  for (const fx of specialFx) fxGroup.remove(fx.mesh);
+  for (const fx of specialFx) {
+    fxGroup.remove(fx.mesh);
+    if (fx.disposeOnEnd) disposeFxGroup(fx.mesh);
+  }
   specialFx = [];
   fatalityT = 0;
+  fatalityElapsed = 0;
   fatalityActor = null;
+  fatalityMove = null;
   quakeT = 0;
+  quakePower = 1.0;
+  quakeDebrisEnabled = true;
   quakeDebrisT = 0;
+  blackoutT = 0;
+  strobeT = 0;
+  restoreNightLights();
   for (const grp of Object.values(stageGroups)) grp.position.set(0, 0, 0);
   fatalityLight.intensity = 0;
   const vig = $('fatalityVignette');
@@ -6508,6 +6679,20 @@ function clearSpecialFx() {
     if (u.bouquet) u.bouquet.visible = true;
     if (u.belly) u.belly.scale.set(0.52, 0.42, 0.38);
   }
+}
+
+const SHARED_GEOS = new Set([BOX1, CYL6, CYL8, DODEC, ICOSA, SPHERE18, CYL16, TORUS14, CONE12]);
+function disposeFxGroup(obj) {
+  if (!obj) return;
+  obj.traverse(c => {
+    if (c.geometry && !SHARED_GEOS.has(c.geometry)) { try { c.geometry.dispose(); } catch (e) {} }
+    if (c.material) {
+      const mats = Array.isArray(c.material) ? c.material : [c.material];
+      for (const m of mats) {
+        if (m && !m.userData?.shared) { try { m.dispose(); } catch (e) {} }
+      }
+    }
+  });
 }
 
 function triggerFatalityImpact(atk, def, opts = {}) {
@@ -6890,25 +7075,800 @@ function spawnEarthquake(atk) {
   spawnQuakeWave(atk.x);
 }
 
+// ---------- 21 Brand-New Cinematic Arena-Shaking 3D Fatality Set-Pieces ----------
+const fatSignCache = new Map();
+function makeFatSignTex(key, lines, bg, fg, accent) {
+  if (fatSignCache.has(key)) return fatSignCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 160);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(6, 6, 244, 148);
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  lines.forEach((ln, i) => {
+    ctx.font = `900 ${i === 0 ? 36 : 24}px "Arial Black", sans-serif`;
+    ctx.fillText(ln, 128, lines.length === 1 ? 80 : (54 + i * 48));
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  fatSignCache.set(key, tex);
+  return tex;
+}
+
+function spawnColorFissure(cx, glowColor = 0xff7b1c, maxT = 2.0) {
+  const crack = new THREE.Group();
+  const darkM = new THREE.MeshBasicMaterial({ color: 0x120a10, transparent: true, opacity: 0.90, side: THREE.DoubleSide, depthWrite: false });
+  const glowM = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
+  for (let i = 0; i < 6; i++) {
+    const segX = cx - 3.6 + i * 1.44;
+    const segZ = ((i % 2) ? 0.22 : -0.22);
+    const segRot = i % 2 ? 0.32 : -0.32;
+    const outer = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 0.24), darkM);
+    outer.rotation.x = -Math.PI / 2; outer.rotation.z = segRot; outer.position.set(segX, 0.025, segZ);
+    crack.add(outer);
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.09), glowM);
+    inner.rotation.x = -Math.PI / 2; inner.rotation.z = segRot; inner.position.set(segX, 0.033, segZ);
+    crack.add(inner);
+  }
+  fxGroup.add(crack);
+  specialFx.push({ kind: 'quake_crack', mesh: crack, t: 0, maxT });
+}
+
+function startNightBlackout(dur) {
+  if (!savedLightState) {
+    savedLightState = {
+      hemi: hemi.intensity, rim: rimLight.intensity,
+      lamp1: lampLight.intensity, lamp2: lampLight2.intensity,
+      bar: barGlow.intensity, door: doorGlow.intensity
+    };
+  }
+  blackoutT = Math.max(blackoutT, dur);
+}
+
+function spawnCinemaFatality(moveId, atk, opp) {
+  const tx = THREE.MathUtils.clamp(opp ? opp.x : (atk.x + atk.facing * 2.4), STAGE_MIN_X + 0.6, STAGE_MAX_X - 0.6);
+  const ax = atk.x;
+  const dir = atk.facing || 1;
+  const g = new THREE.Group();
+  const mkB = (col, op = 0.92, add = false) => new THREE.MeshBasicMaterial({
+    color: col, transparent: op < 1 || add, opacity: op, depthWrite: !add && op >= 0.99,
+    blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide
+  });
+  const mkL = (col, em = 0, emI = 0) => new THREE.MeshLambertMaterial({ color: col, emissive: em, emissiveIntensity: emI });
+
+  let maxT = 2.0;
+  let onUpdate = () => {};
+
+  if (moveId === 'fat_it_laser') {
+    // 1. АЙТИШНИК: DDOS-ОРБИТАЛЬНЫЙ ЛАЗЕР
+    sfx.fatalityLaser();
+    triggerArenaShake(1.85, 0.92, true);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 16, 14), mkB(0xd8ffea, 0.95, true));
+    core.position.set(tx, 8, 0);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.35, 16, 16, 1, true), mkB(0x18ff6a, 0.48, true));
+    beam.position.set(tx, 8, 0);
+    const grid = new THREE.Mesh(new THREE.RingGeometry(0.3, 2.8, 20), mkB(0x18ff6a, 0.72, true));
+    grid.rotation.x = -Math.PI / 2; grid.position.set(tx, 0.04, 0);
+    const rings = [];
+    for (let i = 0; i < 4; i++) {
+      const r = new THREE.Mesh(TORUS14, mkB(i % 2 ? 0x00ffaa : 0x6bff8e, 0.85, true));
+      r.rotation.x = Math.PI / 2; r.scale.set(2.4, 2.4, 1.0); r.position.set(tx, 0.4 + i * 2.2, 0);
+      g.add(r); rings.push(r);
+    }
+    // Glowing hacker laptop floating right in front of Айтишник
+    const lap = new THREE.Mesh(BOX1, mkL(0x182028, 0x18ff6a, 0.9));
+    lap.scale.set(0.46, 0.30, 0.04); lap.position.set(ax + dir * 0.65, 1.38, 0.25); lap.rotation.y = dir * -0.4;
+    g.add(core, beam, grid, lap);
+    spawnColorFissure(tx, 0x18ff6a, 2.1);
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      const grow = p < 0.14 ? smoothstep(p / 0.14) : (p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1);
+      const pulse = 0.88 + Math.sin(fx.t * 44) * 0.16;
+      core.scale.set(grow * pulse, 1, grow * pulse);
+      beam.scale.set(grow * (1.05 + Math.sin(fx.t * 28) * 0.18), 1, grow);
+      grid.scale.setScalar(0.5 + grow * 1.15);
+      grid.rotation.z += dt * 4.5;
+      rings.forEach((r, i) => { r.position.y = ((fx.t * 7.5 + i * 2.4) % 9.5); r.scale.setScalar(grow * (2.6 - r.position.y * 0.12)); });
+      if (Math.random() < 0.35 && p < 0.8) spawnSparkBurst(tx + (Math.random() - 0.5) * 1.4, 0.3 + Math.random() * 2.4, 0, 0x18ff6a, 2, 4.5, 6);
+    };
+  } else if (moveId === 'fat_it_bsod') {
+    // 2. АЙТИШНИК: СИНИЙ ЭКРАН СМЕРТИ (BSOD)
+    sfx.fatalityCrash();
+    strobeT = 0.9; strobeColor = 0x1f6bff;
+    const tex = makeFatSignTex('bsod', [':( BSOD', 'FATAL ERROR', '404 PROD'], '#0b47c8', '#ffffff', '#ff3b52');
+    const slab = new THREE.Group();
+    const body = new THREE.Mesh(BOX1, mkL(0x0b47c8, 0x1f6bff, 0.85)); body.scale.set(3.4, 2.2, 0.36);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.0), new THREE.MeshBasicMaterial({ map: tex }));
+    face.position.z = 0.19;
+    slab.add(body, face);
+    slab.position.set(tx, 12.5, 0);
+    // Red jagged lightning bolts flanking impact
+    const bolts = [];
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(BOX1, mkB(i % 2 ? 0xff2b4a : 0x52c8ff, 0.9, true));
+      b.scale.set(0.14, 9.5, 0.14);
+      b.position.set(tx + (i - 1.5) * 1.25, 4.8, 0.1);
+      b.rotation.z = (i % 2 ? 0.18 : -0.18);
+      b.visible = false;
+      g.add(b); bolts.push(b);
+    }
+    g.add(slab);
+    maxT = 1.90;
+    let slammed = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.24) {
+        const u = smoothstep(p / 0.24);
+        slab.position.y = THREE.MathUtils.lerp(12.5, 1.15, u * u);
+        slab.rotation.z = (1 - u) * 0.24;
+      } else {
+        if (!slammed) {
+          slammed = true;
+          slab.position.y = 1.15; slab.rotation.z = 0;
+          triggerArenaShake(1.45, 1.0, true);
+          flashAlpha = 0.50;
+          spawnColorFissure(tx, 0x2a88ff, 1.8);
+          spawnFatalityRing(tx, 0.08, 0, 0x2a88ff, 5.2, true, 0.52);
+          spawnSparkBurst(tx, 0.9, 0.2, 0xff2b4a, 18, 7.2, 10);
+        }
+        bolts.forEach((b, i) => { b.visible = p < 0.72 && ((Math.floor(fx.t * 28) + i) % 2 === 0); });
+        if (p > 0.78) {
+          const fade = Math.max(0, (1 - p) / 0.22);
+          slab.scale.setScalar(0.3 + fade * 0.7);
+          slab.position.y = 1.15 * fade;
+        }
+      }
+    };
+  } else if (moveId === 'fat_it_tornado') {
+    // 3. АЙТИШНИК: ВИХРЬ ГАДЖЕТОВ
+    sfx.fatalityVortex();
+    triggerArenaShake(1.85, 0.85, false);
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 0.45, 7.2, 16, 1, true), mkB(0x00e5ff, 0.28, true));
+    funnel.position.set(tx, 3.6, 0);
+    g.add(funnel);
+    const items = [];
+    const cols = [0x1c2430, 0x00f0ff, 0xff6b35, 0x84cc16, 0xe84393];
+    for (let i = 0; i < 14; i++) {
+      const m = new THREE.Mesh(i % 3 === 0 ? BOX1 : (i % 3 === 1 ? SPHERE18 : TORUS14), mkL(cols[i % cols.length], cols[i % cols.length], 0.55));
+      m.scale.set(i % 3 === 0 ? 0.52 : 0.28, i % 3 === 0 ? 0.08 : 0.22, 0.28);
+      g.add(m);
+      items.push({ m, ang: (i / 14) * Math.PI * 2, h: (i / 14) * 5.8, rad: 0.7 + (i / 14) * 1.9 });
+    }
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      const sc = p < 0.15 ? smoothstep(p / 0.15) : (p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1);
+      funnel.rotation.y += dt * 10;
+      funnel.scale.set(sc, sc, sc);
+      items.forEach((it, idx) => {
+        const a = it.ang + fx.t * (7.5 + (idx % 3) * 1.8);
+        const y = 0.35 + ((it.h + fx.t * 3.8) % 6.2) * sc;
+        const r = (0.65 + y * 0.32) * sc;
+        it.m.position.set(tx + Math.cos(a) * r, y, Math.sin(a) * r);
+        it.m.rotation.set(fx.t * 8 + idx, a, fx.t * 6);
+      });
+    };
+  } else if (moveId === 'fat_cr_rocket') {
+    // 4. КРИПТАН: ТУЗЕМУН-РАКЕТА
+    sfx.fatalityRocket();
+    triggerArenaShake(2.1, 0.95, true);
+    const rocket = new THREE.Group();
+    const rBody = new THREE.Mesh(CYL16, mkL(0xffc928, 0xff9e00, 0.65)); rBody.scale.set(0.95, 2.6, 0.95); rBody.position.y = 1.3;
+    const rNose = new THREE.Mesh(CONE12, mkL(0xff3838, 0xff2222, 0.55)); rNose.scale.set(0.98, 1.05, 0.98); rNose.position.y = 3.1;
+    const rFlame = new THREE.Mesh(CONE12, mkB(0xff6b1a, 0.9, true)); rFlame.scale.set(1.1, 2.2, 1.1); rFlame.rotation.x = Math.PI; rFlame.position.y = -0.9;
+    for (let i = 0; i < 3; i++) {
+      const fin = new THREE.Mesh(BOX1, mkL(0xe6322a)); fin.scale.set(0.14, 0.85, 0.65);
+      const a = (i / 3) * Math.PI * 2;
+      fin.position.set(Math.cos(a) * 0.55, 0.45, Math.sin(a) * 0.55); fin.rotation.y = -a;
+      rocket.add(fin);
+    }
+    rocket.add(rBody, rNose, rFlame);
+    rocket.position.set(tx, -0.5, 0);
+    g.add(rocket);
+    maxT = 2.15;
+    let crashed = false;
+    onUpdate = (fx, dt, p) => {
+      rFlame.scale.y = 1.8 + Math.sin(fx.t * 50) * 0.55;
+      if (p < 0.42) {
+        // Blast sky-high!
+        const u = p / 0.42;
+        rocket.position.y = -0.3 + u * u * 16.5;
+        rocket.rotation.z = Math.sin(fx.t * 32) * 0.06;
+        if (Math.random() < 0.45) spawnSparkBurst(tx, Math.max(0.2, rocket.position.y - 1.2), 0, 0xff9e19, 2, 4.2, 5);
+      } else if (p < 0.64) {
+        // Flip & plummet down as fiery meteor!
+        const u = (p - 0.42) / 0.22;
+        rocket.rotation.z = Math.PI;
+        rocket.position.y = THREE.MathUtils.lerp(15.5, 0.6, u * u);
+      } else {
+        rocket.visible = false;
+        if (!crashed) {
+          crashed = true;
+          flashAlpha = 0.58;
+          triggerArenaShake(1.1, 1.15, true);
+          spawnColorFissure(tx, 0xff7b1c, 1.6);
+          spawnFatalityRing(tx, 0.08, 0, 0xffae19, 6.2, true, 0.58);
+          spawnFatalityRing(tx, 0.14, 0, 0xff3b1f, 4.4, true, 0.44);
+          spawnSparkBurst(tx, 0.8, 0, 0xffca3a, 24, 8.8, 12);
+        }
+      }
+    };
+  } else if (moveId === 'fat_cr_candle') {
+    // 5. КРИПТАН: КРАХ БИРЖИ (КРАСНАЯ СВЕЧА -99%)
+    sfx.fatalityCrash();
+    const tex = makeFatSignTex('crash99', ['КРАХ', '-99.9%', 'LIQUIDATED'], '#b80f20', '#ffffff', '#ffd23f');
+    const candle = new THREE.Group();
+    const bar = new THREE.Mesh(BOX1, mkL(0xe61c2e, 0xff1e2d, 0.82)); bar.scale.set(1.65, 5.4, 1.25); bar.position.y = 2.7;
+    const wick = new THREE.Mesh(BOX1, mkB(0xff5263, 0.95)); wick.scale.set(0.22, 8.2, 0.22); wick.position.y = 3.2;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.05), new THREE.MeshBasicMaterial({ map: tex }));
+    sign.position.set(0, 2.3, 0.65);
+    candle.add(bar, wick, sign);
+    candle.position.set(tx, 14, 0);
+    g.add(candle);
+    maxT = 1.88;
+    let hit = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.22) {
+        const u = p / 0.22;
+        candle.position.y = THREE.MathUtils.lerp(14, 0, u * u);
+      } else {
+        if (!hit) {
+          hit = true;
+          candle.position.y = 0;
+          flashAlpha = 0.52;
+          triggerArenaShake(1.45, 1.08, true);
+          spawnColorFissure(tx, 0xff2838, 1.8);
+          spawnFatalityRing(tx, 0.08, 0, 0xff2838, 5.8, true, 0.52);
+          spawnSparkBurst(tx, 1.2, 0.2, 0xffd23f, 22, 8.0, 12);
+        }
+        if (p > 0.78) candle.position.y = -((p - 0.78) / 0.22) * 6.5;
+      }
+    };
+  } else if (moveId === 'fat_cr_bullion') {
+    // 6. КРИПТАН: МЕТЕОРИТНЫЙ ДОЖДЬ ЗОЛОТЫХ СЛИТКОВ
+    sfx.fatalityCrash();
+    triggerArenaShake(1.95, 0.95, true);
+    const bars = [];
+    for (let i = 0; i < 10; i++) {
+      const mega = i === 9;
+      const b = new THREE.Mesh(BOX1, mkL(0xffcf33, 0xffa600, 0.65));
+      b.scale.set(mega ? 2.4 : 0.95, mega ? 0.85 : 0.38, mega ? 1.15 : 0.52);
+      const bx = mega ? tx : THREE.MathUtils.clamp(tx + (i - 4.5) * 1.15, STAGE_MIN_X + 0.8, STAGE_MAX_X - 0.8);
+      b.position.set(bx, 13 + i * 0.6, (i % 3 - 1) * 0.45);
+      b.rotation.set(0.2, i * 0.4, (i % 2 ? 0.15 : -0.15));
+      g.add(b);
+      bars.push({ m: b, bx, delay: mega ? 0.52 : i * 0.055, hit: false, mega });
+    }
+    maxT = 2.05;
+    onUpdate = (fx, dt, p) => {
+      for (const b of bars) {
+        const lp = (p - b.delay) / 0.22;
+        if (lp <= 0) continue;
+        if (lp < 1) {
+          b.m.position.y = THREE.MathUtils.lerp(13, b.mega ? 0.45 : 0.22, lp * lp);
+        } else {
+          if (!b.hit) {
+            b.hit = true;
+            b.m.position.y = b.mega ? 0.45 : 0.22; b.m.rotation.x = 0; b.m.rotation.z = 0;
+            spawnFatalityRing(b.bx, 0.06, 0, 0xffd740, b.mega ? 5.6 : 2.2, true, 0.38);
+            spawnSparkBurst(b.bx, 0.4, 0, 0xffe066, b.mega ? 20 : 6, 6.5, 10);
+            if (b.mega) { flashAlpha = 0.48; spawnColorFissure(tx, 0xffd740, 1.4); }
+          }
+          if (p > 0.82) b.m.scale.multiplyScalar(Math.max(0.01, 1 - dt * 5));
+        }
+      }
+    };
+  } else if (moveId === 'fat_ba_geyser') {
+    // 7. БАРИСТА: ЭСПРЕССО-ГЕЙЗЕР
+    sfx.fatalityWave();
+    triggerArenaShake(1.90, 0.92, true);
+    const cols = [];
+    const xs = [tx - 2.1, tx, tx + 2.1];
+    xs.forEach((cx, i) => {
+      const col = new THREE.Group();
+      const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 8.5, 14), mkB(0x522810, 0.90));
+      coffee.position.y = 4.25;
+      const steam = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.65, 9.2, 14, 1, true), mkB(0xffe8cc, 0.42, true));
+      steam.position.y = 4.6;
+      const foam = new THREE.Mesh(SPHERE18, mkB(0xf2d3a8, 0.82)); foam.scale.set(1.8, 0.9, 1.8); foam.position.y = 0.3;
+      col.add(coffee, steam, foam);
+      col.position.set(THREE.MathUtils.clamp(cx, STAGE_MIN_X + 0.8, STAGE_MAX_X - 0.8), 0, 0);
+      col.scale.set(1, 0.01, 1);
+      g.add(col);
+      cols.push({ col, delay: i === 1 ? 0 : 0.14 });
+    });
+    spawnColorFissure(tx, 0xd47634, 2.0);
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      cols.forEach((c, i) => {
+        const lp = Math.max(0, p - c.delay);
+        const h = lp < 0.16 ? smoothstep(lp / 0.16) : (p > 0.76 ? Math.max(0.01, (1 - p) / 0.24) : 1);
+        c.col.scale.set(0.92 + Math.sin(fx.t * 30 + i) * 0.14, h, 0.92 + Math.cos(fx.t * 30 + i) * 0.14);
+        c.col.rotation.y += dt * 7;
+      });
+      if (Math.random() < 0.4 && p < 0.78) spawnSparkBurst(tx + (Math.random() - 0.5) * 3.8, 1.5 + Math.random() * 3.2, 0, 0xffe0b2, 2, 5.2, 6);
+    };
+  } else if (moveId === 'fat_ba_tsunami') {
+    // 8. БАРИСТА: МАТЧА-ЦУНАМИ
+    sfx.fatalityWave();
+    triggerArenaShake(1.90, 0.88, false);
+    const wave = new THREE.Group();
+    const wMain = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.3, 4.6, 16, 1, false, 0, Math.PI * 1.25), mkB(0x1fd96e, 0.78));
+    wMain.rotation.x = Math.PI / 2; wMain.rotation.z = dir > 0 ? -0.4 : Math.PI + 0.4; wMain.position.y = 2.05;
+    const wFoam = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 4.8, 12), mkB(0xc8ffe0, 0.72, true));
+    wFoam.rotation.x = Math.PI / 2; wFoam.position.set(dir * 0.85, 3.35, 0);
+    const wBase = new THREE.Mesh(BOX1, mkB(0x12994c, 0.68)); wBase.scale.set(3.4, 1.5, 4.5); wBase.position.y = 0.75;
+    wave.add(wMain, wFoam, wBase);
+    wave.position.set(ax - dir * 2.5, 0, 0);
+    g.add(wave);
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      const startX = ax - dir * 2.8, endX = ax + dir * 11.5;
+      wave.position.x = THREE.MathUtils.lerp(startX, endX, smoothstep(Math.min(1, p * 1.15)));
+      wave.scale.y = 0.4 + Math.sin(Math.min(1, p) * Math.PI) * 1.05;
+      wFoam.rotation.y += dt * 9;
+      if (Math.random() < 0.5 && p < 0.85) spawnSparkBurst(wave.position.x + dir * 1.2, 0.8 + Math.random() * 2.5, (Math.random() - 0.5) * 2.4, Math.random() < 0.45 ? 0xff8ec4 : 0x52ff9b, 2, 5.0, 5);
+    };
+  } else if (moveId === 'fat_ba_slashes') {
+    // 9. БАРИСТА: ТЫСЯЧА РАССЕЧЕНИЙ (Аниме-блэкаут + 5 разрезов!)
+    sfx.fatalitySlashes();
+    startNightBlackout(1.65);
+    const slashes = [];
+    const angles = [0.42, -0.58, 0.18, -0.92, 0.75];
+    for (let i = 0; i < 5; i++) {
+      const s = new THREE.Mesh(BOX1, mkB(i % 2 ? 0xffd25a : 0xff5ea8, 0.95, true));
+      s.scale.set(9.5, 0.16, 0.08);
+      s.position.set(tx, 1.45 + (i - 2) * 0.35, 0.35);
+      s.rotation.z = angles[i];
+      s.visible = false;
+      g.add(s);
+      slashes.push({ m: s, at: 0.06 + i * 0.12, fired: false });
+    }
+    maxT = 2.05;
+    let boomed = false;
+    onUpdate = (fx, dt, p) => {
+      slashes.forEach((s) => {
+        if (p >= s.at && !s.fired) {
+          s.fired = true;
+          s.m.visible = true;
+          flashAlpha = 0.28;
+          shakeAmt = Math.max(shakeAmt, 0.36); shakeT = Math.max(shakeT, 0.18);
+          spawnSparkBurst(tx, 1.5, 0.2, 0xff8ec4, 10, 6.2, 4);
+        }
+        if (s.fired) {
+          const age = p - s.at;
+          s.m.scale.y = Math.max(0.01, 0.22 * (1 - age * 2.2));
+          s.m.material.opacity = Math.max(0, 1 - age * 2.0);
+        }
+      });
+      if (p >= 0.66 && !boomed) {
+        boomed = true;
+        flashAlpha = 0.62;
+        triggerArenaShake(1.0, 1.05, true);
+        spawnFatalityRing(tx, 1.3, 0.1, 0xff6eb4, 6.0, false, 0.55);
+        spawnFatalityRing(tx, 0.1, 0, 0xffd25a, 5.4, true, 0.50);
+        spawnSparkBurst(tx, 1.4, 0, 0xff8ec4, 28, 9.5, 6);
+      }
+    };
+  } else if (moveId === 'fat_gl_kiss') {
+    // 10. ЭСКОРТНИЦА: МЕГА-ПОЦЕЛУЙ (Гигантские неоновые 3D-губы!)
+    sfx.fatalityShriek(atk.def.voicePitch);
+    const lips = new THREE.Group();
+    const lipM = mkL(0xff1458, 0xff1f68, 0.92);
+    const uL = new THREE.Mesh(SPHERE18, lipM); uL.scale.set(1.35, 0.58, 0.55); uL.position.set(-0.42, 0.24, 0); uL.rotation.z = 0.24;
+    const uR = new THREE.Mesh(SPHERE18, lipM); uR.scale.set(1.35, 0.58, 0.55); uR.position.set( 0.42, 0.24, 0); uR.rotation.z = -0.24;
+    const low = new THREE.Mesh(SPHERE18, lipM); low.scale.set(2.05, 0.66, 0.58); low.position.set(0, -0.22, 0);
+    const halo = new THREE.Mesh(TORUS14, mkB(0xff7eb8, 0.62, true)); halo.scale.set(2.5, 1.6, 0.6);
+    lips.add(uL, uR, low, halo);
+    lips.position.set(ax + dir * 0.9, 1.55, 0.15);
+    g.add(lips);
+    maxT = 1.90;
+    let exploded = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.56) {
+        const u = smoothstep(p / 0.56);
+        lips.position.x = THREE.MathUtils.lerp(ax + dir * 0.9, tx, u);
+        lips.position.y = 1.55 + Math.sin(u * Math.PI) * 0.45;
+        lips.scale.setScalar(0.55 + u * 1.15);
+        halo.rotation.z += dt * 8;
+        if (Math.random() < 0.45) spawnSparkBurst(lips.position.x, lips.position.y, 0.2, 0xff5ca8, 2, 3.6, 3);
+      } else if (!exploded) {
+        exploded = true;
+        lips.visible = false;
+        sfx.fatalityBoom();
+        flashAlpha = 0.55;
+        triggerArenaShake(1.15, 1.0, true);
+        spawnFatalityRing(tx, 1.4, 0.1, 0xff1f68, 6.2, false, 0.54);
+        spawnFatalityRing(tx, 0.08, 0, 0xff7eb8, 5.4, true, 0.48);
+        spawnSparkBurst(tx, 1.4, 0.1, 0xff2e7a, 28, 9.0, 8);
+      }
+    };
+  } else if (moveId === 'fat_gl_meteor') {
+    // 11. ЭСКОРТНИЦА: КАБЛУК-МЕТЕОР
+    sfx.fatalityCrash();
+    const comet = new THREE.Group();
+    const heel = new THREE.Mesh(CONE12, mkL(0xe620ff, 0xff2ea8, 0.9)); heel.scale.set(1.1, 2.8, 1.1); heel.rotation.x = Math.PI;
+    const aura = new THREE.Mesh(SPHERE18, mkB(0xff52d8, 0.55, true)); aura.scale.set(2.2, 3.4, 2.2); aura.position.y = 0.6;
+    comet.add(heel, aura);
+    comet.position.set(tx, 14, 0);
+    g.add(comet);
+    maxT = 1.95;
+    let landed = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.34) {
+        const u = p / 0.34;
+        comet.position.y = THREE.MathUtils.lerp(14, 0.6, u * u);
+        comet.rotation.y += dt * 14;
+      } else {
+        if (!landed) {
+          landed = true;
+          comet.visible = false;
+          flashAlpha = 0.60;
+          triggerArenaShake(1.5, 1.15, true);
+          spawnColorFissure(tx, 0xe638ff, 1.9);
+          spawnFatalityRing(tx, 0.08, 0, 0xe638ff, 6.4, true, 0.56);
+          spawnFatalityRing(tx, 0.14, 0, 0xffd23f, 4.2, true, 0.44);
+          spawnSparkBurst(tx, 0.7, 0.1, 0xff4ae2, 26, 9.2, 11);
+        }
+      }
+    };
+  } else if (moveId === 'fat_gl_paparazzi') {
+    // 12. ЭСКОРТНИЦА: ОГЛУШЕНИЕ ПАПАРАЦЦИ (Шквал фотовспышек!)
+    sfx.fatalityPaparazzi();
+    strobeT = 1.45; strobeColor = 0xffffff;
+    triggerArenaShake(1.55, 0.78, false);
+    const bulbs = [];
+    for (let i = 0; i < 8; i++) {
+      const sp = new THREE.Mesh(SPHERE18, mkB(i % 2 ? 0xffffff : 0xffb8e6, 0.95, true));
+      const a = (i / 8) * Math.PI * 2;
+      sp.position.set(tx + Math.cos(a) * 3.2, 1.2 + (i % 3) * 1.1, Math.sin(a) * 1.4 + 0.8);
+      sp.scale.setScalar(0.1);
+      g.add(sp);
+      bulbs.push(sp);
+    }
+    maxT = 1.95;
+    let waveDone = false;
+    onUpdate = (fx, dt, p) => {
+      bulbs.forEach((b, i) => {
+        const flash = Math.pow(Math.max(0, Math.sin(fx.t * 22 + i * 1.7)), 6);
+        b.scale.setScalar(0.12 + flash * 1.75);
+        b.material.opacity = (p < 0.8 ? 1 : (1 - p) / 0.2) * (0.25 + flash * 0.75);
+      });
+      if (p > 0.68 && !waveDone) {
+        waveDone = true;
+        flashAlpha = 0.65;
+        spawnFatalityRing(tx, 1.35, 0.2, 0xffffff, 6.2, false, 0.52);
+        spawnSparkBurst(tx, 1.4, 0.1, 0xff9ed8, 26, 8.8, 7);
+      }
+    };
+  } else if (moveId === 'fat_ro_thorns') {
+    // 13. ПРОШМАНДОВЕЦ: ШИПЫ РОЗ ИЗ ПРЕИСПОДНЕЙ
+    sfx.fatalityQuake();
+    triggerArenaShake(1.85, 0.95, true);
+    spawnColorFissure(tx, 0xe62048, 2.0);
+    const vines = [];
+    for (let i = 0; i < 7; i++) {
+      const vg = new THREE.Group();
+      const stem = new THREE.Mesh(CONE12, mkL(0x164a22, 0x0b2e12, 0.4)); stem.scale.set(0.36, 3.8, 0.36); stem.position.y = 1.9;
+      const bud = new THREE.Mesh(DODEC, mkL(0xe6143c, 0xff1e4a, 0.75)); bud.scale.setScalar(0.55); bud.position.y = 3.65;
+      vg.add(stem, bud);
+      const vx = tx + (i - 3) * 0.82;
+      vg.position.set(THREE.MathUtils.clamp(vx, STAGE_MIN_X + 0.6, STAGE_MAX_X - 0.6), -3.8, (i % 2 ? 0.35 : -0.35));
+      vg.rotation.z = (i - 3) * -0.14;
+      g.add(vg);
+      vines.push({ vg, delay: Math.abs(i - 3) * 0.05 });
+    }
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      vines.forEach(v => {
+        const lp = Math.max(0, p - v.delay);
+        const rise = lp < 0.18 ? smoothstep(lp / 0.18) : (p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1);
+        v.vg.position.y = -3.8 + rise * 3.8;
+      });
+      if (Math.random() < 0.4 && p < 0.75) spawnSparkBurst(tx + (Math.random() - 0.5) * 3.2, 1.2 + Math.random() * 2.2, 0.1, 0xff2854, 2, 5.0, 6);
+    };
+  } else if (moveId === 'fat_ro_champagne') {
+    // 14. ПРОШМАНДОВЕЦ: ПУШКА ИЗ ШАМПАНСКОГО
+    sfx.fatalityCork();
+    triggerArenaShake(1.85, 0.88, false);
+    const bot = new THREE.Mesh(CYL16, mkL(0x1b5e2e, 0x0d3818, 0.3)); bot.scale.set(0.52, 1.45, 0.52);
+    bot.position.set(ax + dir * 0.85, 1.35, 0.2); bot.rotation.z = -dir * 1.25;
+    const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 1.25, 8.2, 14, 1, true), mkB(0xffe066, 0.76, true));
+    jet.rotation.z = -dir * Math.PI / 2; jet.position.set(ax + dir * 5.2, 1.5, 0.15);
+    const cork = new THREE.Mesh(CYL8, mkL(0xd4a259, 0xffcc55, 0.5)); cork.scale.set(0.28, 0.42, 0.28);
+    cork.position.set(ax + dir * 1.4, 1.5, 0.15);
+    g.add(bot, jet, cork);
+    maxT = 1.95;
+    let fwStep = 0;
+    onUpdate = (fx, dt, p) => {
+      cork.position.x = ax + dir * (1.4 + p * 18);
+      cork.rotation.z += dt * 22;
+      const jp = p < 0.12 ? smoothstep(p / 0.12) : (p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1);
+      jet.scale.set(jp * (0.9 + Math.sin(fx.t * 36) * 0.16), jp, jp);
+      if (p > 0.22 + fwStep * 0.18 && fwStep < 4) {
+        fwStep++;
+        const fxX = tx + (fwStep - 2.5) * 1.35;
+        const fxY = 2.6 + (fwStep % 2) * 1.3;
+        spawnFatalityRing(fxX, fxY, 0.1, fwStep % 2 ? 0xffd54f : 0xff4da6, 3.2, false, 0.42);
+        spawnSparkBurst(fxX, fxY, 0.1, fwStep % 2 ? 0xffe066 : 0xff66b8, 16, 7.8, 6);
+      }
+    };
+  } else if (moveId === 'fat_ro_serenade') {
+    // 15. ПРОШМАНДОВЕЦ: АККОРД РАЗБИТЫХ СЕРДЕЦ
+    sfx.fatalityGuitar();
+    triggerArenaShake(1.85, 0.92, true);
+    const guitar = new THREE.Group();
+    const gBody = new THREE.Mesh(BOX1, mkL(0xff2e88, 0xff2e88, 0.8)); gBody.scale.set(0.62, 0.85, 0.16);
+    const gNeck = new THREE.Mesh(BOX1, mkL(0x281e24)); gNeck.scale.set(0.14, 1.15, 0.10); gNeck.position.y = 0.95;
+    guitar.add(gBody, gNeck);
+    guitar.position.set(ax + dir * 0.48, 1.32, 0.36); guitar.rotation.z = -dir * 0.75;
+    g.add(guitar);
+    const rings = [];
+    for (let i = 0; i < 6; i++) {
+      const r = new THREE.Mesh(TORUS14, mkB(i % 2 ? 0xff3da8 : 0xb347ff, 0.88, true));
+      r.position.set(ax + dir * 0.6, 1.45, 0.1);
+      r.scale.setScalar(0.2);
+      g.add(r);
+      rings.push({ r, delay: i * 0.11 });
+    }
+    maxT = 1.95;
+    onUpdate = (fx, dt, p) => {
+      guitar.rotation.z = -dir * (0.75 + Math.sin(fx.t * 24) * 0.18);
+      rings.forEach(o => {
+        const lp = Math.max(0, (p - o.delay) / 0.55);
+        o.r.visible = lp > 0 && lp < 1;
+        if (o.r.visible) {
+          o.r.position.x = ax + dir * (0.6 + lp * 8.5);
+          o.r.scale.setScalar(0.4 + lp * 4.2);
+          o.r.material.opacity = Math.max(0, (1 - lp) * 0.92);
+        }
+      });
+      if (Math.random() < 0.35 && p < 0.78) spawnSparkBurst(tx, 1.4, 0.2, 0xb8f0ff, 2, 6.0, 9);
+    };
+  } else if (moveId === 'fat_dj_drop') {
+    // 16. ДИДЖЕЙ: МЕГА-ДРОП 1000 КВТ (Гигантские сабвуферы + рейв!)
+    sfx.fatalityRave();
+    strobeT = 1.55; strobeColor = 0x39ff14;
+    const subs = [];
+    for (const side of [-1, 1]) {
+      const sub = new THREE.Group();
+      const cab = new THREE.Mesh(BOX1, mkL(0x14161c)); cab.scale.set(1.55, 2.7, 1.25); cab.position.y = 1.35;
+      const w1 = new THREE.Mesh(TORUS14, mkB(0x39ff14, 0.95, true)); w1.scale.set(0.92, 0.92, 0.5); w1.position.set(0, 0.85, 0.65);
+      const w2 = new THREE.Mesh(TORUS14, mkB(0x00e5ff, 0.95, true)); w2.scale.set(0.82, 0.82, 0.5); w2.position.set(0, 2.00, 0.65);
+      sub.add(cab, w1, w2);
+      sub.position.set(THREE.MathUtils.clamp(ax + side * 2.1, STAGE_MIN_X + 0.8, STAGE_MAX_X - 0.8), 11, -0.45);
+      g.add(sub);
+      subs.push({ sub, w1, w2 });
+    }
+    maxT = 2.05;
+    let dropped = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.20) {
+        const u = smoothstep(p / 0.20);
+        subs.forEach(s => { s.sub.position.y = THREE.MathUtils.lerp(11, 0, u * u); });
+      } else {
+        const beat = 1 + Math.abs(Math.sin(fx.t * 32)) * 0.26;
+        subs.forEach(s => {
+          s.sub.position.y = 0;
+          s.w1.scale.set(0.92 * beat, 0.92 * beat, 0.5);
+          s.w2.scale.set(0.82 * beat, 0.82 * beat, 0.5);
+        });
+        if (p >= 0.36 && !dropped) {
+          dropped = true;
+          flashAlpha = 0.62;
+          triggerArenaShake(1.45, 1.18, true);
+          spawnColorFissure(tx, 0x39ff14, 1.7);
+          spawnFatalityRing(ax, 0.10, 0, 0x39ff14, 7.2, true, 0.58);
+          spawnFatalityRing(tx, 1.25, 0, 0x00e5ff, 5.2, false, 0.48);
+          spawnSparkBurst(tx, 1.3, 0.1, 0x39ff14, 26, 9.2, 10);
+        }
+        if (p > 0.82) subs.forEach(s => { s.sub.position.y = -((p - 0.82) / 0.18) * 4.5; });
+      }
+    };
+  } else if (moveId === 'fat_dj_vinyl') {
+    // 17. ДИДЖЕЙ: ВИНИЛОВАЯ ПИЛА (3 раскалённых диска!)
+    sfx.fatalityVortex();
+    triggerArenaShake(1.85, 0.88, false);
+    const discs = [];
+    const rimCols = [0xff2e55, 0x00e5ff, 0x39ff14];
+    for (let i = 0; i < 3; i++) {
+      const d = new THREE.Group();
+      const plate = new THREE.Mesh(CYL16, mkL(0x101218)); plate.scale.set(1.55, 0.08, 1.55);
+      const rim = new THREE.Mesh(TORUS14, mkB(rimCols[i], 0.95, true)); rim.rotation.x = Math.PI / 2; rim.scale.set(1.62, 1.62, 0.5);
+      const lbl = new THREE.Mesh(CYL8, mkB(0xffd23f, 0.95)); lbl.scale.set(0.48, 0.10, 0.48);
+      d.add(plate, rim, lbl);
+      g.add(d);
+      discs.push({ d, phase: (i / 3) * Math.PI * 2, col: rimCols[i] });
+    }
+    maxT = 2.00;
+    let converged = false;
+    onUpdate = (fx, dt, p) => {
+      discs.forEach((o, i) => {
+        const rad = p < 0.72 ? (2.6 - p * 1.4) : Math.max(0.05, (1 - (p - 0.72) / 0.12) * 1.5);
+        const a = o.phase + fx.t * 10.5;
+        o.d.position.set(tx + Math.cos(a) * rad, 1.35 + Math.sin(a * 2) * 0.75, Math.sin(a) * 1.2);
+        o.d.rotation.set(0.45 * (i - 1), fx.t * 22, 0.35);
+        if (p > 0.84) o.d.visible = false;
+      });
+      if (p >= 0.78 && !converged) {
+        converged = true;
+        flashAlpha = 0.55;
+        spawnFatalityRing(tx, 1.35, 0.1, 0xff2e55, 5.8, false, 0.50);
+        spawnSparkBurst(tx, 1.4, 0.1, 0x00e5ff, 26, 9.2, 8);
+      }
+    };
+  } else if (moveId === 'fat_dj_lasers') {
+    // 18. ДИДЖЕЙ: ЛАЗЕРЫ БЕРГХАЙНА (Блэкаут + 8 клубных лазеров!)
+    sfx.fatalityRave();
+    startNightBlackout(1.85);
+    triggerArenaShake(1.90, 0.96, false);
+    const beams = [];
+    const lCols = [0x00f0ff, 0xff2ea8, 0x39ff14, 0x6b5bff];
+    for (let i = 0; i < 8; i++) {
+      const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.18, 15, 8), mkB(lCols[i % lCols.length], 0.82, true));
+      bm.position.set(tx, 7.5, 0);
+      g.add(bm);
+      beams.push({ bm, baseAngle: -0.95 + (i / 7) * 1.90 });
+    }
+    maxT = 2.05;
+    let blasted = false;
+    onUpdate = (fx, dt, p) => {
+      const focus = smoothstep(Math.min(1, p / 0.65));
+      beams.forEach((b, i) => {
+        const ang = b.baseAngle * (1 - focus * 0.72) + Math.sin(fx.t * 14 + i) * 0.12 * (1 - focus * 0.5);
+        b.bm.rotation.z = ang;
+        b.bm.position.set(tx - Math.sin(ang) * 6.5, 1.3 + Math.cos(ang) * 6.5, (i % 2 ? 0.25 : -0.25));
+        b.bm.material.opacity = p > 0.84 ? Math.max(0, (1 - p) / 0.16) * 0.82 : 0.82;
+      });
+      if (p >= 0.70 && !blasted) {
+        blasted = true;
+        strobeT = 0.55; strobeColor = 0x00f0ff;
+        flashAlpha = 0.64;
+        spawnFatalityRing(tx, 1.3, 0.1, 0x00f0ff, 6.4, false, 0.54);
+        spawnColorFissure(tx, 0x00f0ff, 1.3);
+        spawnSparkBurst(tx, 1.4, 0.1, 0xff2ea8, 28, 9.6, 8);
+      }
+    };
+  } else if (moveId === 'fat_br_wreck') {
+    // 19. МАКЛЕР: СНОС ЗДАНИЯ (Гигантский чугунный шар-баба!)
+    sfx.fatalityCrash();
+    const pivot = new THREE.Group();
+    pivot.position.set(tx, 10.5, 0);
+    const chain = new THREE.Mesh(CYL8, mkL(0x3a3e46)); chain.scale.set(0.14, 9.0, 0.14); chain.position.y = -4.5;
+    const ball = new THREE.Mesh(SPHERE18, mkL(0x1e2128, 0xff5a1f, 0.25)); ball.scale.setScalar(2.25); ball.position.y = -9.1;
+    pivot.add(chain, ball);
+    pivot.rotation.z = -dir * 1.15;
+    g.add(pivot);
+    maxT = 1.95;
+    let smashed = false;
+    onUpdate = (fx, dt, p) => {
+      const swing = smoothstep(Math.min(1, p / 0.55));
+      pivot.rotation.z = THREE.MathUtils.lerp(-dir * 1.15, dir * 1.10, swing);
+      if (p >= 0.28 && !smashed) {
+        smashed = true;
+        flashAlpha = 0.56;
+        triggerArenaShake(1.45, 1.15, true);
+        spawnColorFissure(tx, 0xff6d1f, 1.7);
+        spawnFatalityRing(tx, 1.25, 0.1, 0xff6d1f, 6.0, false, 0.52);
+        spawnDustPuff(tx, 0, 14, 3.8);
+        spawnSparkBurst(tx, 1.3, 0.1, 0xffb347, 24, 9.2, 12);
+      }
+      if (p > 0.78) pivot.position.y = 10.5 + ((p - 0.78) / 0.22) * 8;
+    };
+  } else if (moveId === 'fat_br_cage') {
+    // 20. МАКЛЕР: КЛЕТКА ИПОТЕКИ
+    sfx.fatalityCrash();
+    triggerArenaShake(1.85, 0.92, true);
+    const tex = makeFatSignTex('debt300', ['ДОЛГ', '300%', 'ИПОТЕКА'], '#1d1f26', '#ff3b48', '#ff3b48');
+    const cage = new THREE.Group();
+    const colM = mkL(0x7c7a74);
+    const barM = mkL(0x1c1e24);
+    for (const [cx, cz] of [[-1.1, -0.8], [1.1, -0.8], [-1.1, 0.8], [1.1, 0.8]]) {
+      const pMesh = new THREE.Mesh(BOX1, colM); pMesh.scale.set(0.28, 3.2, 0.28); pMesh.position.set(cx, 1.6, cz);
+      cage.add(pMesh);
+    }
+    for (let i = -3; i <= 3; i++) {
+      const b = new THREE.Mesh(CYL6, barM); b.scale.set(0.07, 3.0, 0.07); b.position.set(i * 0.34, 1.5, 0.82);
+      cage.add(b);
+    }
+    const roof = new THREE.Mesh(BOX1, colM); roof.scale.set(2.55, 0.32, 1.9); roof.position.y = 3.25;
+    const stamp = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.25), new THREE.MeshBasicMaterial({ map: tex }));
+    stamp.position.set(0, 2.25, 0.92);
+    cage.add(roof, stamp);
+    cage.position.set(tx, -3.6, 0);
+    g.add(cage);
+    maxT = 2.05;
+    let exploded = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.20) {
+        cage.position.y = THREE.MathUtils.lerp(-3.6, 0, smoothstep(p / 0.20));
+      } else if (p < 0.68) {
+        const sq = 1 - ((p - 0.20) / 0.48) * 0.28;
+        cage.position.y = 0;
+        cage.scale.set(sq, 1 + (1 - sq) * 0.2, sq);
+        cage.position.x = tx + Math.sin(fx.t * 54) * 0.08;
+      } else if (!exploded) {
+        exploded = true;
+        cage.visible = false;
+        sfx.fatalityBoom();
+        flashAlpha = 0.56;
+        triggerArenaShake(1.0, 1.10, true);
+        spawnFatalityRing(tx, 1.35, 0.1, 0xff2b38, 6.2, false, 0.52);
+        // Flying white mortgage contracts & gold keys!
+        for (let i = 0; i < 18; i++) {
+          const pm = new THREE.Mesh(BOX1, new THREE.MeshLambertMaterial({ color: i % 4 === 0 ? 0xffcf40 : 0xf4f1e8 }));
+          pm.scale.set(0.32, 0.42, 0.02);
+          pm.position.set(tx, 1.4, 0.1);
+          fxGroup.add(pm);
+          particles.push({
+            kind: 'petal', mesh: pm,
+            vx: (Math.random() - 0.5) * 9.5, vy: 2.5 + Math.random() * 6.5, vz: (Math.random() - 0.5) * 5.0,
+            grav: 7.5, t: 1.1, maxT: 1.1, baseScale: 1
+          });
+        }
+      }
+    };
+  } else if (moveId === 'fat_br_slab') {
+    // 21. МАКЛЕР: ПЛИТА $5000/МЕС
+    sfx.fatalityCrash();
+    const tex = makeFatSignTex('rent5k', ['$5000 / МЕС', 'ДЕПОЗИТ ×3', 'БЕЗ ЖИВОТНЫХ!'], '#2a2826', '#ffcc33', '#ff4d2e');
+    const slab = new THREE.Group();
+    const stone = new THREE.Mesh(BOX1, mkL(0x747068)); stone.scale.set(3.8, 2.3, 0.78);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 1.95), new THREE.MeshBasicMaterial({ map: tex }));
+    sign.position.z = 0.41;
+    slab.add(stone, sign);
+    slab.position.set(tx, 14.5, 0);
+    g.add(slab);
+    maxT = 1.95;
+    let slammed = false;
+    onUpdate = (fx, dt, p) => {
+      if (p < 0.24) {
+        const u = p / 0.24;
+        slab.position.y = THREE.MathUtils.lerp(14.5, 1.15, u * u);
+      } else {
+        if (!slammed) {
+          slammed = true;
+          slab.position.y = 1.15;
+          flashAlpha = 0.58;
+          triggerArenaShake(1.55, 1.2, true);
+          spawnColorFissure(tx, 0xff9426, 1.9);
+          spawnFatalityRing(tx, 0.08, 0, 0xffb326, 6.4, true, 0.56);
+          spawnDustPuff(tx, 0, 16, 4.0);
+          spawnSparkBurst(tx, 0.9, 0.2, 0xffc83b, 24, 8.8, 12);
+        }
+        if (p > 0.78) slab.position.y = 1.15 - ((p - 0.78) / 0.22) * 3.5;
+      }
+    };
+  }
+
+  fxGroup.add(g);
+  specialFx.push({ kind: 'cinema', moveId, mesh: g, t: 0, maxT, onUpdate, disposeOnEnd: true });
+}
+
 function updateSpecialFx(rawDt, dt) {
-  // Active 2+ second Earthquake: violently shake the entire 3D stage & bounce cobblestones!
+  // Active Full-Stage Shake (Earthquake + Big Cinema Fatalities): violently tremble the 3D stage & bounce cobblestones!
   if (quakeT > 0) {
     quakeT = Math.max(0, quakeT - rawDt);
-    const qPower = Math.min(1, quakeT / 0.45);
+    const qPower = Math.min(1, quakeT / 0.45) * quakePower;
     const activeStage = stageGroups[selectedLocation];
     if (activeStage) {
       if (quakeT > 0) {
         activeStage.position.set(
-          (Math.sin(clock * 62) * 0.5 + (Math.random() - 0.5)) * 0.15 * qPower,
-          (Math.cos(clock * 78) * 0.5 + (Math.random() - 0.5)) * 0.09 * qPower,
+          (Math.sin(clock * 62) * 0.5 + (Math.random() - 0.5)) * 0.16 * qPower,
+          (Math.cos(clock * 78) * 0.5 + (Math.random() - 0.5)) * 0.10 * qPower,
           0
         );
       } else {
         activeStage.position.set(0, 0, 0);
+        quakePower = 1.0;
+        quakeDebrisEnabled = true;
       }
     }
     quakeDebrisT -= rawDt;
-    if (quakeDebrisT <= 0 && quakeT > 0.15) {
+    if (quakeDebrisEnabled && quakeDebrisT <= 0 && quakeT > 0.15) {
       quakeDebrisT = 0.16;
       const rx = (Math.random() - 0.5) * 11.5;
       spawnDustPuff(rx, (Math.random() - 0.5) * 1.4, 3, 2.0);
@@ -6927,20 +7887,49 @@ function updateSpecialFx(rawDt, dt) {
     }
   }
 
-  // Update dramatic MK Fatality lighting & crimson vignette
+  // Dramatic temporary streetlamp blackout (Anime slashes / Berghain laser show)
+  if (blackoutT > 0) {
+    blackoutT = Math.max(0, blackoutT - rawDt);
+    if (blackoutT > 0) {
+      const dim = blackoutT < 0.25 ? (1 - blackoutT / 0.25) : 0.08;
+      if (savedLightState) {
+        hemi.intensity = savedLightState.hemi * (0.20 + dim * 0.80);
+        rimLight.intensity = savedLightState.rim * (0.25 + dim * 0.75);
+        lampLight.intensity = savedLightState.lamp1 * dim;
+        lampLight2.intensity = savedLightState.lamp2 * dim;
+        barGlow.intensity = savedLightState.bar * (0.15 + dim * 0.85);
+        doorGlow.intensity = savedLightState.door * (0.15 + dim * 0.85);
+      }
+    } else {
+      restoreNightLights();
+    }
+  }
+
+  // Rapid strobe pulse (Rave drop / Paparazzi / BSOD)
+  if (strobeT > 0) {
+    strobeT = Math.max(0, strobeT - rawDt);
+    const on = Math.sin(clock * 46) > 0.25;
+    fatalityLight.color.setHex(on ? strobeColor : 0xff2870);
+    fatalityLight.intensity = on ? 9.5 : 2.2;
+  }
+
+  // Update dramatic MK Fatality lighting, progress & crimson vignette
   if (fatalityT > 0) {
     fatalityT = Math.max(0, fatalityT - rawDt);
+    fatalityElapsed += rawDt;
     const vig = $('fatalityVignette');
     if (vig) vig.classList.toggle('show', fatalityT > 0.08);
-    if (fatalityActor) {
-      const fat = FATALITIES[fatalityActor.def.id];
+    if (fatalityActor && strobeT <= 0) {
+      const fat = (fatalityMove && FATALITY_BY_MOVE[fatalityMove]) || FATALITIES[fatalityActor.def.id];
       fatalityLight.color.setHex(fat ? fat.color : 0xff3864);
       fatalityLight.position.set(fatalityActor.x, 2.45, 2.1);
-      fatalityLight.intensity = fatalityT > 0.15 ? 4.8 : (fatalityT / 0.15) * 4.8;
+      fatalityLight.intensity = fatalityT > 0.15 ? 5.2 : (fatalityT / 0.15) * 5.2;
     }
     if (fatalityT <= 0) {
       fatalityLight.intensity = 0;
       fatalityActor = null;
+      fatalityMove = null;
+      fatalityElapsed = 0;
       if (vig) vig.classList.remove('show');
     }
   }
@@ -7066,13 +8055,17 @@ function updateSpecialFx(rawDt, dt) {
       fx.mesh.children.forEach((c, idx) => {
         c.material.opacity = fade * (idx % 2 === 1 ? pulse : 0.9);
       });
+    } else if (fx.kind === 'cinema' && fx.onUpdate) {
+      const p = Math.min(1, fx.t / fx.maxT);
+      fx.onUpdate(fx, dt, p);
     }
   }
 
   for (const fx of specialFx) {
     if (fx.t >= fx.maxT) {
       fxGroup.remove(fx.mesh);
-      if (fx.kind === 'fireball' || fx.kind === 'fart_cloud' || fx.kind === 'quake_crack') fx.mesh.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
+      if (fx.disposeOnEnd) disposeFxGroup(fx.mesh);
+      else if (fx.kind === 'fireball' || fx.kind === 'fart_cloud' || fx.kind === 'quake_crack') fx.mesh.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
     }
   }
   specialFx = specialFx.filter(fx => fx.t < fx.maxT);
@@ -7107,6 +8100,8 @@ function setFighterChar(f, charId) {
   f.def = def;
   f.maxHp = def.maxHp;
   f.hp = def.maxHp;
+  f.fatBag = [];
+  f.lastFatMove = null;
   f.mesh = makeFighterMesh(def);
   scene.add(f.mesh);
   f.leanVel = 2.6;
@@ -8423,10 +9418,13 @@ function handleNetEvent(ev, d = {}) {
     }
   } else if (ev === 'fatStart') {
     const f = d.who === 1 ? p1 : p2;
-    const fat = FATALITIES[f.def.id] || FATALITIES.itguy;
+    const fat = (d.move && FATALITY_BY_MOVE[d.move]) || FATALITIES[f.def.id] || FATALITIES.itguy;
     const mv = MOVES[fat.move];
-    fatalityT = mv.startup + mv.active + mv.recovery + 0.25;
+    fatalityDur = mv.startup + mv.active + mv.recovery + 0.25;
+    fatalityT = fatalityDur;
+    fatalityElapsed = 0;
     fatalityActor = f;
+    fatalityMove = fat.move;
     const vig = $('fatalityVignette');
     if (vig) vig.classList.add('show');
     hitstopT = 0.08;
@@ -8436,8 +9434,8 @@ function handleNetEvent(ev, d = {}) {
     spawnFatalityRing(f.x, 0.06, 0, fat.color, 3.0, true, 0.45);
     spawnSparkBurst(f.x, 1.35 * f.def.scaleY, 0, fat.color, 14, 5.2, 6);
     sfx.fatalityStart();
-    if (f.def.id === 'glamour') sfx.fatalityShriek(f.def.voicePitch);
-    else if (f.def.id === 'barista') { spawnBaristaRune(f); sfx.fatalitySpirits(); }
+    if (fat.move === 'fat_glamour') sfx.fatalityShriek(f.def.voicePitch);
+    else if (fat.move === 'fat_barista') { spawnBaristaRune(f); sfx.fatalitySpirits(); }
   } else if (ev === 'fatFx') {
     const atk = d.who === 1 ? p1 : p2;
     const opp = d.who === 1 ? p2 : p1;
@@ -8461,6 +9459,8 @@ function handleNetEvent(ev, d = {}) {
       spawnEarthquake(atk);
     } else if (d.kind === 'quakeWave') {
       spawnQuakeWave(d.x);
+    } else if (d.kind === 'cinema' && d.move) {
+      spawnCinemaFatality(d.move, atk, opp);
     }
   }
 }
@@ -8744,8 +9744,8 @@ function startDrink(f, opp) {
   netEmit('drink', { stage: 'start', who: f.id });
 }
 
-function startFatality(f, opp) {
-  const fat = FATALITIES[f.def.id] || FATALITIES.itguy;
+function startFatality(f, opp, forcedMove = null) {
+  const fat = (forcedMove && FATALITY_BY_MOVE[forcedMove]) || pickNextFatality(f);
   const mv = MOVES[fat.move];
   f.facing = opp.x >= f.x ? 1 : -1;
   f.state = 'attack';
@@ -8762,29 +9762,32 @@ function startFatality(f, opp) {
   f.crouching = false;
   f.jumpPrepT = 0;
 
-  // Dramatic Mortal Kombat cinematic spotlight, vignette & camera zoom (no center banner blocking view!)
-  fatalityT = mv.startup + mv.active + mv.recovery + 0.25;
+  // Dramatic Mortal Kombat / Tekken multi-angle cinema camera, spotlight & vignette!
+  fatalityDur = mv.startup + mv.active + mv.recovery + 0.25;
+  fatalityT = fatalityDur;
+  fatalityElapsed = 0;
   fatalityActor = f;
+  fatalityMove = fat.move;
   const vig = $('fatalityVignette');
   if (vig) vig.classList.add('show');
   hitstopT = 0.08;
   flashAlpha = 0.36;
-  shakeAmt = Math.max(shakeAmt, 0.22);
-  shakeT = Math.max(shakeT, 0.25);
+  shakeAmt = Math.max(shakeAmt, 0.24);
+  shakeT = Math.max(shakeT, 0.28);
 
-  setFighterTag(f, `💀 ${fat.title}`, 1.8);
+  setFighterTag(f, `💀 ${fat.title}`, 2.0);
   speakPhrase(f, fat.shout, { priority: 3, urgent: true });
   spawnFatalityRing(f.x, 0.06, 0, fat.color, 3.0, true, 0.45);
   spawnSparkBurst(f.x, 1.35 * f.def.scaleY, 0, fat.color, 14, 5.2, 6);
   sfx.fatalityStart();
 
-  if (f.def.id === 'glamour') {
+  if (fat.move === 'fat_glamour') {
     sfx.fatalityShriek(f.def.voicePitch);
-  } else if (f.def.id === 'barista') {
+  } else if (fat.move === 'fat_barista') {
     spawnBaristaRune(f);
     sfx.fatalitySpirits();
   }
-  netEmit('fatStart', { who: f.id });
+  netEmit('fatStart', { who: f.id, move: fat.move });
 }
 
 function startAttack(f, opp, kind, ctrl) {
@@ -8994,7 +9997,7 @@ function endRound(winner) {
   if (winner) {
     winner.wins++;
     if (lastKOByFatality) {
-      const fat = FATALITIES[winner.def.id];
+      const fat = (winner.lastFatMove && FATALITY_BY_MOVE[winner.lastFatMove]) || FATALITIES[winner.def.id];
       setFighterTag(winner, `💀 ФАТАЛИТИ!${fat ? ' ' + fat.title : ''}`, 2.4);
       speakPhrase(winner, 'Пиздец!', { priority: 4, urgent: true });
     } else {
@@ -9270,6 +10273,56 @@ function stepFighter(f, opp, ctrl, dt) {
                 stun: 0.62, shake: 0.85
               });
             }
+          }
+        } else {
+          // ---------- All 21 New Arena-Shaking Cinema Fatalities ----------
+          const CINEMA_HITS = {
+            fat_it_laser:     [0.52, 1.05, 1.62],
+            fat_it_bsod:      [0.78, 1.35],
+            fat_it_tornado:   [0.56, 1.10, 1.65],
+            fat_cr_rocket:    [0.45, 1.68],
+            fat_cr_candle:    [0.75, 1.32],
+            fat_cr_bullion:   [0.58, 1.05, 1.56],
+            fat_ba_geyser:    [0.55, 1.08, 1.62],
+            fat_ba_tsunami:   [0.72, 1.35],
+            fat_ba_slashes:   [0.52, 0.96, 1.68],
+            fat_gl_kiss:      [1.36],
+            fat_gl_meteor:    [1.02, 1.52],
+            fat_gl_paparazzi: [0.58, 1.06, 1.62],
+            fat_ro_thorns:    [0.54, 1.06, 1.60],
+            fat_ro_champagne: [0.62, 1.15, 1.64],
+            fat_ro_serenade:  [0.64, 1.14, 1.64],
+            fat_dj_drop:      [0.72, 1.12, 1.68],
+            fat_dj_vinyl:     [0.62, 1.12, 1.82],
+            fat_dj_lasers:    [0.72, 1.24, 1.76],
+            fat_br_wreck:     [0.88, 1.44],
+            fat_br_cage:      [0.68, 1.74],
+            fat_br_slab:      [0.80, 1.40]
+          };
+          if (f.fatStage === 0 && f.moveT >= mv.startup) {
+            f.fatStage = 1;
+            spawnCinemaFatality(f.move, f, opp);
+            netEmit('fatFx', { kind: 'cinema', who: f.id, move: f.move });
+          }
+          const times = CINEMA_HITS[f.move] || [0.75, 1.45];
+          const hitIdx = f.fatStage - 1;
+          if (f.fatStage >= 1 && hitIdx < times.length && f.moveT >= times[hitIdx]) {
+            f.fatStage++;
+            const isLast = hitIdx === times.length - 1;
+            const hitDmg = times.length === 1 ? 34 : (times.length === 2 ? (isLast ? 20 : 14) : (isLast ? 15 : 10));
+            const dir = Math.sign(opp.x - f.x) || f.facing;
+            const isRocketLift = f.move === 'fat_cr_rocket' && hitIdx === 0;
+            triggerFatalityImpact(f, opp, {
+              dmg: hitDmg,
+              dir,
+              zone: mv.hitZone || 'body',
+              kb: isRocketLift ? 0.8 : (isLast ? mv.kb : 2.6),
+              launch: isRocketLift ? 10.2 : (isLast ? mv.launch : 3.6),
+              stun: isLast ? mv.stun : 0.56,
+              shake: isLast ? mv.shake : 0.48,
+              gold: f.def.id === 'crypto'
+            });
+            if (isLast && slowMoT <= 0) slowMoT = 0.22;
           }
         }
       } else if (!f.moveHit && f.moveT >= mv.startup && f.moveT <= mv.startup + mv.active) {
@@ -10003,11 +11056,111 @@ function animateFighter(f, t) {
         u.head.rotation.z = toss * 0.38;
         u.torso.rotation.x = -0.10 * toss;
       }
+    } else if (mv.fatality) {
+      // ---------- Expressive Cinema Poses for All 21 New Fatalities ----------
+      const fMeta = FATALITY_BY_MOVE[f.move];
+      const pose = fMeta ? fMeta.pose : 'summon';
+      const vib = Math.sin(actP * Math.PI * 24) * 0.10;
+      if (pose === 'hacker') {
+        // Frantically typing DDOS command on floating laptop -> heroic Enter slam!
+        u.hips.position.y = 0.90;
+        u.torso.rotation.x = 0.22;
+        u.head.rotation.x = 0.18;
+        const typeL = Math.sin(actP * Math.PI * 36) * 0.22;
+        u.armL.sh.rotation.set(-1.15 + typeL, 0.25, -0.18); u.armL.elbow.rotation.x = -1.25;
+        u.armR.sh.rotation.set(-1.15 - typeL, -0.25, 0.18); u.armR.elbow.rotation.x = -1.25;
+      } else if (pose === 'spin') {
+        // Whirling gadget tornado / vinyl disc throw spin!
+        u.rig.rotation.y += (inAct ? actP : windP * 0.25) * Math.PI * 6;
+        u.hips.position.y = 0.96 + (inAct ? Math.sin(actP * Math.PI) * 0.18 : 0);
+        u.armL.sh.rotation.set(-1.2, 0, -1.45); u.armR.sh.rotation.set(-1.2, 0, 1.45);
+      } else if (pose === 'snap') {
+        // Arrogant crypto boss finger-snap summoning the -99% crash candle!
+        u.torso.rotation.x = inWind ? -0.22 * windP : 0.12;
+        u.head.rotation.x = -0.18;
+        u.armR.sh.rotation.set(-2.35, -0.15, 0.32); u.armR.elbow.rotation.x = inAct ? -0.2 : -1.1;
+        u.armL.sh.rotation.set(-0.25, 0, -0.55); u.armL.elbow.rotation.x = -0.95;
+      } else if (pose === 'stomp') {
+        // Barista slams coffee tamper into stone -> espresso geyser erupts!
+        u.hips.position.y = inWind ? 1.08 : 0.78 + Math.abs(vib) * 0.3;
+        u.torso.rotation.x = inWind ? -0.28 * windP : 0.38;
+        u.armR.sh.rotation.set(inWind ? -2.6 * windP : -0.45, 0, 0.22);
+        u.armL.sh.rotation.set(-0.85, 0.2, -0.95);
+        u.legL.hip.rotation.x = -0.65; u.legL.knee.rotation.x = 1.05;
+      } else if (pose === 'slash') {
+        // Anime katana-barista rapid dashing slash stance in the dark!
+        u.hips.position.y = 0.84;
+        u.torso.rotation.x = 0.32;
+        u.torso.rotation.y = Math.sin(actP * Math.PI * 10) * 1.1;
+        u.armR.sh.rotation.set(-1.55 + Math.cos(actP * Math.PI * 10) * 1.1, -0.3, 0.85);
+        u.armL.sh.rotation.set(-0.7, 0.35, -0.85);
+      } else if (pose === 'kiss') {
+        // Blowing dramatic air kiss -> leaning back as mega-lips fly!
+        u.torso.rotation.x = inWind ? 0.14 * windP : -0.20;
+        u.armR.sh.rotation.set(inWind ? -1.65 : -1.35, -0.2, 0.22);
+        u.armR.elbow.rotation.x = inWind ? -1.75 : -0.25;
+        u.armL.sh.rotation.set(-0.35, 0, -0.75);
+      } else if (pose === 'meteor') {
+        // Эскортница rockets high into the night sky and dives heel-first!
+        const fly = inWind ? windP * 0.4 : (inAct && actP < 0.36 ? Math.sin((actP / 0.36) * Math.PI) : 0);
+        u.hips.position.y = 0.96 + fly * 5.8;
+        u.torso.rotation.x = fly > 0.2 ? 0.55 : 0.24;
+        u.legR.hip.rotation.x = -1.45; u.legR.knee.rotation.x = 0.15;
+        u.armL.sh.rotation.set(-2.2, 0, -0.8); u.armR.sh.rotation.set(-2.2, 0, 0.8);
+      } else if (pose === 'model') {
+        // High-fashion runway model poses snapping on every paparazzi flash!
+        const snapIdx = Math.floor(actP * 5);
+        u.hips.rotation.y = (snapIdx % 2 ? 0.45 : -0.45);
+        u.torso.rotation.z = (snapIdx % 2 ? -0.18 : 0.18);
+        u.armL.sh.rotation.set(snapIdx % 2 ? -2.2 : -0.4, 0, -0.95); u.armL.elbow.rotation.x = -1.1;
+        u.armR.sh.rotation.set(snapIdx % 2 ? -0.4 : -2.2, 0, 0.95); u.armR.elbow.rotation.x = -1.1;
+      } else if (pose === 'kneel') {
+        // Dramatic proposal kneel summoning underworld thorny roses!
+        u.hips.position.y = 0.62;
+        u.torso.rotation.x = -0.16 + vib * 0.4;
+        u.head.rotation.x = -0.25;
+        u.armL.sh.rotation.set(-1.85, 0.3, -0.65); u.armR.sh.rotation.set(-1.85, -0.3, 0.65);
+        u.legL.hip.rotation.x = -1.25; u.legL.knee.rotation.x = 1.85;
+        u.legR.hip.rotation.x = -0.85; u.legR.knee.rotation.x = 1.45;
+      } else if (pose === 'cannon') {
+        // Shaking giant champagne bottle -> leaning back from bubbly recoil!
+        const shakeB = inWind ? Math.sin(windP * Math.PI * 12) * 0.25 : 0;
+        u.torso.rotation.x = inWind ? 0.16 : -0.26 + vib * 0.5;
+        u.armL.sh.rotation.set(-1.25 + shakeB, 0.35, -0.15); u.armL.elbow.rotation.x = -0.85;
+        u.armR.sh.rotation.set(-1.25 - shakeB, -0.35, 0.15); u.armR.elbow.rotation.x = -0.85;
+      } else if (pose === 'guitar') {
+        // Wild rockstar power-chord windmill strum!
+        u.torso.rotation.x = -0.22;
+        u.torso.rotation.z = Math.sin(actP * Math.PI * 14) * 0.18;
+        u.head.rotation.x = Math.sin(actP * Math.PI * 18) * 0.28;
+        u.armL.sh.rotation.set(-1.2, 0.45, -0.2); u.armL.elbow.rotation.x = -0.9;
+        u.armR.sh.rotation.set(-1.4 + Math.sin(actP * Math.PI * 24) * 0.75, -0.2, 0.35);
+      } else if (pose === 'rave') {
+        // DJ bouncing hands in the air on 1000kW rave drop / Berghain lasers!
+        const bounce = Math.abs(Math.sin(actP * Math.PI * 16));
+        u.hips.position.y = 0.88 + bounce * 0.18;
+        u.head.rotation.x = bounce * 0.28;
+        u.armL.sh.rotation.set(-2.45 + bounce * 0.45, 0.2, -0.55);
+        u.armR.sh.rotation.set(-2.45 + bounce * 0.45, -0.2, 0.55);
+      } else if (pose === 'phone') {
+        // Broker angrily yelling eviction order into phone!
+        u.torso.rotation.x = -0.12;
+        u.head.rotation.z = 0.18;
+        u.armR.sh.rotation.set(-1.85, -0.15, 0.35); u.armR.elbow.rotation.x = -1.95;
+        u.armL.sh.rotation.set(-1.35 + vib * 2, 0.25, -0.45);
+      } else {
+        // Dramatic arms-to-sky summoning pose (BSOD, Rocket, Bullion, Tsunami, Cage, Slab)
+        u.hips.position.y = 0.94 + Math.abs(vib) * 0.25;
+        u.torso.rotation.x = inWind ? -0.24 * windP : -0.18 + vib * 0.5;
+        u.head.rotation.x = -0.32;
+        u.armL.sh.rotation.set(-2.45 + vib, 0.25, -0.55); u.armL.elbow.rotation.x = -0.25;
+        u.armR.sh.rotation.set(-2.45 - vib, -0.25, 0.55); u.armR.elbow.rotation.x = -0.25;
+      }
     }
   }
 }
 
-// ---------- Dynamic Tekken Camera + Mouse 3D Perspective Orbit ----------
+// ---------- Dynamic Tekken Camera + Multi-Angle Fatality Cinema Director + Mouse 3D Orbit ----------
 const PITCH_MIN = -0.02, PITCH_MAX = 0.95;
 const ZOOM_MIN = 0.55, ZOOM_MAX = 1.65;
 const DEF_PITCH = 0.08;
@@ -10016,6 +11169,7 @@ let camYaw = 0, camPitch = DEF_PITCH, camZoom = 1;
 const camTarget = new THREE.Vector3(0, 1.65, 0);
 const desiredPos = new THREE.Vector3(0, 2.3, 8.6);
 const desiredLook = new THREE.Vector3(0, 1.65, 0);
+let camRoll = 0;
 
 function updateResetBtn() {
   const custom = Math.abs(orbitYaw) > 0.02 || Math.abs(orbitPitch - DEF_PITCH) > 0.02 || Math.abs(orbitZoom - 1) > 0.02;
@@ -10039,45 +11193,140 @@ function updateCamera(rawDt) {
   const midX = (p1.x + p2.x) * 0.5;
   const sep = Math.abs(p1.x - p2.x);
   const portraitBoost = camera.aspect < 0.85 ? (0.92 / Math.max(0.45, camera.aspect)) : 1.0;
+  let desiredRoll = 0;
+  let camSpeed = 7.5;
 
   if (gameMode === 'title') {
-    // Frame both selected fighters prominently above #selectDock (extra lift & margin on narrow portrait screens)
     const isPortrait = camera.aspect < 0.85;
     const a = Math.sin(clock * 0.28) * 0.16 + camYaw;
     const dist = (isPortrait ? 7.4 : 6.1) * portraitBoost * camZoom;
     desiredLook.set(0, isPortrait ? 0.12 : 1.05, 0);
     desiredPos.set(Math.sin(a) * dist, (isPortrait ? 1.48 : 1.75) + camPitch * 2.2, Math.cos(a) * dist);
+  } else if (fatalityT > 0 && fatalityActor) {
+    // Tekken / Mortal Kombat Multi-Angle Cinematic Camera Director!
+    const atk = fatalityActor;
+    const opp = atk === p1 ? p2 : p1;
+    const fat = (fatalityMove && FATALITY_BY_MOVE[fatalityMove]) || FATALITIES[atk.def.id];
+    const style = (fat && fat.cam) || 'orbit_low';
+    const fp = THREE.MathUtils.clamp(fatalityElapsed / Math.max(0.8, fatalityDur), 0, 1);
+    const dir = atk.facing || 1;
+    let cYaw = 0, cPitch = 0.06, cDist = 6.2, lookX = midX, lookY = 1.65;
+
+    if (fp < 0.20) {
+      // Cut 1: Dramatic hero close-up on the attacker launching the fatality!
+      lookX = THREE.MathUtils.lerp(atk.x, midX, 0.25);
+      lookY = 1.55;
+      cYaw = dir * 0.52;
+      cPitch = -0.02;
+      cDist = 4.35 * portraitBoost;
+      desiredRoll = -dir * 0.065;
+      camSpeed = 13.5;
+    } else if (style === 'hero_sky') {
+      // Cut 2 (Skyward low-angle for Rocket, Heel-Meteor, Gadget Tornado, Rent Slab!)
+      const u = (fp - 0.20) / 0.65;
+      lookX = THREE.MathUtils.lerp(midX, opp.x, 0.65);
+      lookY = fp < 0.58 ? 2.85 : 1.45;
+      cYaw = dir * (0.42 - u * 0.92);
+      cPitch = fp < 0.58 ? -0.10 : 0.14;
+      cDist = (fp < 0.58 ? 6.8 : 5.6) * portraitBoost;
+      desiredRoll = Math.sin(u * Math.PI) * 0.085 * dir;
+      camSpeed = 9.5;
+    } else if (style === 'zoom_cuts' || style === 'blackout_slash' || style === 'rave_strobe') {
+      // Cut 2 (Rapid 3-angle cinema snap-cuts for Paparazzi, Slashes, Berghain Lasers, Rave Drop, Vinyl!)
+      const cutIdx = Math.min(2, Math.floor(((fp - 0.20) / 0.66) * 3));
+      const presets = [
+        { yaw: -0.68, pitch: 0.02, dist: 5.1, lx: opp.x, ly: 1.55, roll:  0.075 },
+        { yaw:  0.72, pitch: 0.22, dist: 4.9, lx: midX,  ly: 1.75, roll: -0.080 },
+        { yaw: -0.12, pitch: 0.04, dist: 6.8, lx: opp.x, ly: 1.50, roll:  0.045 }
+      ];
+      const pr = presets[cutIdx];
+      lookX = pr.lx; lookY = pr.ly;
+      cYaw = pr.yaw * dir; cPitch = pr.pitch; cDist = pr.dist * portraitBoost;
+      desiredRoll = pr.roll * dir;
+      camSpeed = 16.0;
+    } else if (style === 'side_sweep') {
+      // Cut 2 (Dynamic sweeping dolly tracking the projectile / tsunami / wrecking ball!)
+      const u = THREE.MathUtils.clamp((fp - 0.20) / 0.68, 0, 1);
+      lookX = THREE.MathUtils.lerp(atk.x, opp.x, smoothstep(u));
+      lookY = 1.62;
+      cYaw = THREE.MathUtils.lerp(dir * 0.62, -dir * 0.56, smoothstep(u));
+      cPitch = 0.06 + Math.sin(u * Math.PI) * 0.14;
+      cDist = (5.4 + Math.sin(u * Math.PI) * 1.4) * portraitBoost;
+      desiredRoll = Math.sin(u * Math.PI * 2) * 0.055;
+      camSpeed = 10.5;
+    } else if (style === 'crash_drop') {
+      // Cut 2 (Low intense upward tilt -> heavy shockwave pullback on impact!)
+      const u = THREE.MathUtils.clamp((fp - 0.20) / 0.68, 0, 1);
+      lookX = THREE.MathUtils.lerp(midX, opp.x, 0.55);
+      lookY = u < 0.35 ? 2.15 : 1.45;
+      cYaw = (u < 0.35 ? -0.45 : 0.42) * dir;
+      cPitch = u < 0.35 ? -0.04 : 0.18;
+      cDist = (u < 0.35 ? 5.2 : 7.0) * portraitBoost;
+      desiredRoll = (u < 0.35 ? 0.07 : -0.06) * dir;
+      camSpeed = 11.5;
+    } else {
+      // Cut 2 (orbit_low: dramatic sweeping low orbit around the target!)
+      const u = THREE.MathUtils.clamp((fp - 0.20) / 0.68, 0, 1);
+      lookX = THREE.MathUtils.lerp(midX, opp.x, 0.60);
+      lookY = 1.60;
+      cYaw = THREE.MathUtils.lerp(-0.72, 0.72, smoothstep(u)) * dir;
+      cPitch = 0.02 + Math.sin(u * Math.PI) * 0.16;
+      cDist = (5.2 + Math.sin(u * Math.PI) * 1.2) * portraitBoost;
+      desiredRoll = Math.cos(u * Math.PI) * 0.065 * dir;
+      camSpeed = 10.0;
+    }
+
+    if (fp > 0.86) {
+      // Smooth blend back to standard fighting view during recovery
+      const back = smoothstep((fp - 0.86) / 0.14);
+      const normDist = Math.max(7.2, sep * 1.12 + 5.3) * portraitBoost * camZoom;
+      cDist = THREE.MathUtils.lerp(cDist, normDist, back);
+      cYaw = THREE.MathUtils.lerp(cYaw, camYaw, back);
+      cPitch = THREE.MathUtils.lerp(cPitch, camPitch, back);
+      lookX = THREE.MathUtils.lerp(lookX, midX, back);
+      lookY = THREE.MathUtils.lerp(lookY, 1.65, back);
+      desiredRoll *= (1 - back);
+    }
+
+    const cp = Math.cos(cPitch), sp = Math.sin(cPitch);
+    desiredLook.set(lookX, lookY, 0);
+    desiredPos.set(
+      lookX + Math.sin(cYaw) * cp * cDist,
+      Math.max(0.72, lookY + sp * cDist),
+      Math.max(2.6, Math.cos(cYaw) * cp * cDist)
+    );
   } else {
-    const koZoom = slowMoT > 0 ? 0.72 : (fatalityT > 0 ? 0.82 : 1.0);
-    const fatYaw = (fatalityT > 0 && fatalityActor) ? (fatalityActor.facing * 0.18) : 0;
+    const koZoom = slowMoT > 0 ? 0.72 : 1.0;
     const baseDist = Math.max(7.2, sep * 1.12 + 5.3) * portraitBoost * camZoom * koZoom;
     const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
     desiredLook.set(midX, 1.65 + (p1.y + p2.y) * 0.25, 0);
     desiredPos.set(
-      desiredLook.x + Math.sin(camYaw + fatYaw) * cp * baseDist,
+      desiredLook.x + Math.sin(camYaw) * cp * baseDist,
       Math.max(0.95, desiredLook.y + sp * baseDist),
-      desiredLook.z + Math.cos(camYaw + fatYaw) * cp * baseDist
+      desiredLook.z + Math.cos(camYaw) * cp * baseDist
     );
   }
 
-  const ck = 1 - Math.exp(-rawDt * 7.5);
+  const ck = 1 - Math.exp(-rawDt * camSpeed);
   camera.position.lerp(desiredPos, ck);
   camTarget.lerp(desiredLook, ck);
+  camRoll += (desiredRoll - camRoll) * ck;
 
   if (shakeT > 0 && shakeAmt > 0) {
     camera.position.x += (Math.random() - 0.5) * shakeAmt;
     camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.75;
   }
   if (quakeT > 0) {
-    const qPower = Math.min(1, quakeT / 0.45);
+    const qPower = Math.min(1, quakeT / 0.45) * quakePower;
     const qx = (Math.sin(clock * 56) * 0.55 + (Math.random() - 0.5) * 0.95) * 0.52 * qPower;
     const qy = (Math.cos(clock * 71) * 0.55 + (Math.random() - 0.5) * 0.95) * 0.44 * qPower;
     camera.position.x += qx;
     camera.position.y += qy;
     camera.lookAt(camTarget.x + qx * 0.38, camTarget.y + qy * 0.38, camTarget.z);
-    camera.rotation.z += Math.sin(clock * 44) * 0.062 * qPower;
+    camera.rotation.z += camRoll + Math.sin(clock * 44) * 0.068 * qPower;
   } else {
     camera.lookAt(camTarget);
+    if (Math.abs(camRoll) > 0.001) camera.rotation.z += camRoll;
   }
 }
 
@@ -10171,14 +11420,15 @@ function renderRoster() {
   $('tabP2').className = 'sel-tab' + (pickingSlot === 2 ? ' active-p2' : '');
 
   const activeDef = getCharDef(pickingSlot === 1 ? selectedP1 : selectedP2);
-  const activeFat = FATALITIES[activeDef.id];
+  const activePool = FATALITY_POOL[activeDef.id] || [];
+  const fatListText = activePool.map(f => f.title.replace(/!$/, '')).join(' · ');
   $('charBio').textContent = `${activeDef.icon} ${activeDef.name} — ${activeDef.bio}`;
   $('charStats').innerHTML = `
     <span>HP <b>${activeDef.statsText.hp}</b></span>
     <span>СИЛА <b>${activeDef.statsText.pow}</b></span>
     <span>СКОРОСТЬ <b>${activeDef.statsText.spd}</b></span>
     <span>ДАЛЬНОСТЬ <b>${activeDef.statsText.rng}</b></span>
-    ${activeFat ? `<span>💀 ФАТАЛИТИ (←/→+W×3): <b>${activeFat.title}</b></span>` : ''}
+    ${fatListText ? `<span>💀 4 ФАТАЛИТИ (←/→+W×3): <b>${fatListText}</b></span>` : ''}
   `;
 }
 
