@@ -15,6 +15,8 @@ js/net/voice.js       голосовой чат поверх PeerJS (без бэ
 js/net/chat.js        текстовый чат
 js/net/statecodec.js  сжатие сетевого состояния боя
 js/audio/settings.js  громкости из панели 🎚 (сохраняются в localStorage)
+js/audio/micchain.js  обработка микрофона и шумодав
+js/platform/telegram.js  Telegram Mini App: полный экран, кнопка «Назад», вибрация, приглашения
 ```
 
 ## Звук и связь
@@ -32,3 +34,17 @@ python3 -m http.server 8000
 ```
 
 Деплой: GitHub Pages из ветки `main` → https://towkacz.github.io/po-baram/
+
+## Telegram Mini App
+Игра работает как Mini App без отдельного сервера: Telegram открывает этот же сайт на GitHub Pages.
+
+1. В [@BotFather](https://t.me/BotFather): `/newbot` — создать бота.
+2. `/newapp` → выбрать бота → название, описание, картинка 640×360 → **Web App URL**: `https://towkacz.github.io/po-baram/` → короткое имя (например, `fight`).
+3. (Необязательно) Bot Settings → Configure Mini App → Main App: тот же URL. Тогда кнопка «Открыть» появится прямо в профиле бота.
+4. Вписать имя бота и короткое имя в `js/platform/telegram.js` (`TG_BOT_USERNAME`, `TG_APP_SHORT_NAME`) и выложить. Сейчас: `@GameGodBot`, `fight` → https://t.me/GameGodBot/fight
+
+**Токен бота в репозиторий не класть никогда**: он публичный, а для Mini App токен не нужен.
+
+После шага 4 приглашение в комнату — ссылка вида `https://t.me/<бот>/<имя>?startapp=КОД`: друг открывает её и сразу попадает в комнату внутри Telegram. Пока поля пустые, приглашение остаётся обычной ссылкой на сайт.
+
+Внутри Telegram: полный экран на телефонах, свайп вниз не закрывает игру, системная кнопка «Назад» (пауза / выход из комнаты), подтверждение закрытия во время боя, вибрация при ударах, кнопка «📨 Отправить другу» открывает выбор чата.

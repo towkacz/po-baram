@@ -169,6 +169,7 @@
         <div id="netLinkWrap" class="hidden">
           <input id="netLinkInput" type="text" readonly aria-label="Ссылка для друга">
           <button id="btnCopyLink" class="net-btn" type="button">📋 КОПИРОВАТЬ</button>
+          <button id="btnTgShare" class="net-btn tg-share" type="button" title="Отправить приглашение другу в Telegram">✈️ В TELEGRAM</button>
         </div>
         <button id="btnNetVoice" class="net-btn hidden" type="button">🎙 ВКЛЮЧИТЬ ГОЛОС</button>
         <button id="btnNetLeave" class="net-btn danger" type="button">✕ ВЫЙТИ</button>
@@ -231,6 +232,8 @@
   </div>
 </div>
 
+<!-- Telegram Mini App API: harmless in a normal browser; deferred so it runs before the module -->
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script type="module" src="js/main.js"></script>
 <script>
 setTimeout(function () {

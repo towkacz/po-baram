@@ -9,6 +9,7 @@ import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDiscon
 import { getMixer, setMixer, resetMixer, onMixerChange } from './audio/settings.js';
 import { createStateEncoder, createStateDecoder } from './net/statecodec.js';
 import { setupChat, setChatEnabled, chatReceive, openChat, isChatOpen } from './net/chat.js';
+import { isTelegram, initTelegram, getTelegramStartRoom, hasTelegramDeepLink, telegramInviteUrl, shareToTelegram, shareToTelegramFromWeb, haptic, setTelegramBack, setTelegramCloseConfirm } from './platform/telegram.js';
 
 const $ = id => document.getElementById(id);
 
@@ -5032,6 +5033,7 @@ function spawnDustPuff(x, z, count = 5, spread = 1.6) {
 }
 
 function spawnHitEffects({ x, y, z = 0.18, dir = 1, blocked = false, guardBreak = false, heavy = false, crunch = false, bloodLevel = 1, floral = false, gold = false, ko = false, zone = 'head' }) {
+  haptic(ko ? 'heavy' : (guardBreak ? 'rigid' : (blocked ? 'soft' : (heavy ? 'medium' : 'light'))));
   // 1. Impact Shockwave Ring + Sharp Directional Slash Flare (replaces old circle dots!)
   const ringMat = new THREE.MeshBasicMaterial({
     color: blocked ? (guardBreak ? 0xff9438 : 0x7ae6ff) : (crunch || heavy ? 0xff2b38 : 0xffcf5c),
@@ -7579,6 +7581,7 @@ function genRoomCode() {
 }
 
 function getInviteUrl(code) {
+  if (hasTelegramDeepLink()) return telegramInviteUrl(code); // opens the game right inside Telegram
   return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
 }
 
@@ -8246,6 +8249,8 @@ async function copyInviteLink() {
   const inp = $('netLinkInput');
   const btn = $('btnCopyLink');
   if (!inp || !inp.value) return;
+  // Inside Telegram: open the native "send to chat" sheet instead of the clipboard
+  if (isTelegram && shareToTelegram(inp.value, `Го драться в «По барам»! Комната ${netRoomCode}`)) { sfx.uiClick(); return; }
   let ok = false;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -11066,7 +11071,35 @@ openCharacterSelect(true);
 initPassersby();
 updateFightHud(true);
 
-const initRoomCode = new URLSearchParams(window.location.search).get('room');
+// ---------- Telegram Mini App shell ----------
+initTelegram({ onResize: () => resize() });
+if (isTelegram) {
+  $('btnCopyLink').textContent = '📨 ОТПРАВИТЬ ДРУГУ';
+  $('btnTgShare').classList.add('hidden'); // the main button already opens Telegram's chat picker
+}
+$('btnTgShare').addEventListener('click', () => {
+  const url = $('netLinkInput').value;
+  if (!url) return;
+  sfx.uiClick();
+  shareToTelegramFromWeb(url, `Го драться в «По барам»! Комната ${netRoomCode}`);
+});
+
+let tgChromeKey = '';
+function syncTelegramChrome() {
+  if (!isTelegram) return;
+  const inMatch = gameMode !== 'title';
+  const key = `${inMatch}|${netRole}|${netConnected}`;
+  if (key === tgChromeKey) return;
+  tgChromeKey = key;
+  // Native back button: pause the fight (or leave, for the guest), or leave an online lobby
+  if (inMatch) setTelegramBack(() => { if (netRole === 'guest') leaveOnlineRoom(); else $('btnPause').click(); });
+  else if (netRole !== 'offline') setTelegramBack(() => leaveOnlineRoom());
+  else setTelegramBack(null);
+  setTelegramCloseConfirm(inMatch || netConnected);
+}
+if (isTelegram) setInterval(syncTelegramChrome, 400);
+
+const initRoomCode = new URLSearchParams(window.location.search).get('room') || getTelegramStartRoom();
 if (initRoomCode) joinOnlineRoom(initRoomCode);
 
 requestAnimationFrame(frame);
