@@ -2530,7 +2530,8 @@ function initVoices() {
   if (!speechSynth) return;
   try {
     allVoices = speechSynth.getVoices() || [];
-    ruVoices = allVoices.filter(v => /^ru\b/i.test(v.lang || '') || /russian|русск/i.test(v.name || ''));
+    const byLang = allVoices.filter(v => /^ru([-_]|$)/i.test(v.lang || ''));
+    ruVoices = byLang.length ? byLang : allVoices.filter(v => /russian|русск/i.test(v.name || ''));
   } catch (e) {}
 }
 if (speechSynth) {
@@ -2538,15 +2539,13 @@ if (speechSynth) {
   try { speechSynth.addEventListener('voiceschanged', initVoices); } catch (e) { speechSynth.onvoiceschanged = initVoices; }
 }
 
-function pickRussianVoice(gender = 'm') {
+function pickRussianVoice() {
   if (!ruVoices.length) initVoices();
   if (!ruVoices.length) return null;
-  const femaleRe = /milena|irina|katya|tatyana|elena|alena|svetlana|natalya|oksana|anna|yulia|dariya|female|женск/i;
+  // Always use the same reliable Russian male voice for all characters (female fighters pitch-shift it up!)
   const maleRe = /yuri|dmitry|pavel|maxim|aleksandr|sergey|ivan|nikolay|andrey|anton|male|мужск/i;
-  const wantRe = gender === 'f' ? femaleRe : maleRe;
-  const matched = ruVoices.find(v => wantRe.test(v.name || ''));
+  const matched = ruVoices.find(v => maleRe.test(v.name || ''));
   if (matched) return matched;
-  // Prefer Google or local high-quality Russian voice when gender-specific name isn't present
   return ruVoices.find(v => /google/i.test(v.name || '')) || ruVoices[0];
 }
 
@@ -2595,15 +2594,16 @@ function speakPhrase(fighterOrDef, text, opts = {}) {
 
   if (speechSynth) {
     initVoices();
-    const chosenVoice = pickRussianVoice(vp.gender);
+    const chosenVoice = pickRussianVoice();
     if (chosenVoice || allVoices.length === 0) {
       try {
         speechSynth.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = (chosenVoice && chosenVoice.lang) ? chosenVoice.lang : 'ru-RU';
+        u.lang = 'ru-RU';
         if (chosenVoice) u.voice = chosenVoice;
-        const jitter = (Math.random() - 0.5) * 0.14;
-        u.pitch = THREE.MathUtils.clamp(vp.pitch + (urgent ? 0.14 : 0.04) + jitter, 0.55, 1.9);
+        const jitter = (Math.random() - 0.5) * 0.12;
+        const femShift = vp.gender === 'f' ? 0.50 : 0; // raise male Russian voice several tones up for female fighters!
+        u.pitch = THREE.MathUtils.clamp(vp.pitch + femShift + (urgent ? 0.10 : 0.04) + jitter, 0.55, 2.0);
         u.rate = THREE.MathUtils.clamp(vp.rate + 0.28 + (urgent ? 0.12 : 0) + jitter * 0.5, 1.18, 1.65);
         u.volume = 1.0;
 
