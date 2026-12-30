@@ -1321,10 +1321,10 @@ function syncAudioGains() {
   if (actx && sfxGain && musicGain) {
     const now = actx.currentTime;
     const sfxTarget = muted ? 0.0001 : 0.95;
-    const musTarget = (muted || musicMuted) ? 0.0001 : (duck ? 0.14 : 0.42);
+    const musTarget = (muted || musicMuted) ? 0.0001 : (voiceSpeaking ? 0.09 : (musicDucked ? 0.14 : 0.42));
     try {
       sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.03);
-      musicGain.gain.setTargetAtTime(musTarget, now, 0.05);
+      musicGain.gain.setTargetAtTime(musTarget, now, 0.04);
     } catch (e) {}
   }
   if (ytPlayer && ytReady) {
@@ -1333,7 +1333,7 @@ function syncAudioGains() {
         ytPlayer.mute();
       } else {
         ytPlayer.unMute();
-        ytPlayer.setVolume(duck ? 22 : 74);
+        ytPlayer.setVolume(voiceSpeaking ? 16 : (duck ? 22 : 74));
       }
     } catch (e) {}
   }
@@ -2601,10 +2601,13 @@ function speakPhrase(fighterOrDef, text, opts = {}) {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'ru-RU';
         if (chosenVoice) u.voice = chosenVoice;
-        const jitter = (Math.random() - 0.5) * 0.12;
-        const femShift = vp.gender === 'f' ? 0.50 : 0; // raise male Russian voice several tones up for female fighters!
-        u.pitch = THREE.MathUtils.clamp(vp.pitch + femShift + (urgent ? 0.10 : 0.04) + jitter, 0.55, 2.0);
-        u.rate = THREE.MathUtils.clamp(vp.rate + 0.28 + (urgent ? 0.12 : 0) + jitter * 0.5, 1.18, 1.65);
+        const jitter = (Math.random() - 0.5) * 0.06;
+        // Keep female pitch ~3-5 semitones above male (1.36..1.48) where all TTS engines stay at full volume!
+        const targetPitch = vp.gender === 'f'
+          ? (vp.pitch >= 1.30 ? 1.46 : (vp.pitch >= 1.26 ? 1.42 : 1.38))
+          : (vp.pitch + (urgent ? 0.06 : 0));
+        u.pitch = THREE.MathUtils.clamp(targetPitch + jitter, 0.72, 1.52);
+        u.rate = THREE.MathUtils.clamp(1.12 + (urgent ? 0.10 : 0) + jitter * 0.4, 1.04, 1.28);
         u.volume = 1.0;
 
         activeUtterance = u; // prevent GC before onend in Chrome/Safari
