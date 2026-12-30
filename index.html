@@ -2396,6 +2396,10 @@ const sfx = {
     playVocalFormant({ pitch: 380, pitchEnd: 240, dur: 0.09, f1Start: 880, f1End: 520, f2Start: 1650, f2End: 1100, breath: 0.04, vol: 0.055, delay: 0.00 });
     playVocalFormant({ pitch: 410, pitchEnd: 260, dur: 0.09, f1Start: 920, f1End: 540, f2Start: 1700, f2End: 1150, breath: 0.04, vol: 0.050, delay: 0.14 });
   },
+  catMeow: () => {
+    playVocalFormant({ pitch: 620, pitchEnd: 780, dur: 0.13, f1Start: 950, f1End: 1450, f2Start: 2250, f2End: 2800, breath: 0.03, vol: 0.045, delay: 0.00 });
+    playVocalFormant({ pitch: 760, pitchEnd: 520, dur: 0.16, f1Start: 1400, f1End: 820, f2Start: 2700, f2End: 1850, breath: 0.03, vol: 0.040, delay: 0.11 });
+  },
   // ---------- MK-Style Signature Fatality SFX ----------
   fatalityStart: () => {
     // Deep dramatic MK gong + sub-bass drop + tension chord
@@ -4254,6 +4258,7 @@ function setLocation(locId, clearDecals = true) {
     barGlow.intensity = 1.8;
   }
   if (clearDecals && typeof clearBloodDecals === 'function') clearBloodDecals();
+  if (clearDecals && typeof resetPassersbyForLocation === 'function') resetPassersbyForLocation();
 }
 setLocation('birja', false);
 
@@ -6366,17 +6371,23 @@ function makePedestrianHuman(opts = {}) {
   return { group: g, rig, hips, torso, head, armL, armR, legL, legR, accessory: opts.accessory || 'none' };
 }
 
-function makeCuteDog() {
+function makeCuteDog(opts = {}) {
   const dog = new THREE.Group();
-  const fur = stdMat(pick([0xc98a4b, 0xded3be, 0x7a5136, 0xd8a86a]), { tex: 'hair', rough: 0.72 });
-  const earM = stdMat(0x5a3924, { tex: 'hair', rough: 0.76 });
+  const isStray = !!opts.stray;
+  const furPalette = isStray
+    ? [0xc98a4b, 0xded3be, 0x7a5136, 0xd8a86a, 0x3b3835, 0x9c8f80]
+    : [0xc98a4b, 0xded3be, 0x7a5136, 0xd8a86a];
+  const furHex = pick(furPalette);
+  const fur = stdMat(furHex, { tex: 'hair', rough: 0.72 });
+  const earHex = furHex === 0x3b3835 ? 0x22201e : 0x5a3924;
+  const earM = stdMat(earHex, { tex: 'hair', rough: 0.76 });
   const collarM = stdMat(0xd9303e, { tex: 'leather', rough: 0.36 });
   const noseM = stdMat(0x16161a, { tex: 'gloss', rough: 0.10 });
   const dogEyeM = makeEyeMat('#3a2314');
 
   // Shadow
   const sh = new THREE.Mesh(
-    new THREE.CircleGeometry(0.25, 18),
+    new THREE.CircleGeometry(0.26, 18),
     new THREE.MeshBasicMaterial({ color: 0x111520, transparent: true, opacity: 0.22, depthWrite: false })
   );
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.013;
@@ -6387,8 +6398,10 @@ function makeCuteDog() {
   dog.add(body);
   part(body, SPHERE18, fur, 0.25, 0.23, 0.49, 0, 0, 0);
   part(body, SPHERE18, fur, 0.22, 0.22, 0.24, 0, 0.03, 0.15); // fuller chest
-  part(body, TORUS14, collarM, 0.145, 0.145, 0.055, 0, 0.08, 0.19).rotation.x = 0.45;
-  part(body, SPHERE18, stdMat(0xf5c842, { rough: 0.20, metal: 0.88 }), 0.036, 0.036, 0.018, 0, 0.02, 0.255, false, false); // gold ID tag
+  if (!isStray) {
+    part(body, TORUS14, collarM, 0.145, 0.145, 0.055, 0, 0.08, 0.19).rotation.x = 0.45;
+    part(body, SPHERE18, stdMat(0xf5c842, { rough: 0.20, metal: 0.88 }), 0.036, 0.036, 0.018, 0, 0.02, 0.255, false, false); // gold ID tag
+  }
 
   // Head, sculpted snout, glossy textured eyes, wet nose & floppy ears
   const dHead = new THREE.Group();
@@ -6404,6 +6417,10 @@ function makeCuteDog() {
     de.rotation.y = -Math.PI / 2;
     dHead.add(de);
     part(dHead, SPHERE18, earM, 0.058, 0.145, 0.078, s * 0.105, 0.015, -0.01);
+  }
+  // Iconic yellow Tbilisi friendly street-dog ear tag!
+  if (isStray) {
+    part(dHead, BOX1, stdMat(0xf7d02c, { rough: 0.35 }), 0.026, 0.036, 0.016, 0.128, 0.015, 0.005, false, false);
   }
   // Happy wagging fluffy tail!
   const tail = new THREE.Group();
@@ -6422,7 +6439,96 @@ function makeCuteDog() {
     part(lg, SPHERE18, earM, 0.068, 0.045, 0.082, 0, -0.23, 0.018);
     legs.push(lg);
   }
-  return { group: dog, body, head: dHead, tail, legs };
+  if (isStray) {
+    const sc = 1.05 + Math.random() * 0.24;
+    dog.scale.setScalar(sc);
+  }
+  return { group: dog, body, head: dHead, tail, legs, baseY: 0.30, isCat: false };
+}
+
+function makeCuteCat() {
+  const cat = new THREE.Group();
+  const coat = pick([
+    { fur: 0xd97b34, belly: 0xf4e4cf, paw: 0xf5efe6, eye: '#57b846' }, // ginger tabby
+    { fur: 0x22242a, belly: 0x2d3038, paw: 0x22242a, eye: '#e8c438' }, // sleek black cat
+    { fur: 0x7e8794, belly: 0xd5dbe2, paw: 0xe6eaef, eye: '#4fb888' }, // smoky grey
+    { fur: 0xe8dfd1, belly: 0xfaf6f0, paw: 0xfaf6f0, eye: '#4a98d4' }, // cream/white
+    { fur: 0x8a6d56, belly: 0xdfd3c3, paw: 0xf2ebe1, eye: '#72b844' }  // brown street tabby
+  ]);
+  const fur = stdMat(coat.fur, { tex: 'hair', rough: 0.68 });
+  const bellyM = stdMat(coat.belly, { tex: 'hair', rough: 0.72 });
+  const pawM = stdMat(coat.paw, { tex: 'hair', rough: 0.70 });
+  const innerEarM = stdMat(0xea9aa8, { rough: 0.65 });
+  const noseM = stdMat(0xe88d9c, { tex: 'gloss', rough: 0.22 });
+  const whiskerM = stdMat(0xf5f5f5, { rough: 0.4 });
+  const catEyeM = makeEyeMat(coat.eye);
+
+  // Soft ground shadow
+  const sh = new THREE.Mesh(
+    new THREE.CircleGeometry(0.20, 16),
+    new THREE.MeshBasicMaterial({ color: 0x111520, transparent: true, opacity: 0.20, depthWrite: false })
+  );
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.013;
+  cat.add(sh);
+
+  const body = new THREE.Group();
+  body.position.set(0, 0.23, 0);
+  cat.add(body);
+  // Sleek lithe feline torso & light chest
+  part(body, SPHERE18, fur, 0.175, 0.165, 0.42, 0, 0, 0);
+  part(body, SPHERE18, bellyM, 0.135, 0.125, 0.28, 0, -0.025, 0.04, false, false);
+
+  // Rounded feline head, pointed triangular ears, bright eyes, pink nose & whiskers
+  const cHead = new THREE.Group();
+  cHead.position.set(0, 0.115, 0.21);
+  body.add(cHead);
+  part(cHead, SPHERE18, fur, 0.175, 0.158, 0.172, 0, 0.02, 0.01);
+  part(cHead, SPHERE18, bellyM, 0.088, 0.062, 0.075, 0, -0.005, 0.082, false, false); // muzzle
+  part(cHead, SPHERE18, noseM, 0.028, 0.020, 0.020, 0, 0.006, 0.118, false, false);
+  for (const s of [-1, 1]) {
+    // Glossy cat eyes
+    const ce = new THREE.Mesh(SPHERE18, catEyeM);
+    ce.scale.set(0.032, 0.034, 0.030);
+    ce.position.set(s * 0.046, 0.038, 0.078);
+    ce.rotation.y = -Math.PI / 2;
+    cHead.add(ce);
+    // Pointed triangular cat ears + pink inner ear
+    const ear = part(cHead, CONE12, fur, 0.062, 0.095, 0.052, s * 0.056, 0.105, -0.005, true, false);
+    ear.rotation.z = -s * 0.24;
+    ear.rotation.x = 0.08;
+    const earIn = part(cHead, CONE12, innerEarM, 0.036, 0.062, 0.024, s * 0.056, 0.100, 0.016, false, false);
+    earIn.rotation.z = -s * 0.24;
+    earIn.rotation.x = 0.08;
+    // Whiskers
+    for (const wy of [-0.010, 0.004]) {
+      const w = part(cHead, CYL16, whiskerM, 0.005, 0.095, 0.005, s * 0.072, wy, 0.088, false, false);
+      w.rotation.z = Math.PI / 2 + s * (wy < 0 ? 0.14 : -0.08);
+    }
+  }
+
+  // Tall curving feline tail!
+  const tail = new THREE.Group();
+  tail.position.set(0, 0.045, -0.19);
+  body.add(tail);
+  const t1 = part(tail, CYL16, fur, 0.034, 0.22, 0.034, 0, 0.10, -0.04, false, false);
+  t1.rotation.x = -0.32;
+  const t2 = part(tail, CYL16, fur, 0.028, 0.15, 0.028, 0, 0.24, -0.06, false, false);
+  t2.rotation.x = 0.22;
+  part(tail, SPHERE18, pawM, 0.032, 0.032, 0.032, 0, 0.305, -0.045, false, false);
+
+  // 4 slender nimble legs with little paws
+  const legs = [];
+  for (const [lx, lz] of [[-0.058, 0.125], [0.058, 0.125], [-0.058, -0.125], [0.058, -0.125]]) {
+    const lg = new THREE.Group();
+    lg.position.set(lx, -0.035, lz);
+    body.add(lg);
+    part(lg, CYL16, fur, 0.040, 0.19, 0.040, 0, -0.095, 0);
+    part(lg, SPHERE18, pawM, 0.048, 0.034, 0.060, 0, -0.19, 0.014);
+    legs.push(lg);
+  }
+  const sc = 0.92 + Math.random() * 0.18;
+  cat.scale.setScalar(sc);
+  return { group: cat, body, head: cHead, tail, legs, baseY: 0.23, isCat: true };
 }
 
 function createPasserby(type, xStart, dir, laneSign) {
@@ -6635,6 +6741,20 @@ function createPasserby(type, xStart, dir, laneSign) {
     root.add(girl.group);
     pb.walkers.push({ human: girl, stride: 0.58, pace: 6.2 });
     pb.heads.push(girl.head);
+  } else if (type === 'stray_dog') {
+    // Одинокая пробегающая тбилисская дворовая собака (с жёлтой биркой на ушке!)
+    pb.speed = 2.65 + Math.random() * 0.95;
+    const dog = makeCuteDog({ stray: true });
+    root.add(dog.group);
+    pb.dog = dog;
+    pb.heads.push(dog.head);
+  } else if (type === 'stray_cat') {
+    // Одинокий пробегающий дворовый кот / кошка
+    pb.speed = 2.85 + Math.random() * 1.15;
+    const cat = makeCuteCat();
+    root.add(cat.group);
+    pb.dog = cat;
+    pb.heads.push(cat.head);
   } else {
     // Обычный парень-прохожий
     pb.speed = 1.75 + Math.random() * 0.48;
@@ -6655,42 +6775,90 @@ function createPasserby(type, xStart, dir, laneSign) {
   return pb;
 }
 
-const PASSER_POOL = [
-  'scooter_kid',
-  'wolt_courier',
-  'grandma',
-  'couple_dog',
-  'casual_guy',
-  'casual_girl',
-  'elder_man'
-];
+const LOCATION_PASSER_CFG = {
+  // БИРЖА — всё как было: самокатчик, курьер Wolt, бабушка, парочка с собакой, прохожие
+  birja: {
+    pool: ['scooter_kid', 'wolt_courier', 'grandma', 'couple_dog', 'casual_guy', 'casual_girl', 'elder_man'],
+    max: 4,
+    spawnMin: 1.9,
+    spawnSpan: 2.2
+  },
+  // БЮРО — без скутера Wolt и самокатчика, прохожие в 2 раза реже
+  buro: {
+    pool: ['grandma', 'couple_dog', 'casual_guy', 'casual_girl', 'elder_man'],
+    max: 2,
+    spawnMin: 3.8,
+    spawnSpan: 4.4
+  },
+  // PODDON — только пробегающие одинокие собаки и коты
+  poddon: {
+    pool: ['stray_dog', 'stray_cat'],
+    max: 3,
+    spawnMin: 2.0,
+    spawnSpan: 2.3
+  }
+};
+
+function getPasserCfg() {
+  return LOCATION_PASSER_CFG[selectedLocation] || LOCATION_PASSER_CFG.birja;
+}
+
+function clearPassersby() {
+  for (const pb of passersby) crowdGroup.remove(pb.root);
+  passersby = [];
+  lastPasserType = '';
+}
 
 function spawnPasserby(forcedType = null, forcedX = null, forcedLane = null, forcedDir = null) {
+  const cfg = getPasserCfg();
   let type = forcedType;
   if (!type) {
-    do { type = pick(PASSER_POOL); } while (type === lastPasserType);
+    if (cfg.pool.length > 2) {
+      do { type = pick(cfg.pool); } while (type === lastPasserType);
+    } else if (cfg.pool.length === 2) {
+      type = (Math.random() < 0.72 && lastPasserType)
+        ? cfg.pool.find(t => t !== lastPasserType) || pick(cfg.pool)
+        : pick(cfg.pool);
+    } else {
+      type = cfg.pool[0];
+    }
   }
   lastPasserType = type;
   const dir = forcedDir !== null ? forcedDir : (Math.random() < 0.5 ? 1 : -1);
-  // ~74% walk behind the fighters (super clear & never blocks combat), ~26% pass along front curb
+  // ~74% walk/run behind the fighters (super clear & never blocks combat), ~26% pass along front curb
   const laneSign = forcedLane !== null ? forcedLane : (Math.random() < 0.74 ? -1 : 1);
   const startX = forcedX !== null ? forcedX : (dir > 0 ? -11.4 : 11.4);
   const pb = createPasserby(type, startX, dir, laneSign);
   passersby.push(pb);
 }
 
+function resetPassersbyForLocation() {
+  clearPassersby();
+  if (selectedLocation === 'poddon') {
+    spawnPasserby('stray_dog', -7.2, -1, 1);
+    spawnPasserby('stray_cat',  6.4, -1, -1);
+    passerSpawnT = 2.0;
+  } else if (selectedLocation === 'buro') {
+    spawnPasserby(pick(LOCATION_PASSER_CFG.buro.pool), 5.6, -1, -1);
+    passerSpawnT = 3.6;
+  } else {
+    // БИРЖА: Populate the street right away so Tbilisi feels alive on load!
+    spawnPasserby('wolt_courier', -8.4, -1, 1);
+    spawnPasserby('couple_dog', 5.2, -1, -1);
+    passerSpawnT = 1.6;
+  }
+}
+
 function initPassersby() {
-  // Populate the street right away so Tbilisi feels alive on load!
-  spawnPasserby('wolt_courier', -8.4, -1, 1);
-  spawnPasserby('couple_dog', 5.2, -1, -1);
-  passerSpawnT = 1.6;
+  resetPassersbyForLocation();
 }
 
 function updatePassersby(dt) {
+  const cfg = getPasserCfg();
   passerSpawnT -= dt;
-  if (passerSpawnT <= 0 && passersby.length < 4) {
+  if (passerSpawnT <= 0 && passersby.length < cfg.max) {
     spawnPasserby();
-    passerSpawnT = 1.9 + Math.random() * 2.2;
+    passerSpawnT = cfg.spawnMin + Math.random() * cfg.spawnSpan;
   }
 
   const fightMidX = (p1.x + p2.x) * 0.5;
@@ -6763,15 +6931,29 @@ function updatePassersby(dt) {
       }
     }
 
-    // Animate happy trotting dog!
+    // Animate trotting / running dog or cat!
     if (pb.dog) {
-      const ds = Math.sin(pb.anim * 13);
-      pb.dog.body.position.y = 0.30 + Math.abs(ds) * 0.045;
-      pb.dog.tail.rotation.z = Math.sin(pb.anim * 20) * 0.55;
-      pb.dog.legs[0].rotation.x =  ds * 0.7;
-      pb.dog.legs[1].rotation.x = -ds * 0.7;
-      pb.dog.legs[2].rotation.x = -ds * 0.7;
-      pb.dog.legs[3].rotation.x =  ds * 0.7;
+      const isStrayAnimal = pb.type === 'stray_dog' || pb.type === 'stray_cat';
+      const pace = isStrayAnimal ? (pb.dog.isCat ? 18 : 16) : 13;
+      const ds = Math.sin(pb.anim * pace);
+      const baseY = pb.dog.baseY || 0.30;
+      const bounce = isStrayAnimal ? (pb.dog.isCat ? 0.065 : 0.060) : 0.045;
+      pb.dog.body.position.y = baseY + Math.abs(ds) * bounce;
+      pb.dog.body.rotation.x = isStrayAnimal ? Math.cos(pb.anim * pace) * 0.14 : 0;
+      pb.dog.tail.rotation.z = Math.sin(pb.anim * (pb.dog.isCat ? 10 : 20)) * (pb.dog.isCat ? 0.34 : 0.55);
+      const stride = isStrayAnimal ? 0.92 : 0.70;
+      if (pb.dog.isCat) {
+        // Lithe bounding feline gallop: front legs paired, back legs paired!
+        pb.dog.legs[0].rotation.x =  ds * stride;
+        pb.dog.legs[1].rotation.x =  ds * stride * 0.92;
+        pb.dog.legs[2].rotation.x = -ds * stride;
+        pb.dog.legs[3].rotation.x = -ds * stride * 0.92;
+      } else {
+        pb.dog.legs[0].rotation.x =  ds * stride;
+        pb.dog.legs[1].rotation.x = -ds * stride;
+        pb.dog.legs[2].rotation.x = -ds * stride;
+        pb.dog.legs[3].rotation.x =  ds * stride;
+      }
     }
 
     // Curious glance toward the drunken brawl as they pass by!
@@ -6790,7 +6972,8 @@ function updatePassersby(dt) {
       pb.soundPlayed = true;
       if (pb.type === 'scooter_kid' && Math.random() < 0.75) sfx.scooterBell();
       else if (pb.type === 'wolt_courier' && Math.random() < 0.65) sfx.woltHorn();
-      else if (pb.type === 'couple_dog' && Math.random() < 0.85) sfx.dogBark();
+      else if ((pb.type === 'couple_dog' || pb.type === 'stray_dog') && Math.random() < 0.80) sfx.dogBark();
+      else if (pb.type === 'stray_cat' && Math.random() < 0.75) sfx.catMeow();
     }
   }
 
