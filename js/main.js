@@ -9,7 +9,7 @@ import { setupVoice, attachVoicePeer, toggleMic, voiceOnConnected, voiceOnDiscon
 import { getMixer, setMixer, resetMixer, onMixerChange } from './audio/settings.js';
 import { createStateEncoder, createStateDecoder } from './net/statecodec.js';
 import { setupChat, setChatEnabled, chatReceive, openChat, isChatOpen } from './net/chat.js';
-import { isTelegram, initTelegram, getTelegramStartRoom, hasTelegramDeepLink, telegramInviteUrl, shareToTelegram, haptic, setTelegramBack, setTelegramCloseConfirm } from './platform/telegram.js';
+import { isTelegram, initTelegram, getTelegramStartRoom, hasTelegramDeepLink, telegramInviteUrl, shareToTelegram, shareToTelegramFromWeb, haptic, setTelegramBack, setTelegramCloseConfirm } from './platform/telegram.js';
 
 const $ = id => document.getElementById(id);
 
@@ -11073,7 +11073,16 @@ updateFightHud(true);
 
 // ---------- Telegram Mini App shell ----------
 initTelegram({ onResize: () => resize() });
-if (isTelegram) $('btnCopyLink').textContent = '📨 ОТПРАВИТЬ ДРУГУ';
+if (isTelegram) {
+  $('btnCopyLink').textContent = '📨 ОТПРАВИТЬ ДРУГУ';
+  $('btnTgShare').classList.add('hidden'); // the main button already opens Telegram's chat picker
+}
+$('btnTgShare').addEventListener('click', () => {
+  const url = $('netLinkInput').value;
+  if (!url) return;
+  sfx.uiClick();
+  shareToTelegramFromWeb(url, `Го драться в «По барам»! Комната ${netRoomCode}`);
+});
 
 let tgChromeKey = '';
 function syncTelegramChrome() {

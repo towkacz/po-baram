@@ -1151,3 +1151,6 @@ body.touch-on #touch { display: flex; }
   text-align: center;
 }
 body.touch-on #chatBox { bottom: calc(200px + var(--safe-bottom, 0px)); }
+
+.net-btn.tg-share { background: rgba(42, 171, 238, 0.24); border-color: rgba(42, 171, 238, 0.6); }
+.net-btn.tg-share:hover { background: rgba(42, 171, 238, 0.4); }

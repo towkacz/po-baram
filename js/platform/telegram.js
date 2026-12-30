@@ -4,8 +4,9 @@
 
 // Fill these after creating the bot in @BotFather (see README): invites then open the game right
 // inside Telegram via https://t.me/<bot>/<app>?startapp=<ROOM>. Empty = plain website links.
-export const TG_BOT_USERNAME = '';   // e.g. 'pobaram_bot' (without @)
-export const TG_APP_SHORT_NAME = ''; // e.g. 'fight' (Mini App short name from /newapp)
+// Public names only. Never put the bot token here: this repository and the site are public.
+export const TG_BOT_USERNAME = 'GameGodBot';
+export const TG_APP_SHORT_NAME = 'fight';
 
 const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) || null;
 // telegram-web-app.js also loads in a normal browser; initData is only filled inside Telegram.
@@ -69,11 +70,20 @@ export function telegramInviteUrl(code) {
   return `https://t.me/${TG_BOT_USERNAME}/${TG_APP_SHORT_NAME}?startapp=${encodeURIComponent(code)}`;
 }
 
+function shareUrl(url, text) {
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+}
+
 // Opens Telegram's "share to chat" sheet. Returns false outside Telegram.
 export function shareToTelegram(url, text) {
   if (!isTelegram) return false;
-  const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  try { tg.openTelegramLink(share); return true; } catch (e) { return false; }
+  try { tg.openTelegramLink(shareUrl(url, text)); return true; } catch (e) { return false; }
+}
+
+// From the website: opens Telegram (app or web) with the chat picker and the invite ready to send.
+export function shareToTelegramFromWeb(url, text) {
+  const w = window.open(shareUrl(url, text), '_blank', 'noopener');
+  if (!w) window.location.href = shareUrl(url, text);
 }
 
 let lastHaptic = 0;

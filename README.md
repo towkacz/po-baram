@@ -41,7 +41,9 @@ python3 -m http.server 8000
 1. В [@BotFather](https://t.me/BotFather): `/newbot` — создать бота.
 2. `/newapp` → выбрать бота → название, описание, картинка 640×360 → **Web App URL**: `https://towkacz.github.io/po-baram/` → короткое имя (например, `fight`).
 3. (Необязательно) Bot Settings → Configure Mini App → Main App: тот же URL. Тогда кнопка «Открыть» появится прямо в профиле бота.
-4. Вписать имя бота и короткое имя в `js/platform/telegram.js` (`TG_BOT_USERNAME`, `TG_APP_SHORT_NAME`) и выложить.
+4. Вписать имя бота и короткое имя в `js/platform/telegram.js` (`TG_BOT_USERNAME`, `TG_APP_SHORT_NAME`) и выложить. Сейчас: `@GameGodBot`, `fight` → https://t.me/GameGodBot/fight
+
+**Токен бота в репозиторий не класть никогда**: он публичный, а для Mini App токен не нужен.
 
 После шага 4 приглашение в комнату — ссылка вида `https://t.me/<бот>/<имя>?startapp=КОД`: друг открывает её и сразу попадает в комнату внутри Telegram. Пока поля пустые, приглашение остаётся обычной ссылкой на сайт.
 
