@@ -85,11 +85,37 @@
 
   <div id="tools">
     <button id="btnResetCam" class="t-icon hidden" title="Сбросить 3D-ракурс (R / двойной клик)">↺</button>
+    <button id="btnChat" class="t-icon hidden" title="Чат с другом (Enter)">💬</button>
+    <button id="btnMixer" class="t-icon" title="Громкость: музыка, звуки, голос">🎚</button>
     <button id="btnVoice" class="t-icon hidden" title="Голосовой чат с другом (T)">🎙</button>
     <button id="btnMusic" class="t-icon" title="Музыка (M)">🎵</button>
     <button id="btnSnd" class="t-icon" title="Весь звук (V)">🔊</button>
     <button id="btnQual" class="t-icon" title="Качество графики">HD</button>
     <button id="btnPause" class="t-icon" title="Пауза (P)">⏸</button>
+  </div>
+
+  <div id="mixerPanel" class="hidden" role="dialog" aria-label="Громкость">
+    <div class="mx-head"><b>🎚 ЗВУК</b><button id="mxClose" type="button" aria-label="Закрыть">✕</button></div>
+    <label class="mx-row"><span>🎵 Музыка</span><input id="mxMusic" type="range" min="0" max="100" step="1"><em id="mxMusicV"></em></label>
+    <label class="mx-row mx-check"><input id="mxYt" type="checkbox"><span>Музыка с YouTube <small>(выкл = встроенная, без трафика)</small></span></label>
+    <label class="mx-row"><span>💥 Звуки игры</span><input id="mxSfx" type="range" min="0" max="100" step="1"><em id="mxSfxV"></em></label>
+    <div id="mxVoiceRows" class="hidden">
+      <label class="mx-row"><span>🗣 Голос друга</span><input id="mxVoice" type="range" min="0" max="100" step="1"><em id="mxVoiceV"></em></label>
+      <label class="mx-row"><span>🎙 Мой микрофон</span><input id="mxMic" type="range" min="0" max="200" step="5"><em id="mxMicV"></em></label>
+      <label class="mx-row"><span>🚪 Шумодав</span><input id="mxGate" type="range" min="0" max="150" step="1"><em id="mxGateV"></em></label>
+      <div class="mx-meter" title="Уровень микрофона. Голос должен заходить за белую черту, фоновый шум — нет"><i id="mxLevel"></i><s id="mxGateMark"></s></div>
+      <p class="mx-hint">Говори: полоса должна заходить за черту, а музыка и удары из колонок — нет. Лучше всего — в наушниках.</p>
+    </div>
+    <button id="mxReset" class="net-btn" type="button">↺ ПО УМОЛЧАНИЮ</button>
+  </div>
+
+  <div id="chatBox" class="hidden" aria-label="Чат">
+    <div id="chatLog" aria-live="polite"></div>
+    <form id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="160" placeholder="Сообщение другу… (Enter — отправить, Esc — закрыть)" aria-label="Сообщение">
+      <button type="submit" class="net-btn">➤</button>
+      <button id="chatClose" type="button" class="net-btn danger" aria-label="Закрыть чат">✕</button>
+    </form>
   </div>
 
   <div id="fatalityVignette" aria-hidden="true"></div>

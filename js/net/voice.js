@@ -8,8 +8,9 @@ const SPEAK_HOLD_MS = 450;
 
 // Speech-tuned Opus: low bitrate + in-band FEC survives packet loss far better than
 // the browser default (~32-40 kbps, no FEC), which is what made the voice choppy.
-const VOICE_BITRATE = 16000;       // bps, wideband speech
-const VOICE_JITTER_MS = 120;       // receiver jitter buffer target
+// 24 kbps: with FEC on, 16 kbps left too little for the voice itself once game noise leaked in.
+const VOICE_BITRATE = 24000;       // bps, super-wideband speech
+const VOICE_JITTER_MS = 100;       // receiver jitter buffer target
 const OPUS_FMTP = {
   minptime: 10,
   useinbandfec: 1,                 // forward error correction for lost packets
@@ -17,8 +18,8 @@ const OPUS_FMTP = {
   stereo: 0,
   'sprop-stereo': 0,
   maxaveragebitrate: VOICE_BITRATE,
-  maxplaybackrate: 16000,          // wideband is enough for voice
-  'sprop-maxcapturerate': 16000
+  maxplaybackrate: 24000,
+  'sprop-maxcapturerate': 24000
 };
 
 // Rewrite the Opus fmtp line in both offer and answer, so each side asks the other to send lean audio.
@@ -71,17 +72,29 @@ function tuneReceivers(call) {
 
 const state = {
   peer: null,
-  localStream: null,
+  rawStream: null,   // microphone as captured (stopped on leave)
+  localStream: null, // processed stream that is actually sent
   outCall: null,
   inCall: null,
   micOn: false,      // mic stream acquired and track enabled
   requesting: false,
   error: '',
   remoteLive: false, // receiving remote audio
-  remoteSpeaking: false
+  remoteSpeaking: false,
+  localSpeaking: false
 };
 
-let hooks = { getRemoteId: () => null, onChange: () => {}, onRemoteSpeaking: () => {} };
+// Mixer values pushed in from the settings panel.
+const mix = { voiceVol: 1, outMuted: false, micGain: 1, gate: 0.025 };
+
+// Microphone processing graph: band-pass for speech, leveler, noise gate, gain.
+let micCtx = null;
+let micNodes = null;
+let micLevel = 0;
+let micTimer = 0;
+let micLoudAt = 0;
+
+let hooks = { getRemoteId: () => null, onChange: () => {}, onRemoteSpeaking: () => {}, onLocalSpeaking: () => {} };
 let audioEl = null;
 let levelCtx = null;
 let levelAnalyser = null;
@@ -100,7 +113,8 @@ export function getVoiceState() {
     requesting: state.requesting,
     error: state.error,
     remoteLive: state.remoteLive,
-    remoteSpeaking: state.remoteSpeaking
+    remoteSpeaking: state.remoteSpeaking,
+    localSpeaking: state.localSpeaking
   };
 }
 
@@ -129,8 +143,102 @@ function resumeVoicePlayback() {
   }
 }
 
+function applyOutput() {
+  const el = ensureAudioEl();
+  el.muted = mix.outMuted;
+  el.volume = Math.min(1, Math.max(0, mix.voiceVol));
+}
+
 export function setVoiceOutputMuted(m) {
-  ensureAudioEl().muted = !!m;
+  mix.outMuted = !!m;
+  applyOutput();
+}
+
+export function setVoiceVolume(v) {
+  mix.voiceVol = v;
+  applyOutput();
+}
+
+export function setMicGain(v) {
+  mix.micGain = v;
+  if (micNodes && micCtx) micNodes.gain.gain.setTargetAtTime(v, micCtx.currentTime, 0.05);
+}
+
+export function setGateThreshold(v) {
+  mix.gate = v;
+}
+
+// Live microphone level (RMS, 0..~0.5) for the settings meter.
+export function getMicLevel() {
+  return micLevel;
+}
+
+function buildMicChain(raw) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return raw;
+  try {
+    if (!micCtx) micCtx = new Ctx();
+    if (micCtx.state === 'suspended') micCtx.resume().catch(() => {});
+    const src = micCtx.createMediaStreamSource(raw);
+    const hp = micCtx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 110; hp.Q.value = 0.7;   // rumble, bass from speakers
+    const lp = micCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 7800; lp.Q.value = 0.7;   // cymbals, hiss
+    const comp = micCtx.createDynamicsCompressor();                    // even out loud/quiet speech
+    comp.threshold.value = -26; comp.knee.value = 10; comp.ratio.value = 4;
+    comp.attack.value = 0.005; comp.release.value = 0.2;
+    const gate = micCtx.createGain();
+    gate.gain.value = 0;
+    const gain = micCtx.createGain();
+    gain.gain.value = mix.micGain;
+    const analyser = micCtx.createAnalyser();
+    analyser.fftSize = 512;
+    const dest = micCtx.createMediaStreamDestination();
+    src.connect(hp).connect(lp);
+    lp.connect(analyser);
+    lp.connect(comp).connect(gate).connect(gain).connect(dest);
+    micNodes = { src, gate, gain, analyser, dest };
+
+    // Noise gate: open fast on speech, hold, close softly. Leaked music/hits below the threshold never go out,
+    // and with DTX a closed gate means almost no packets are sent at all.
+    const buf = new Uint8Array(analyser.fftSize);
+    let open = false;
+    micTimer = setInterval(() => {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      micLevel = Math.sqrt(sum / buf.length);
+      const now = performance.now();
+      if (micLevel > mix.gate) micLoudAt = now;
+      const shouldOpen = state.micOn && now - micLoudAt < 320;
+      if (shouldOpen !== open) {
+        open = shouldOpen;
+        gate.gain.setTargetAtTime(open ? 1 : 0, micCtx.currentTime, open ? 0.008 : 0.08);
+      }
+      if (state.localSpeaking !== open) {
+        state.localSpeaking = open;
+        try { hooks.onLocalSpeaking && hooks.onLocalSpeaking(open); } catch (e) {}
+        changed();
+      }
+    }, 30);
+    const out = dest.stream;
+    out.getAudioTracks().forEach(t => { try { t.contentHint = 'speech'; } catch (e) {} });
+    return out;
+  } catch (e) {
+    return raw;
+  }
+}
+
+function destroyMicChain() {
+  clearInterval(micTimer);
+  micTimer = 0;
+  if (micNodes) { try { micNodes.src.disconnect(); } catch (e) {} }
+  micNodes = null;
+  micLevel = 0;
+  if (state.localSpeaking) {
+    state.localSpeaking = false;
+    try { hooks.onLocalSpeaking && hooks.onLocalSpeaking(false); } catch (e) {}
+  }
 }
 
 // Register the incoming-call handler on a freshly created Peer.
@@ -239,12 +347,13 @@ async function acquireMic() {
   state.error = '';
   changed();
   try {
-    state.localStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+    state.rawStream = await navigator.mediaDevices.getUserMedia({
+      // Browser AGC fights our own leveler and pumps game noise up between words, so it stays off.
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 },
       video: false
     });
-    state.localStream.getAudioTracks().forEach(t => { try { t.contentHint = 'speech'; } catch (e) {} });
     state.micOn = true;
+    state.localStream = buildMicChain(state.rawStream);
     return true;
   } catch (e) {
     state.error = (e && e.name === 'NotAllowedError')
@@ -262,6 +371,7 @@ export async function toggleMic() {
   if (state.requesting) return;
   ensureAudioEl();
   resumeVoicePlayback();
+  if (micCtx && micCtx.state === 'suspended') micCtx.resume().catch(() => {});
   if (!state.localStream) {
     const ok = await acquireMic();
     if (ok) callRemote();
@@ -269,6 +379,7 @@ export async function toggleMic() {
   }
   state.micOn = !state.micOn;
   state.localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
+  if (micNodes && micCtx && !state.micOn) micNodes.gate.gain.setTargetAtTime(0, micCtx.currentTime, 0.02);
   changed();
 }
 
@@ -287,10 +398,12 @@ export function voiceOnDisconnected() {
 // Leaving the room: release the microphone completely.
 export function stopVoiceChat() {
   voiceOnDisconnected();
-  if (state.localStream) {
-    state.localStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-    state.localStream = null;
-  }
+  destroyMicChain();
+  [state.rawStream, state.localStream].forEach(st => {
+    if (st) st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+  });
+  state.rawStream = null;
+  state.localStream = null;
   state.micOn = false;
   state.error = '';
   state.peer = null;
