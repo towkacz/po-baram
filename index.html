@@ -1062,7 +1062,7 @@
     </div>
   </header>
 
-  <button id="musicPill" type="button" title="Включить/выключить музыку (M)">🎸 МЕТАЛЛ · НАЖМИ ДЛЯ ЗВУКА</button>
+  <button id="musicPill" type="button" title="Включить/выключить музыку (M)">🔥 MORTAL KOMBAT · НАЖМИ ДЛЯ ЗВУКА</button>
 
   <button id="hudShotBtn" class="hidden-hud" type="button" title="Выпить шот водки — восстановить 100% HP (E)" aria-label="Шот водки — восстановить здоровье (E)">
     <svg class="shot-svg" viewBox="0 0 32 32" aria-hidden="true">
@@ -1395,8 +1395,9 @@ function hash(a, b) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-// ---------- Web Audio API + Hardcore Metal Menu Music + YouTube Fight Track + Rich Fight SFX ----------
-const FIGHT_YT_ID = '-HnaSObWgGQ'; // ENZRO — Ты не бойся ночи, ведь я рядом
+// ---------- Web Audio API + YouTube Menu & Fight Tracks + Rich Fight SFX ----------
+const MENU_YT_ID = 'EAwWPadFsOA';   // Mortal Kombat Theme (стартовая музыка)
+const FIGHT_YT_ID = '-HnaSObWgGQ';  // ENZRO — Ты не бойся ночи, ведь я рядом
 let actx = null;
 let masterComp = null;
 let sfxGain = null;
@@ -1468,7 +1469,7 @@ function syncAudioGains() {
   }
   if (ytPlayer && ytReady) {
     try {
-      if (muted || musicMuted || musicMode !== 'fight') {
+      if (muted || musicMuted || (musicMode !== 'fight' && musicMode !== 'metal')) {
         ytPlayer.mute();
       } else {
         ytPlayer.unMute();
@@ -1482,18 +1483,23 @@ function syncAudioGains() {
 function unlockAudio() {
   initAudioGraph();
   if (typeof initVoices === 'function') initVoices();
-  if (!actx) return;
+  const tryPlayYt = () => {
+    if (!muted && !musicMuted && (musicMode === 'metal' || musicMode === 'fight') && ytReady && !ytPlaying && !ytFailed) {
+      playYtTrack(musicMode, false);
+    }
+  };
+  if (!actx) { tryPlayYt(); return; }
   if (actx.state === 'suspended') {
     actx.resume().then(() => {
       audioUnlocked = true;
       syncAudioGains();
-      if (musicMode === 'metal' && !metalTimer) startMetalLoop();
-      else if (musicMode === 'fight' && !ytPlaying && !fallbackTimer && ytFailed) startNightFallback();
+      tryPlayYt();
+      if (musicMode === 'fight' && !ytPlaying && !fallbackTimer && ytFailed) startNightFallback();
       updateMusicPill();
     }).catch(() => {});
   } else if (actx.state === 'running') {
     audioUnlocked = true;
-    if (musicMode === 'metal' && !metalTimer) startMetalLoop();
+    tryPlayYt();
     updateMusicPill();
   }
 }
@@ -1728,30 +1734,46 @@ function scheduleMetalStep(step, t) {
 }
 
 function startMetalLoop() {
-  if (metalTimer || !actx || actx.state !== 'running') return;
-  metalStep = 0;
-  metalNextTime = actx.currentTime + 0.04;
-  metalTimer = setInterval(() => {
-    if (!actx || actx.state !== 'running' || musicMode !== 'metal') return;
-    while (metalNextTime < actx.currentTime + 0.15) {
-      if (!muted && !musicMuted) scheduleMetalStep(metalStep, metalNextTime);
-      metalNextTime += METAL_STEP_DUR;
-      metalStep = (metalStep + 1) % 64;
-    }
-  }, 35);
+  // Replaced heavy real-time Web Audio metal synth with YouTube track EAwWPadFsOA (zero CPU freezes!)
+  playYtTrack('metal', false);
 }
 
 function stopMetalLoop() {
   if (metalTimer) { clearInterval(metalTimer); metalTimer = null; }
 }
 
-// ---------- YouTube Fight Track (-HnaSObWgGQ: ENZRO — Ты не бойся ночи) + Seamless Deep-House Fallback ----------
+// ---------- YouTube Dual-Track Player (Menu: EAwWPadFsOA · Fight: -HnaSObWgGQ) + Fallback ----------
 let ytPlayer = null;
 let ytReady = false;
 let ytPlaying = false;
 let ytFailed = false;
 let ytWatchdog = null;
 let ytApiLoaded = false;
+let ytCurrentVideoId = MENU_YT_ID;
+
+function getYtIdForMode(mode) {
+  return mode === 'metal' ? MENU_YT_ID : FIGHT_YT_ID;
+}
+
+function playYtTrack(mode, restartTrack = false) {
+  if (!ytPlayer || !ytReady || ytFailed || muted || musicMuted) return false;
+  if (mode !== 'metal' && mode !== 'fight') return false;
+  const targetId = getYtIdForMode(mode);
+  try {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(voiceSpeaking ? 16 : (musicDucked ? 22 : 74));
+    if (ytCurrentVideoId !== targetId) {
+      ytCurrentVideoId = targetId;
+      ytPlayer.loadVideoById({ videoId: targetId, startSeconds: 0 });
+    } else {
+      if (restartTrack) ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function loadYouTubeAPI() {
   if (ytApiLoaded) return;
@@ -1759,10 +1781,11 @@ function loadYouTubeAPI() {
   window.onYouTubeIframeAPIReady = () => {
     try {
       const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : undefined;
+      ytCurrentVideoId = getYtIdForMode(musicMode === 'fight' ? 'fight' : 'metal');
       ytPlayer = new window.YT.Player('ytAudioHost', {
         width: '240',
         height: '135',
-        videoId: FIGHT_YT_ID,
+        videoId: ytCurrentVideoId,
         playerVars: {
           autoplay: 0,
           controls: 0,
@@ -1773,20 +1796,17 @@ function loadYouTubeAPI() {
           playsinline: 1,
           rel: 0,
           loop: 1,
-          playlist: FIGHT_YT_ID,
+          playlist: ytCurrentVideoId,
           ...(originParam ? { origin: originParam } : {})
         },
         events: {
           onReady: () => {
             ytReady = true;
             try { ytPlayer.setVolume(74); } catch (e) {}
-            if (musicMode === 'fight' && !muted && !musicMuted) {
-              try {
-                ytPlayer.seekTo(0, true);
-                ytPlayer.unMute();
-                ytPlayer.playVideo();
-              } catch (e) {}
+            if ((musicMode === 'metal' || musicMode === 'fight') && !muted && !musicMuted) {
+              playYtTrack(musicMode, false);
             }
+            updateMusicPill();
           },
           onStateChange: (ev) => {
             const YT = window.YT;
@@ -1796,14 +1816,14 @@ function loadYouTubeAPI() {
               ytFailed = false;
               if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
               stopNightFallback();
-              if (musicMode !== 'fight') {
+              if (musicMode !== 'fight' && musicMode !== 'metal') {
                 try { ytPlayer.pauseVideo(); } catch (e) {}
                 ytPlaying = false;
               } else {
                 syncAudioGains();
               }
             } else if (ev.data === YT.PlayerState.ENDED) {
-              if (musicMode === 'fight' && !muted && !musicMuted) {
+              if ((musicMode === 'fight' || musicMode === 'metal') && !muted && !musicMuted) {
                 try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (e) {}
               } else {
                 ytPlaying = false;
@@ -1814,10 +1834,12 @@ function loadYouTubeAPI() {
             updateMusicPill();
           },
           onError: () => {
-            ytFailed = true;
             ytPlaying = false;
             if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
-            if (musicMode === 'fight') startNightFallback();
+            if (musicMode === 'fight') {
+              ytFailed = true;
+              startNightFallback();
+            }
             updateMusicPill();
           }
         }
@@ -1929,7 +1951,8 @@ function startNightFallback() {
   fbNextTime = actx.currentTime + 0.05;
   fallbackTimer = setInterval(() => {
     if (!actx || actx.state !== 'running' || musicMode !== 'fight' || ytPlaying) return;
-    while (fbNextTime < actx.currentTime + 0.16) {
+    if (fbNextTime < actx.currentTime - 0.25) fbNextTime = actx.currentTime + 0.04;
+    while (fbNextTime < actx.currentTime + 0.18) {
       if (!muted && !musicMuted) scheduleNightFallbackStep(fbStep, fbNextTime);
       fbNextTime += FB_STEP_DUR;
       fbStep = (fbStep + 1) % 64;
@@ -1952,29 +1975,18 @@ function setMusicMode(mode, restartTrack = false) {
   if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
 
   if (mode === 'metal') {
+    stopMetalLoop();
     stopNightFallback();
-    if (ytPlayer && ytReady) {
-      try { ytPlayer.pauseVideo(); ytPlayer.mute(); } catch (e) {}
+    if (!muted && !musicMuted) {
+      playYtTrack('metal', restartTrack);
     }
-    ytPlaying = false;
-    initAudioGraph();
-    if (actx && actx.state === 'running') startMetalLoop();
   } else if (mode === 'fight') {
     stopMetalLoop();
     if (!muted && !musicMuted) {
-      if (ytPlayer && ytReady && !ytFailed) {
-        try {
-          if (restartTrack) ytPlayer.seekTo(0, true);
-          ytPlayer.unMute();
-          ytPlayer.setVolume(74);
-          ytPlayer.playVideo();
-        } catch (e) {
-          ytFailed = true;
-        }
-      }
+      const ok = playYtTrack('fight', restartTrack);
       if (ytFailed) {
         startNightFallback();
-      } else {
+      } else if (ok || ytApiLoaded) {
         // If YouTube doesn't enter PLAYING within 2.8s (blocked/embed-restricted), auto-start night fallback
         ytWatchdog = setTimeout(() => {
           ytWatchdog = null;
@@ -2009,9 +2021,8 @@ function updateMusicPill() {
     pill.classList.remove('pulse');
     pill.textContent = '🔇 МУЗЫКА ВЫКЛ';
   } else if (musicMode === 'metal') {
-    const running = actx && actx.state === 'running';
-    pill.classList.toggle('pulse', !running);
-    pill.textContent = running ? '🎸 HARDCORE METAL · ПО БАРАМ' : '🎸 ВКЛЮЧИТЬ МЕТАЛЛ';
+    pill.classList.toggle('pulse', !ytPlaying);
+    pill.textContent = ytPlaying ? '🔥 MORTAL KOMBAT · ПО БАРАМ' : '🔥 ВКЛЮЧИТЬ МУЗЫКУ';
   } else if (musicMode === 'fight') {
     pill.classList.remove('pulse');
     pill.textContent = ytPlaying
@@ -9286,10 +9297,10 @@ const KEYMAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'
 };
 
-// Auto-unlock hardcore metal on the very first user gesture anywhere if browser suspended AudioContext on load
+// Auto-unlock audio & YouTube menu music on the very first user gesture anywhere
 function onFirstGesture() {
   unlockAudio();
-  if (actx && actx.state === 'running') {
+  if (actx && actx.state === 'running' && (ytPlaying || ytFailed || muted || musicMuted)) {
     removeEventListener('pointerdown', onFirstGesture, true);
     removeEventListener('keydown', onFirstGesture, true);
     removeEventListener('touchstart', onFirstGesture, true);
@@ -9309,12 +9320,12 @@ function toggleMusic() {
     musicMuted = !musicMuted;
   }
   if (!musicMuted) {
-    if (musicMode === 'metal') startMetalLoop();
-    else if (musicMode === 'fight') setMusicMode('fight', false);
+    if (musicMode === 'metal' || musicMode === 'fight') setMusicMode(musicMode, false);
   } else {
     stopMetalLoop();
     stopNightFallback();
     if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+    ytPlaying = false;
   }
   syncAudioGains();
 }
@@ -9394,9 +9405,10 @@ $('oBtn').addEventListener('click', () => {
 $('btnResetCam').addEventListener('click', () => { unlockAudio(); sfx.uiClick(); resetCameraView(); });
 $('btnMusic').addEventListener('click', toggleMusic);
 $('musicPill').addEventListener('click', () => {
-  // If audio is still suspended on load, first click unlocks and starts metal instead of muting!
-  if (!muted && !musicMuted && actx && actx.state === 'suspended') {
+  // If music hasn't started playing yet on load, first click unlocks and starts YouTube instead of muting!
+  if (!muted && !musicMuted && !ytPlaying && !ytFailed) {
     unlockAudio();
+    playYtTrack(musicMode, false);
     return;
   }
   toggleMusic();
@@ -9411,9 +9423,9 @@ $('btnSnd').addEventListener('click', () => {
     stopMetalLoop();
     stopNightFallback();
     if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+    ytPlaying = false;
   } else if (!musicMuted) {
-    if (musicMode === 'metal') startMetalLoop();
-    else if (musicMode === 'fight') setMusicMode('fight', false);
+    if (musicMode === 'metal' || musicMode === 'fight') setMusicMode(musicMode, false);
   }
   syncAudioGains();
 });
