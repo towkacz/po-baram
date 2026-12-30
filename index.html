@@ -102,9 +102,14 @@
     <div id="mxVoiceRows" class="hidden">
       <label class="mx-row"><span>🗣 Голос друга</span><input id="mxVoice" type="range" min="0" max="100" step="1"><em id="mxVoiceV"></em></label>
       <label class="mx-row"><span>🎙 Мой микрофон</span><input id="mxMic" type="range" min="0" max="200" step="5"><em id="mxMicV"></em></label>
-      <label class="mx-row"><span>🚪 Шумодав</span><input id="mxGate" type="range" min="0" max="150" step="1"><em id="mxGateV"></em></label>
+      <label class="mx-row"><span>🚪 Шумодав <small>(мин. порог)</small></span><input id="mxGate" type="range" min="0" max="150" step="1"><em id="mxGateV"></em></label>
       <div class="mx-meter" title="Уровень микрофона. Голос должен заходить за белую черту, фоновый шум — нет"><i id="mxLevel"></i><s id="mxGateMark"></s></div>
-      <p class="mx-hint">Говори: полоса должна заходить за черту, а музыка и удары из колонок — нет. Лучше всего — в наушниках.</p>
+      <p class="mx-hint">Порог шумодава подстраивается сам под фон, ползунок задаёт только нижнюю границу. Если друг тебя не слышит — двигай влево. Лучше всего — в наушниках.</p>
+      <div id="mxLink" class="mx-link hidden" aria-live="polite">
+        <div class="mx-link-row"><span>📤 Мой голос</span><b id="mxLinkSend">—</b></div>
+        <div class="mx-link-row"><span>📥 Голос друга</span><b id="mxLinkRecv">—</b></div>
+        <div id="mxLinkState" class="mx-link-state"></div>
+      </div>
     </div>
     <button id="mxReset" class="net-btn" type="button">↺ ПО УМОЛЧАНИЮ</button>
   </div>
