@@ -1429,17 +1429,13 @@ function pickNextFatality(f) {
 }
 
 const DRUNK_YELLS = [
-  'Ой!',
-  'Ах!',
-  'Ай!',
-  'Бля!',
-  'Сука!',
-  'Блядь!',
-  'Ёпт!',
-  'Чёрт!',
-  'Пиздец!'
+  'Бля!', 'Сука!', 'Блядь!', 'Пиздец!', 'Нахуй!', 'Ебать!',
+  'Охуеть!', 'Ёб твою!', 'Заебал!', 'Хуйня!', 'Пизда!', 'Отъебись!'
 ];
-const PAIN_SHOUTS = ['Ой!', 'Ах!', 'Ай!', 'Бля!', 'Сука!', 'Блядь!', 'Ёпт!', 'Чёрт!', 'Ой бля!'];
+const PAIN_SHOUTS = [
+  'Ай бля!', 'Ой сука!', 'Ааа, пиздец!', 'Уф блядь!', 'Ах, нахуй!',
+  'Ой, ебать!', 'Ууу, сука!', 'Аах, ёпт!', 'Бля, больно!', 'Ёб твою!', 'Ой бля!', 'Аргх, блядь!'
+];
 
 function hash(a, b) {
   let h = (a * 73856093) ^ (b * 19349663);
@@ -2284,40 +2280,57 @@ const sfx = {
     playNoise(0.09, severe ? 0.22 : 0.15, 680, 'bandpass', 0.012);
   },
   painGrunt: (pitch = 135, heavy = false, zone = 'head', isKO = false) => {
-    // Realistic human reactions to physical injury: sharp "АХ!/ОЙ!", wind-knocked "УФФ!", or deep painful groan "АААГХ!"
+    // Rich varied physical human pain groans, moans, gasps & wheezes
     if (isKO) {
       playVocalFormant({
-        pitch: pitch * 1.12, pitchEnd: pitch * 0.56, dur: 0.58,
-        f1Start: 740, f1End: 380, f2Start: 1280, f2End: 740,
-        breath: 0.16, vol: 0.20, delay: 0.04, rasp: true
+        pitch: pitch * 1.15, pitchEnd: pitch * 0.52, dur: 0.64,
+        f1Start: 760, f1End: 340, f2Start: 1320, f2End: 680,
+        breath: 0.18, vol: 0.22, delay: 0.03, rasp: true
       });
       return;
     }
+    const v = Math.floor(Math.random() * 6);
     if (zone === 'body') {
-      // Wind knocked out of lungs: "УУФФ! / КХ!"
+      // Wind-knocked gut groans ("УУФФ!" / "ЫЫГХ!" / "КХ-АА!")
+      const presets = [
+        { p0: 0.92, p1: 0.60, dur: 0.28, f1: [440, 300], f2: [880, 600], rasp: heavy },
+        { p0: 0.84, p1: 0.54, dur: 0.34, f1: [520, 330], f2: [940, 650], rasp: true },
+        { p0: 1.02, p1: 0.68, dur: 0.22, f1: [480, 350], f2: [990, 720], rasp: false }
+      ];
+      const pr = presets[v % presets.length];
       playVocalFormant({
-        pitch: pitch * 0.92, pitchEnd: pitch * 0.62, dur: heavy ? 0.30 : 0.19,
-        f1Start: 440, f1End: 310, f2Start: 880, f2End: 620,
-        breath: heavy ? 0.18 : 0.13, vol: heavy ? 0.17 : 0.12, delay: 0.025, rasp: heavy
+        pitch: pitch * pr.p0, pitchEnd: pitch * pr.p1, dur: heavy ? pr.dur + 0.08 : pr.dur * 0.78,
+        f1Start: pr.f1[0], f1End: pr.f1[1], f2Start: pr.f2[0], f2End: pr.f2[1],
+        breath: heavy ? 0.18 : 0.13, vol: heavy ? 0.18 : 0.13, delay: 0.02, rasp: pr.rasp
       });
     } else if (heavy) {
-      // Severe head/bone trauma: sharp gasp + groaning "АААХ! / ОХ!"
+      // Heavy painful groans & wails ("АААГХ!" / "ОООХ!" / "УУУАХ!" / "ЭЭЭХ!")
+      const presets = [
+        { p0: 1.32, p1: 0.68, dur: 0.38, f1: [840, 460], f2: [1460, 920] },
+        { p0: 1.18, p1: 0.62, dur: 0.44, f1: [680, 390], f2: [1180, 780] },
+        { p0: 1.40, p1: 0.82, dur: 0.32, f1: [920, 560], f2: [1620, 1080] }
+      ];
+      const pr = presets[v % presets.length];
       playVocalFormant({
-        pitch: pitch * (1.28 + Math.random() * 0.14), pitchEnd: pitch * 0.70,
-        dur: 0.32 + Math.random() * 0.08,
-        f1Start: 820, f1End: 480, f2Start: 1420, f2End: 940,
-        breath: 0.14, vol: 0.19, delay: 0.02, rasp: true
+        pitch: pitch * (pr.p0 + Math.random() * 0.10), pitchEnd: pitch * pr.p1,
+        dur: pr.dur + Math.random() * 0.07,
+        f1Start: pr.f1[0], f1End: pr.f1[1], f2Start: pr.f2[0], f2End: pr.f2[1],
+        breath: 0.15, vol: 0.20, delay: 0.02, rasp: true
       });
     } else {
-      // Quick sharp "АХ! / ОЙ!" wince
-      const variant = Math.random();
+      // Quick sharp wince / moan ("АХ!" / "ОЙ!" / "ЫХ!" / "УХ!")
+      const presets = [
+        { p0: 1.26, p1: 0.86, f1: [800, 490], f2: [1380, 900] },
+        { p0: 1.10, p1: 0.76, f1: [620, 420], f2: [1120, 820] },
+        { p0: 1.34, p1: 0.96, f1: [880, 580], f2: [1520, 1040] },
+        { p0: 0.96, p1: 0.68, f1: [500, 360], f2: [960, 720] }
+      ];
+      const pr = presets[v % presets.length];
       playVocalFormant({
-        pitch: pitch * (variant < 0.5 ? 1.24 : 1.08),
-        pitchEnd: pitch * (variant < 0.5 ? 0.86 : 0.78),
-        dur: 0.15 + Math.random() * 0.06,
-        f1Start: variant < 0.5 ? 780 : 620, f1End: 480,
-        f2Start: variant < 0.5 ? 1360 : 1120, f2End: 880,
-        breath: 0.11, vol: 0.14, delay: 0.02
+        pitch: pitch * pr.p0, pitchEnd: pitch * pr.p1,
+        dur: 0.15 + Math.random() * 0.07,
+        f1Start: pr.f1[0], f1End: pr.f1[1], f2Start: pr.f2[0], f2End: pr.f2[1],
+        breath: 0.11, vol: 0.14, delay: 0.02, rasp: v % 3 === 0
       });
     }
   },
@@ -2864,13 +2877,35 @@ function stopVoice() {
 }
 
 let lastPainShoutMs = 0;
+let lastAttackShoutMs = 0;
+function pickCharLine(fighter, list, fallback) {
+  const pool = (list && list.length) ? list : fallback;
+  if (!pool || !pool.length) return 'Бля!';
+  const last = fighter && fighter._lastLine;
+  let line = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && line === last) {
+    line = pool[(pool.indexOf(line) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+  }
+  if (fighter) fighter._lastLine = line;
+  return line;
+}
+
 function maybePainShout(fighter, heavy = false) {
   const now = performance.now();
-  if (now - lastPainShoutMs < (heavy ? 750 : 1250)) return;
-  if (!heavy && Math.random() > 0.45) return;
+  if (now - lastPainShoutMs < (heavy ? 680 : 1150)) return;
+  if (!heavy && Math.random() > 0.52) return;
   lastPainShoutMs = now;
-  const line = PAIN_SHOUTS[Math.floor(Math.random() * PAIN_SHOUTS.length)];
+  const line = pickCharLine(fighter, fighter && fighter.def && fighter.def.pains, PAIN_SHOUTS);
   speakPhrase(fighter, line, { priority: 1, urgent: true });
+}
+
+function maybeAttackShout(fighter, heavy = false) {
+  const now = performance.now();
+  if (now - lastAttackShoutMs < (heavy ? 1100 : 1800)) return;
+  if (Math.random() > (heavy ? 0.42 : 0.18)) return;
+  lastAttackShoutMs = now;
+  const line = pickCharLine(fighter, fighter && fighter.def && fighter.def.yells, DRUNK_YELLS);
+  speakPhrase(fighter, line, { priority: 1, urgent: heavy });
 }
 
 function speakPhrase(fighterOrDef, text, opts = {}) {
@@ -5692,7 +5727,8 @@ const ROSTER = [
     voiceProfile: { gender: 'm', pitch: 1.14, rate: 1.15 },
     statsText: { hp: 95, pow: '★★★☆☆', spd: '★★★★☆', rng: '★★★★★' },
     skin: 0xf4cfb2, hair: 0x563924,
-    yells: ['Бля!', 'Ой!', 'Сука!', 'Чёрт!', 'Пиздец!']
+    yells: ['Бля!', 'Сука!', 'Пиздец!', 'Нахуй!', 'Ёб твою!', 'Хуйня!', 'Охуеть!', 'Ебать!', 'Заебал!', 'Сука блядь!', 'Пизда!', 'Ёбаный рот!'],
+    pains: ['Ай бля!', 'Ой сука!', 'Ааа, пиздец!', 'Уф блядь!', 'Ох нахуй!', 'Аах, ёпт!', 'Бля, больно!', 'Ууу, сука!', 'Ай хуйня!', 'Ёб твою мать!', 'Ой, ебать!', 'Ааа, заебал!']
   },
   {
     id: 'crypto',
@@ -5706,7 +5742,8 @@ const ROSTER = [
     voiceProfile: { gender: 'm', pitch: 0.72, rate: 0.92 },
     statsText: { hp: 118, pow: '★★★★★', spd: '★★☆☆☆', rng: '★★★☆☆' },
     skin: 0xebb994, hair: 0x252120,
-    yells: ['Сука!', 'Блядь!', 'Ёпт!', 'Ах!', 'Пиздец!']
+    yells: ['Сука!', 'Блядь!', 'Пиздец!', 'Нахуй иди!', 'Ёбаный свет!', 'Хуй тебе!', 'Охуел?!', 'Ебать!', 'Заебись!', 'Сука нахуй!', 'Пизда тебе!', 'Хуясе!'],
+    pains: ['Уф, блядь!', 'Аргх, сука!', 'Ёб твою!', 'Ааа, пиздец!', 'Ох бля!', 'Ууу, нахуй!', 'Ай, охуел?!', 'Хрр, сука!', 'Бля, ебать!', 'Уф, хуёво!', 'Аах, блядь!', 'Пиздец, больно!']
   },
   {
     id: 'barista',
@@ -5720,7 +5757,8 @@ const ROSTER = [
     voiceProfile: { gender: 'f', pitch: 1.32, rate: 1.10 },
     statsText: { hp: 94, pow: '★★★☆☆', spd: '★★★★★', rng: '★★★☆☆' },
     skin: 0xf7d6bf, hair: 0x1d1b22,
-    yells: ['Ай!', 'Ой!', 'Ах!', 'Бля!', 'Сука!']
+    yells: ['Бля!', 'Сука!', 'Пиздец!', 'Нахуй!', 'Блядь!', 'Охуеть!', 'Ебать!', 'Заебал!', 'Хуйня!', 'Ёб твою!', 'Иди нахуй!', 'Пизда!'],
+    pains: ['Ай бля!', 'Ой сука!', 'Ааа, блядь!', 'Ох, пиздец!', 'Ах, нахуй!', 'Уф, ёпт!', 'Ай, ебать!', 'Ой, больно бля!', 'Ааа, сука!', 'Ой, заебал!', 'Ах, хуйня!', 'Ууу, блядь!']
   },
   {
     id: 'glamour',
@@ -5734,7 +5772,8 @@ const ROSTER = [
     voiceProfile: { gender: 'f', pitch: 1.24, rate: 0.98 },
     statsText: { hp: 96, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★★' },
     skin: 0xf5ccb2, hair: 0xf2d488,
-    yells: ['Ай!', 'Ой бля!', 'Сука!', 'Ах!', 'Блядь!']
+    yells: ['Сука!', 'Блядь!', 'Охуел?!', 'Нахуй пошёл!', 'Пиздец!', 'Ебать!', 'Заебал!', 'Хуй тебе!', 'Бля!', 'Ёб твою!', 'Сучка!', 'Отъебись!'],
+    pains: ['Ай, сука!', 'Ой блядь!', 'Ааа, нахуй!', 'Ах, пиздец!', 'Ой бля!', 'Ай, охуел?!', 'Ууу, ебать!', 'Ааа, больно!', 'Ох, заебал!', 'Ай, ёб твою!', 'Ой, пизда!', 'Ах, блядь!']
   },
   {
     id: 'romantic',
@@ -5748,7 +5787,8 @@ const ROSTER = [
     voiceProfile: { gender: 'm', pitch: 0.96, rate: 1.04 },
     statsText: { hp: 104, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★★☆' },
     skin: 0xefc09c, hair: 0x3b2a20,
-    yells: ['Бля!', 'Ой!', 'Сука!', 'Чёрт!', 'Ах!']
+    yells: ['Бля!', 'Сука!', 'Пиздец!', 'Ёб твою!', 'Нахуй!', 'Ебать!', 'Охуеть!', 'Блядь!', 'Заебал!', 'Хули надо?!', 'Пизда!', 'Отъебись!'],
+    pains: ['Ой бля!', 'Ааа, сука!', 'Уф, пиздец!', 'Ах, блядь!', 'Ох, нахуй!', 'Ай, ебать!', 'Ууу, ёпт!', 'Бля, хуёво!', 'Аргх, заебал!', 'Ой, ёб твою!', 'Ааа, больно бля!', 'Уф, сука!']
   },
   {
     id: 'dj',
@@ -5762,7 +5802,8 @@ const ROSTER = [
     voiceProfile: { gender: 'm', pitch: 1.06, rate: 1.14 },
     statsText: { hp: 96, pow: '★★★★☆', spd: '★★★★★', rng: '★★★☆☆' },
     skin: 0xf1c7a4, hair: 0x16161a,
-    yells: ['Бля!', 'Ёпт!', 'Сука!', 'Ах!', 'Пиздец!']
+    yells: ['Блядь!', 'Пиздец!', 'Нахуй!', 'Охуеть!', 'Ебать!', 'Сука!', 'Заебись!', 'Ёб твою!', 'Хуйня!', 'Бля!', 'Разъёб!', 'Пизда!'],
+    pains: ['Уф, бля!', 'Ай, сука!', 'Ааа, пиздец!', 'Ох, блядь!', 'Аах, нахуй!', 'Ууу, ебать!', 'Бля, ёпт!', 'Ай, охуел?!', 'Уф, хуёво!', 'Ааа, заебал!', 'Ой, блядь!', 'Хрр, пиздец!']
   },
   {
     id: 'broker',
@@ -5776,7 +5817,8 @@ const ROSTER = [
     voiceProfile: { gender: 'f', pitch: 1.28, rate: 1.08 },
     statsText: { hp: 98, pow: '★★★★☆', spd: '★★★★☆', rng: '★★★☆☆' },
     skin: 0xf6d0b6, hair: 0x5c2b1a,
-    yells: ['Ой!', 'Ах!', 'Бля!', 'Сука!', 'Чёрт!']
+    yells: ['Пиздец!', 'Сука!', 'Блядь!', 'Нахуй!', 'Охуел?!', 'Заебал!', 'Ебать!', 'Отъебись!', 'Бля!', 'Ёб твою!', 'Хуй тебе!', 'Пизда!'],
+    pains: ['Ай, блядь!', 'Ой, сука!', 'Ааа, пиздец!', 'Ах, нахуй!', 'Ой бля!', 'Уф, ебать!', 'Ааа, заебал!', 'Ох, ёб твою!', 'Ай, хуйня!', 'Ууу, больно бля!', 'Ой, охуел?!', 'Ах, пиздец!']
   }
 ];
 
@@ -9776,7 +9818,7 @@ function startFatality(f, opp, forcedMove = null) {
   shakeT = Math.max(shakeT, 0.28);
 
   setFighterTag(f, `💀 ${fat.title}`, 2.0);
-  speakPhrase(f, fat.shout, { priority: 3, urgent: true });
+  speakPhrase(f, pickCharLine(f, f.def.yells, DRUNK_YELLS), { priority: 3, urgent: true });
   spawnFatalityRing(f.x, 0.06, 0, fat.color, 3.0, true, 0.45);
   spawnSparkBurst(f.x, 1.35 * f.def.scaleY, 0, fat.color, 14, 5.2, 6);
   sfx.fatalityStart();
@@ -9864,6 +9906,7 @@ function startAttack(f, opp, kind, ctrl) {
   const effort = mv.dmg >= 14 || mv.guardBreak;
   sfx.whoosh(kind === 'kick', f.def ? f.def.id : '');
   if (effort) sfx.attackEffort(f.def.voicePitch, mv.dmg >= 16);
+  maybeAttackShout(f, effort);
   netEmit('whoosh', { kick: kind === 'kick', charId: f.def ? f.def.id : '', effort, pitch: f.def.voicePitch, heavyEffort: mv.dmg >= 16 });
 }
 
@@ -9999,7 +10042,7 @@ function endRound(winner) {
     if (lastKOByFatality) {
       const fat = (winner.lastFatMove && FATALITY_BY_MOVE[winner.lastFatMove]) || FATALITIES[winner.def.id];
       setFighterTag(winner, `💀 ФАТАЛИТИ!${fat ? ' ' + fat.title : ''}`, 2.4);
-      speakPhrase(winner, 'Пиздец!', { priority: 4, urgent: true });
+      speakPhrase(winner, pickCharLine(winner, winner.def.yells, DRUNK_YELLS), { priority: 4, urgent: true });
     } else {
       const title = netRole !== 'offline'
         ? 'НОКАУТ!'
