@@ -543,9 +543,9 @@
     background: rgba(255, 255, 255, 0.06);
     color: var(--muted);
     font-family: 'Russo One', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    padding: 6px 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    padding: 5px 9px;
     border-radius: 9px;
     cursor: pointer;
     transition: all 0.14s;
@@ -563,18 +563,18 @@
   .loc-picker {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(126, 232, 255, 0.26);
     border-radius: 10px;
-    padding: 3px 4px 3px 8px;
+    padding: 3px 4px 3px 7px;
   }
   .loc-lbl {
     font-family: 'Russo One', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.05em;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
     color: var(--muted);
-    margin-right: 2px;
+    margin-right: 1px;
   }
   .loc-btn {
     appearance: none;
@@ -582,9 +582,9 @@
     background: transparent;
     color: var(--cream);
     font-family: 'Russo One', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    padding: 4px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    padding: 4px 8px;
     border-radius: 7px;
     cursor: pointer;
     transition: all 0.15s;
@@ -1103,7 +1103,7 @@
         <span id="vsMid">VS</span>
         <span id="vsP2Name">КРИПТАН</span>
         <span id="vsLocSep">·</span>
-        <span id="vsLocName">🏛️ БИРЖА</span>
+        <span id="vsLocName">🏛️ Birja ²</span>
       </div>
     </div>
 
@@ -1117,9 +1117,10 @@
         </div>
         <div id="locPicker" class="loc-picker" role="group" aria-label="Выбор локации">
           <span class="loc-lbl">ЛОКАЦИЯ:</span>
-          <button id="locBirja" class="loc-btn active" data-loc="birja" type="button">🏛️ БИРЖА</button>
-          <button id="locBuro" class="loc-btn" data-loc="buro" type="button">🍸 БЮРО</button>
+          <button id="locBirja" class="loc-btn active" data-loc="birja" type="button">🏛️ Birja ²</button>
+          <button id="locBuro" class="loc-btn" data-loc="buro" type="button">🍸 BURO</button>
           <button id="locPoddon" class="loc-btn" data-loc="poddon" type="button">🪵 PODDON</button>
+          <button id="locSoda" class="loc-btn" data-loc="soda" type="button">🍹 SODA</button>
         </div>
       </div>
 
@@ -2928,11 +2929,12 @@ function part(parent, geo, mat, sx, sy, sz, x = 0, y = 0, z = 0, cast = true, re
   return m;
 }
 
-// ---------- Multi-Location Arena System: БИРЖА, БЮРО & PODDON ----------
+// ---------- Multi-Location Arena System: Birja ², BURO, PODDON & SODA ----------
 const LOCATIONS = [
-  { id: 'birja',  name: 'БИРЖА',  icon: '🏛️', desc: 'Лестница, сквер и подвал BIRJA²' },
-  { id: 'buro',   name: 'БЮРО',   icon: '🍸', desc: 'Каменная арка, люстра и бар BURO' },
-  { id: 'poddon', name: 'PODDON', icon: '🪵', desc: 'Поддон с краской, арка в стикерах и двор PODDON' }
+  { id: 'birja',  name: 'Birja ²', icon: '🏛️', desc: 'Лестница, сквер и подвал Birja ²' },
+  { id: 'buro',   name: 'BURO',    icon: '🍸', desc: 'Каменная арка, люстра и бар BURO' },
+  { id: 'poddon', name: 'PODDON',  icon: '🪵', desc: 'Поддон с краской, арка в стикерах и двор PODDON' },
+  { id: 'soda',   name: 'SODA',    icon: '🍹', desc: 'Старинное двухэтажное здание, балкон и аперитив-бар SODA' }
 ];
 let selectedLocation = 'birja';
 const stageGroups = {};
@@ -4199,12 +4201,530 @@ function buildPoddonStage() {
   return stage;
 }
 
+// Stage 4: «SODA» — Historic 2-Story Old-Tbilisi Building, Wrought-Iron Balcony, SODA Aperitivo Bar & Graffiti Fence
+function buildSodaStage() {
+  const stage = new THREE.Group();
+  stage.visible = false;
+  scene.add(stage);
+  const CYL12 = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
+  const SPHERE8 = new THREE.SphereGeometry(0.5, 10, 8);
+
+  // 1. Old-Tbilisi grey stone sidewalk slabs + curb + sunny asphalt foreground
+  const cols = 30, rows = 8;
+  const tileGeo = new THREE.BoxGeometry(0.82, 0.14, 0.64);
+  const tileMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const tiles = new THREE.InstancedMesh(tileGeo, tileMat, cols * rows);
+  tiles.receiveShadow = true;
+  const tilePal = [0x9ea2a6, 0x91959b, 0xa8acb0, 0x868b92, 0x989ca2];
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const h = hash(c + 41, r + 13);
+      const x = (c - (cols - 1) / 2) * 0.84 + (r % 2) * 0.22;
+      const z = -2.55 + r * 0.66;
+      dummy.position.set(x, -0.07 + (h % 3) * 0.004, z);
+      dummy.rotation.set(0, ((h % 5) - 2) * 0.004, 0);
+      dummy.updateMatrix();
+      tiles.setMatrixAt(idx, dummy.matrix);
+      col.setHex(tilePal[h % tilePal.length]);
+      tiles.setColorAt(idx, col);
+      idx++;
+    }
+  }
+  tiles.instanceMatrix.needsUpdate = true;
+  tiles.instanceColor.needsUpdate = true;
+  stage.add(tiles);
+  part(stage, BOX1, lambert(0x7c8086), 28, 0.16, 0.24, 0, -0.06, 2.52, false, true); // street curb
+  part(stage, BOX1, lambert(0x5d6168), 32, 0.14, 6.0, 0, -0.14, 5.6, false, true);    // street asphalt
+
+  // Shared materials
+  const wallZ = -3.35;
+  const plasterLower = lambert(0xcfd4d8); // cool pale-grey weathered plaster of SODA ground floor
+  const plasterUpper = lambert(0xd5c9b4); // warm vintage cream-ochre 2nd floor of Old Tbilisi building
+  const corniceM = lambert(0xc2b6a2);
+  const darkFrame = lambert(0x1f2626);
+  const greenWinFrame = lambert(0x46635b);
+  const darkGlass = new THREE.MeshLambertMaterial({ color: 0x1a2626, transparent: true, opacity: 0.82 });
+  const warmInterior = lambert(0x3a2e22, { emissive: 0x6b451e, emissiveIntensity: 0.45 });
+  const ironBlack = lambert(0x1c1e22);
+  const woodDark = lambert(0x4c3525);
+  const woodWarm = lambert(0xa67446);
+  const wickerM = lambert(0x5e493c);
+  const brickExposed = lambert(0xa4624a);
+  const bulbGlow = lambert(0xffe9a8, { emissive: 0xffc654, emissiveIntensity: 2.3 });
+
+  // Helper: potted lush plant
+  function addPottedPlant(parent, x, y, z, potCol, potW, potH, bushSc, squarePot = false) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    parent.add(g);
+    if (squarePot) {
+      part(g, BOX1, lambert(potCol), potW, potH, potW, 0, potH * 0.5, 0, true, true);
+      part(g, BOX1, lambert(0x4a3b2c), potW * 0.86, 0.04, potW * 0.86, 0, potH - 0.01, 0, false, false);
+    } else {
+      const pm = new THREE.Mesh(new THREE.CylinderGeometry(potW * 0.54, potW * 0.40, potH, 14), lambert(potCol));
+      pm.position.y = potH * 0.5; pm.castShadow = true; pm.receiveShadow = true;
+      g.add(pm);
+    }
+    const leafCols = [0x3b6e2c, 0x4d8736, 0x2f5a23, 0x5c9a42];
+    const count = bushSc > 0.7 ? 10 : 6;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + (i % 2) * 0.4;
+      const rad = bushSc * (i % 3 === 0 ? 0.14 : 0.34);
+      const ly = potH + bushSc * (0.28 + (i % 4) * 0.24);
+      const s = bushSc * (0.36 + (i % 3) * 0.12);
+      part(g, DODEC, lambert(leafCols[i % leafCols.length]), s, s * 0.92, s, Math.cos(a) * rad, ly, Math.sin(a) * rad * 0.85, true, true);
+    }
+    return g;
+  }
+
+  // Helper: Parisian/Tbilisi bistro round table + 2 wicker chairs
+  function addBistroSet(parent, x, z, withCan = false) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    parent.add(g);
+    // Table
+    part(g, CYL12, ironBlack, 0.06, 0.72, 0.06, 0, 0.36, 0, true, false);
+    part(g, CYL12, ironBlack, 0.36, 0.03, 0.36, 0, 0.015, 0, false, true);
+    part(g, CYL12, lambert(0x283030), 0.68, 0.045, 0.68, 0, 0.73, 0, true, true);
+    if (withCan) {
+      part(g, CYL8, lambert(0xd94436), 0.065, 0.13, 0.065, -0.06, 0.815, 0.04, false, false);
+      part(g, CYL8, lambert(0x38b6b0), 0.066, 0.05, 0.066, -0.06, 0.80, 0.04, false, false);
+    }
+    // 2 Wicker chairs facing the table
+    for (const side of [-1, 1]) {
+      const ch = new THREE.Group();
+      ch.position.set(side * 0.56, 0, 0.06);
+      ch.rotation.y = -side * 1.15;
+      g.add(ch);
+      part(ch, BOX1, wickerM, 0.42, 0.05, 0.40, 0, 0.44, 0, true, true);
+      part(ch, BOX1, wickerM, 0.42, 0.36, 0.05, 0, 0.66, -0.18, true, false).rotation.x = -0.14;
+      for (const [lx, lz] of [[-0.17, -0.16], [0.17, -0.16], [-0.17, 0.16], [0.17, 0.16]]) {
+        part(ch, CYL6, ironBlack, 0.025, 0.44, 0.025, lx, 0.22, lz, false, false);
+      }
+      // Curved armrests
+      for (const ax of [-0.20, 0.20]) {
+        part(ch, BOX1, ironBlack, 0.03, 0.03, 0.36, ax, 0.62, -0.02, false, false);
+      }
+    }
+  }
+
+  // Helper: outdoor AC unit (like the TCL unit on photo 1)
+  function addAcUnit(parent, x, y, z, withTcl = true) {
+    const ac = new THREE.Group();
+    ac.position.set(x, y, z);
+    parent.add(ac);
+    part(ac, BOX1, lambert(0xd8d2c5), 0.92, 0.62, 0.36, 0, 0, 0, true, true);
+    part(ac, CYL12, lambert(0x4b4843), 0.44, 0.04, 0.44, -0.14, 0, 0.17, false, false).rotation.x = Math.PI / 2;
+    part(ac, CYL12, lambert(0xbcb5a6), 0.38, 0.05, 0.38, -0.14, 0, 0.175, false, false).rotation.x = Math.PI / 2;
+    for (let i = -3; i <= 3; i++) {
+      part(ac, BOX1, lambert(0x6e6a63), 0.42, 0.015, 0.02, -0.14, i * 0.052, 0.195, false, false);
+    }
+    if (withTcl) {
+      part(ac, BOX1, lambert(0xc8242b), 0.15, 0.09, 0.02, 0.24, 0.18, 0.185, false, false);
+    }
+    // Wall brackets underneath
+    for (const bx of [-0.30, 0.30]) {
+      part(ac, BOX1, lambert(0x78746c), 0.05, 0.06, 0.42, bx, -0.34, -0.02, false, false);
+      part(ac, BOX1, lambert(0x78746c), 0.05, 0.26, 0.05, bx, -0.44, -0.18, false, false);
+    }
+  }
+
+  // 2. Main 2-Story Historic Old-Tbilisi Building (x = -12.4 .. +2.9)
+  // Ground floor wall (cool pale-grey weathered plaster)
+  part(stage, BOX1, plasterLower, 15.6, 3.95, 0.7, -4.75, 1.975, wallZ - 0.35, true, true);
+  // Subtle peeling plaster & exposed old brick patches on the SODA facade
+  part(stage, BOX1, brickExposed, 0.26, 0.34, 0.06, 2.02, 2.86, wallZ + 0.02, false, false);
+  part(stage, BOX1, brickExposed, 0.32, 0.22, 0.05, -1.62, 0.24, wallZ + 0.02, false, false);
+  part(stage, BOX1, lambert(0xb8bec4), 1.4, 0.26, 0.03, -3.2, 3.62, wallZ + 0.01, false, false);
+
+  // 2nd floor wall (historic warm Tbilisi cream-ochre facade!)
+  part(stage, BOX1, plasterUpper, 15.8, 4.95, 0.74, -4.75, 6.38, wallZ - 0.34, true, true);
+  // Molded cornice dividing 1st & 2nd floor + ornate top roof cornice
+  part(stage, BOX1, corniceM, 16.0, 0.24, 0.30, -4.75, 3.96, wallZ + 0.04, true, true);
+  part(stage, BOX1, corniceM, 16.2, 0.36, 0.42, -4.75, 8.75, wallZ + 0.12, true, true);
+  part(stage, BOX1, lambert(0x6e4332), 16.4, 0.24, 1.8, -4.75, 9.02, wallZ - 0.45, false, false); // vintage tiled roof edge
+
+  // 2nd Floor Historic Tall Windows + Iconic Wrought-Iron Tbilisi Balcony!
+  for (const wx of [-8.8, -4.4, -1.0, 1.45]) {
+    // Cream ornamental frame & sill
+    part(stage, BOX1, lambert(0xe4dac8), 1.56, 2.52, 0.14, wx, 6.12, wallZ + 0.04, false, true);
+    part(stage, BOX1, lambert(0x4b3526), 1.32, 2.26, 0.12, wx, 6.12, wallZ + 0.08, false, false);
+    part(stage, BOX1, lambert(0x4e6478), 1.10, 2.02, 0.08, wx, 6.12, wallZ + 0.12, false, false);
+    // Warm sunlit curtains & mullions
+    part(stage, BOX1, lambert(0xebdcb8), 0.34, 1.96, 0.04, wx - 0.34, 6.12, wallZ + 0.14, false, false);
+    part(stage, BOX1, lambert(0x4b3526), 0.06, 2.06, 0.10, wx, 6.12, wallZ + 0.15, false, false);
+    part(stage, BOX1, lambert(0x4b3526), 1.14, 0.06, 0.10, wx, 6.52, wallZ + 0.15, false, false);
+    part(stage, BOX1, corniceM, 1.72, 0.14, 0.24, wx, 7.42, wallZ + 0.10, false, false);
+  }
+
+  // Ornate Wrought-Iron Tbilisi Balcony above the left-center of SODA (matching top-left of Photo 1!)
+  const balc = new THREE.Group();
+  balc.position.set(-4.35, 4.18, wallZ + 0.62);
+  stage.add(balc);
+  part(balc, BOX1, woodDark, 4.4, 0.14, 1.24, 0, 0, 0, true, true); // wooden balcony floor
+  // Ornate iron support brackets underneath
+  for (const bx of [-1.85, -0.62, 0.62, 1.85]) {
+    part(balc, BOX1, ironBlack, 0.07, 0.12, 1.18, bx, -0.10, -0.02, false, false);
+    const brace = part(balc, BOX1, ironBlack, 0.06, 0.72, 0.06, bx, -0.36, -0.26, false, false);
+    brace.rotation.x = 0.78;
+  }
+  // Front & side wrought-iron railings with decorative scroll circles!
+  part(balc, BOX1, ironBlack, 4.44, 0.06, 0.06, 0, 0.96, 0.59, true, false);  // top handrail
+  part(balc, BOX1, ironBlack, 4.44, 0.05, 0.05, 0, 0.14, 0.59, false, false); // bottom bar
+  for (let i = -8; i <= 8; i++) {
+    part(balc, CYL6, ironBlack, 0.028, 0.90, 0.028, i * 0.26, 0.52, 0.59, false, false);
+    if (i < 8) {
+      const scroll = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 12), ironBlack);
+      scroll.position.set(i * 0.26 + 0.13, 0.52, 0.59);
+      balc.add(scroll);
+    }
+  }
+  for (const sx of [-2.2, 2.2]) {
+    part(balc, BOX1, ironBlack, 0.06, 0.06, 1.20, sx, 0.96, 0, false, false);
+    for (let j = -2; j <= 2; j++) {
+      part(balc, CYL6, ironBlack, 0.026, 0.90, 0.026, sx, 0.52, j * 0.24, false, false);
+    }
+  }
+  // String of warm Edison bulbs hanging under the balcony & across SODA entrance!
+  for (let i = 0; i < 9; i++) {
+    const lx = -6.0 + i * 1.12;
+    const ly = 3.72 - Math.sin((i % 4) * 0.78) * 0.12;
+    part(stage, CYL6, ironBlack, 0.012, 0.26, 0.012, lx, ly + 0.14, wallZ + 0.52, false, false);
+    part(stage, SPHERE8, bulbGlow, 0.075, 0.095, 0.075, lx, ly, wallZ + 0.52, false, false);
+  }
+
+  // 3. Left Neighbor: Georgian Wine Shop «ვინერო VINO» (Photo 1 far left!)
+  const vinoSignC = document.createElement('canvas');
+  vinoSignC.width = 512; vinoSignC.height = 128;
+  const vctx = vinoSignC.getContext('2d');
+  vctx.fillStyle = '#cf2433';
+  vctx.fillRect(0, 0, 512, 128);
+  vctx.fillStyle = '#ffffff';
+  vctx.font = 'bold 54px "Rubik", sans-serif';
+  vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
+  vctx.fillText('ვინერო  VINO', 256, 66);
+  const vinoTex = new THREE.CanvasTexture(vinoSignC);
+  part(stage, BOX1, new THREE.MeshBasicMaterial({ map: vinoTex }), 2.85, 0.62, 0.14, -7.15, 2.86, wallZ + 0.10, true, false);
+  // White shop door frame & glass
+  part(stage, BOX1, lambert(0xf0f2f4), 2.55, 2.52, 0.12, -7.15, 1.26, wallZ + 0.04, false, true);
+  part(stage, BOX1, lambert(0x4c5862), 2.18, 2.22, 0.08, -7.15, 1.24, wallZ + 0.08, false, false);
+  // Black wine menu board next to Vino shop
+  const wMenuC = document.createElement('canvas');
+  wMenuC.width = 256; wMenuC.height = 512;
+  const wm = wMenuC.getContext('2d');
+  wm.fillStyle = '#191b1f'; wm.fillRect(0, 0, 256, 512);
+  wm.fillStyle = '#e8ecf0'; wm.font = 'bold 24px monospace';
+  ['SAPERAVI  12₾', 'RKATSITELI 10₾', 'KINDZMARAULI', 'KHVANCHKARA', 'ALAZANI  9₾', 'CHACHA   6₾', 'APEROL  16₾'].forEach((t, i) => {
+    wm.fillText(t, 18, 56 + i * 62);
+  });
+  part(stage, BOX1, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wMenuC) }), 0.72, 1.48, 0.04, -5.32, 1.92, wallZ + 0.06, false, false);
+  // 3 white round emblem plaques on the left of Vino shop
+  for (let i = 0; i < 3; i++) {
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 16), lambert(0xf2f0eb));
+    pl.rotation.x = Math.PI / 2;
+    pl.position.set(-8.82, 2.18 - i * 0.44, wallZ + 0.05);
+    stage.add(pl);
+  }
+  // Wooden wine barrel high-table with glass top & 2 wine glasses (Photo 1 left!)
+  const barrel = new THREE.Group();
+  barrel.position.set(-6.18, 0, wallZ + 0.78);
+  stage.add(barrel);
+  const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 0.96, 16), lambert(0x9a6d43));
+  bBody.position.y = 0.48; bBody.castShadow = true; bBody.receiveShadow = true;
+  barrel.add(bBody);
+  for (const hy of [0.16, 0.38, 0.64, 0.84]) {
+    const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.368, 0.368, 0.035, 16), ironBlack);
+    hoop.position.y = hy; barrel.add(hoop);
+  }
+  part(barrel, CYL12, new THREE.MeshLambertMaterial({ color: 0xd8eef5, transparent: true, opacity: 0.55 }), 0.96, 0.03, 0.96, 0, 1.02, 0, false, false);
+  for (const gx of [-0.12, 0.10]) {
+    part(barrel, CYL8, lambert(0xd84654), 0.06, 0.10, 0.06, gx, 1.14, 0.04, false, false);
+    part(barrel, CYL6, lambert(0xeef6fa), 0.014, 0.10, 0.014, gx, 1.07, 0.04, false, false);
+  }
+
+  // Two Outdoor AC Units (one left above Vino, one TCL unit right above SODA's green window & bush!)
+  addAcUnit(stage, -5.95, 3.22, wallZ + 0.22, false);
+  addAcUnit(stage, -2.55, 3.36, wallZ + 0.24, true);
+
+  // 4. Left Half of SODA Bar: Green-Framed Window, Bistro Set, Lush Bush in Stone Planter & Georgian «სოდა» Column (Photo 1)
+  // Green wooden window frame & reflective dark glass
+  part(stage, BOX1, greenWinFrame, 1.92, 2.48, 0.14, -3.55, 1.38, wallZ + 0.05, true, true);
+  part(stage, BOX1, darkGlass, 1.62, 1.48, 0.08, -3.55, 1.72, wallZ + 0.09, false, false);
+  part(stage, BOX1, greenWinFrame, 1.64, 0.68, 0.09, -3.55, 0.54, wallZ + 0.09, false, false);
+  part(stage, BOX1, greenWinFrame, 0.09, 2.40, 0.14, -3.55, 1.38, wallZ + 0.10, false, false);
+
+  // Bistro table & 2 wicker chairs in front of the green window
+  addBistroSet(stage, -3.95, wallZ + 0.85, false);
+
+  // Big lush green bush in square textured stone planter + little water bowl for street dogs!
+  addPottedPlant(stage, -2.42, 0, wallZ + 0.72, 0xaba294, 0.66, 0.58, 1.08, true);
+  // Little blue-white dog water bowl right next to the planter (bottom of Photo 1!)
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.08, 14), lambert(0xdde6ec));
+  bowl.position.set(-1.82, 0.04, wallZ + 0.88);
+  stage.add(bowl);
+  part(stage, CYL12, lambert(0x7cc8e8), 0.22, 0.02, 0.22, -1.82, 0.075, wallZ + 0.88, false, false);
+
+  // Left White Plaster Column with Iconic Vertical Georgian Calligraphy «სოდა» + «ბარი აპერიტივო»!
+  const geoColC = document.createElement('canvas');
+  geoColC.width = 256; geoColC.height = 768;
+  const gctx = geoColC.getContext('2d');
+  gctx.fillStyle = '#d3d7db';
+  gctx.fillRect(0, 0, 256, 768);
+  // Subtle plaster texture speckles
+  for (let i = 0; i < 240; i++) {
+    gctx.fillStyle = i % 2 ? 'rgba(90,95,100,0.08)' : 'rgba(255,255,255,0.14)';
+    gctx.fillRect((i * 73) % 256, (i * 139) % 768, 6, 4);
+  }
+  gctx.fillStyle = '#232629';
+  gctx.strokeStyle = '#232629';
+  gctx.lineWidth = 4;
+  gctx.font = '400 108px "Rubik", sans-serif';
+  gctx.textAlign = 'center';
+  gctx.fillText('ს', 132, 138);
+  // Stylized circled «ო» matching the hand-painted Georgian SODA logo
+  gctx.beginPath();
+  gctx.ellipse(142, 238, 56, 48, -0.15, 0, Math.PI * 2);
+  gctx.stroke();
+  gctx.font = '400 84px "Rubik", sans-serif';
+  gctx.fillText('ო', 142, 262);
+  gctx.font = '400 104px "Rubik", sans-serif';
+  gctx.fillText('დ', 120, 366);
+  gctx.fillText('ა', 138, 466);
+  // Little aperitivo bubble
+  gctx.beginPath(); gctx.arc(92, 412, 8, 0, Math.PI * 2); gctx.stroke();
+  gctx.font = 'bold 21px "Rubik", sans-serif';
+  gctx.fillText('ბარი აპერიტივო', 128, 558);
+  const geoColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(geoColC) });
+  part(stage, BOX1, plasterLower, 0.92, 3.65, 0.24, -1.48, 1.825, wallZ + 0.06, true, true);
+  part(stage, BOX1, geoColMat, 0.88, 3.10, 0.02, -1.48, 2.02, wallZ + 0.19, false, true);
+
+  // 5. Center Entrance & Panorama Window of SODA Bar (Photos 1 & 2!)
+  // Dark grey ribbed roller-shutter housing box across door & bar window
+  part(stage, BOX1, lambert(0x3a3f42), 3.38, 0.62, 0.44, 0.42, 3.32, wallZ + 0.22, true, true);
+  for (let i = 0; i < 5; i++) {
+    part(stage, BOX1, lambert(0x282c2f), 3.39, 0.025, 0.02, 0.42, 3.08 + i * 0.11, wallZ + 0.44, false, false);
+  }
+  // Entrance recessed cozy glowing interior behind door & window
+  part(stage, BOX1, warmInterior, 3.06, 2.95, 0.12, 0.42, 1.48, wallZ - 0.04, false, false);
+  // Glowing interior bar pendant lamps + round mirror visible inside!
+  for (const ix of [-0.15, 0.25, 1.05]) {
+    part(stage, SPHERE8, bulbGlow, 0.10, 0.10, 0.10, ix, 2.42, wallZ + 0.04, false, false);
+  }
+  const mirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 18), lambert(0xd9cab0, { emissive: 0x705634, emissiveIntensity: 0.35 }));
+  mirror.rotation.x = Math.PI / 2;
+  mirror.position.set(-0.08, 1.88, wallZ + 0.02);
+  stage.add(mirror);
+
+  // Dark green-black entrance frame + glass door (with subtle logo print)
+  part(stage, BOX1, darkFrame, 3.24, 0.12, 0.20, 0.42, 2.96, wallZ + 0.10, true, false);
+  for (const px of [-1.14, 0.22, 1.96]) {
+    part(stage, BOX1, darkFrame, 0.14, 3.02, 0.20, px, 1.51, wallZ + 0.10, true, true);
+  }
+  // Slightly ajar glass door leaf with delicate white bubble logo & icons (Photo 1!)
+  const doorC = document.createElement('canvas');
+  doorC.width = 256; doorC.height = 512;
+  const dctx = doorC.getContext('2d');
+  dctx.fillStyle = 'rgba(20, 32, 28, 0.72)';
+  dctx.fillRect(0, 0, 256, 512);
+  dctx.strokeStyle = 'rgba(240, 244, 240, 0.78)';
+  dctx.lineWidth = 3;
+  dctx.beginPath();
+  dctx.ellipse(128, 250, 56, 86, 0.08, 0, Math.PI * 2);
+  dctx.stroke();
+  for (let b = 0; b < 5; b++) {
+    dctx.beginPath(); dctx.arc(102, 208 + b * 22, 5, 0, Math.PI * 2); dctx.stroke();
+  }
+  dctx.fillStyle = 'rgba(235, 242, 238, 0.85)';
+  dctx.font = '18px sans-serif'; dctx.textAlign = 'center';
+  dctx.fillText('🍸   ☕   🍷', 128, 390);
+  const doorGrp = new THREE.Group();
+  doorGrp.position.set(-1.06, 0, wallZ + 0.12);
+  doorGrp.rotation.y = 0.26; // slightly open invitingly!
+  stage.add(doorGrp);
+  part(doorGrp, BOX1, darkFrame, 1.18, 2.86, 0.08, 0.59, 1.43, 0, true, true);
+  part(doorGrp, BOX1, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(doorC), transparent: true }), 0.96, 2.52, 0.09, 0.59, 1.48, 0.01, false, false);
+  part(doorGrp, BOX1, lambert(0xd4b254), 0.12, 0.04, 0.14, 1.05, 1.16, 0.06, false, false); // brass door handle
+
+  // Panorama window glass (x = 0.22 .. 1.96)
+  part(stage, BOX1, darkGlass, 1.66, 2.74, 0.06, 1.09, 1.52, wallZ + 0.10, false, false);
+
+  // Outdoor High Wood Counter + White Pot (Photo 1 right) & Distressed Turquoise Wooden Trestle with 2 Black Pots (Photo 2 left!)
+  const counter = new THREE.Group();
+  counter.position.set(0.62, 0, wallZ + 0.56);
+  stage.add(counter);
+  part(counter, BOX1, woodWarm, 0.72, 0.06, 0.42, 0, 0.96, 0, true, true);
+  for (const [lx, lz] of [[-0.32, -0.17], [0.32, -0.17], [-0.32, 0.17], [0.32, 0.17]]) {
+    part(counter, BOX1, ironBlack, 0.04, 0.95, 0.04, lx, 0.475, lz, false, false);
+  }
+  addPottedPlant(counter, 0.02, 0.99, 0, 0xd4d7d9, 0.34, 0.32, 0.46, false);
+
+  // Distressed turquoise-green wooden trestle bench + 2 black potted plants + black cylindrical ashtray bin (Photo 2!)
+  const trestle = new THREE.Group();
+  trestle.position.set(1.54, 0, wallZ + 0.62);
+  stage.add(trestle);
+  const turqWood = lambert(0x3a7c73);
+  part(trestle, BOX1, turqWood, 0.98, 0.06, 0.46, 0, 0.94, 0, true, true);
+  for (const [lx, lz] of [[-0.44, -0.18], [0.44, -0.18], [-0.44, 0.18], [0.44, 0.18]]) {
+    part(trestle, BOX1, turqWood, 0.06, 0.94, 0.06, lx, 0.47, lz, true, false);
+  }
+  // Diagonal cross-braces of the wooden trestle
+  const diag = part(trestle, BOX1, turqWood, 0.98, 0.06, 0.04, 0, 0.48, 0.18, false, false);
+  diag.rotation.z = 0.68;
+  part(trestle, BOX1, turqWood, 0.94, 0.05, 0.05, 0, 0.22, 0.18, false, false);
+  addPottedPlant(trestle, -0.22, 0.97, 0, 0x1a1c1e, 0.28, 0.28, 0.44, false);
+  addPottedPlant(trestle,  0.22, 0.97, 0, 0x1a1c1e, 0.28, 0.28, 0.44, false);
+  // Black cylindrical ashtray trash bin underneath
+  part(trestle, CYL12, lambert(0x1e2024), 0.18, 0.54, 0.18, -0.05, 0.27, 0.02, true, false);
+
+  // 6. Right White Column with Iconic Vertical «S O D ° A / aperitivo bar» Signage (Photo 2!)
+  const sodaColC = document.createElement('canvas');
+  sodaColC.width = 256; sodaColC.height = 768;
+  const sctx = sodaColC.getContext('2d');
+  sctx.fillStyle = '#d3d7db';
+  sctx.fillRect(0, 0, 256, 768);
+  for (let i = 0; i < 220; i++) {
+    sctx.fillStyle = i % 2 ? 'rgba(95,105,115,0.08)' : 'rgba(255,255,255,0.16)';
+    sctx.fillRect((i * 89) % 256, (i * 131) % 768, 7, 5);
+  }
+  sctx.strokeStyle = '#1f2226';
+  sctx.fillStyle = '#1f2226';
+  sctx.lineWidth = 4.5;
+  sctx.font = '300 96px "Rubik", sans-serif';
+  sctx.textAlign = 'center';
+  // Staggered minimalist S O D ° A vertical layout matching Photo 2!
+  sctx.fillText('S', 96, 138);
+  sctx.beginPath();
+  sctx.ellipse(146, 244, 48, 54, -0.18, 0, Math.PI * 2);
+  sctx.stroke();
+  sctx.fillText('D', 102, 368);
+  sctx.beginPath();
+  sctx.arc(106, 404, 9, 0, Math.PI * 2);
+  sctx.stroke();
+  sctx.fillText('A', 150, 484);
+  sctx.font = '500 22px "Rubik", sans-serif';
+  sctx.fillText('aperitivo bar', 128, 568);
+  const sodaColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(sodaColC) });
+  part(stage, BOX1, plasterLower, 0.96, 3.68, 0.24, 2.50, 1.84, wallZ + 0.06, true, true);
+  part(stage, BOX1, sodaColMat, 0.92, 3.16, 0.02, 2.50, 2.02, wallZ + 0.19, false, true);
+
+  // 7. Historic Stone Gate Pillar + Iconic «SHOW ME YOUR tips» Chalkboard A-Frame (Photo 2!)
+  part(stage, BOX1, lambert(0xbcb6aa), 0.72, 3.02, 0.48, 3.42, 1.51, wallZ + 0.10, true, true);
+  part(stage, BOX1, lambert(0xa9a296), 0.84, 0.16, 0.56, 3.42, 3.02, wallZ + 0.10, false, false);
+  // Decorative semi-round medallion on stone gate pillar
+  const med = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.08, 16), lambert(0xc5bfb3));
+  med.rotation.x = Math.PI / 2;
+  med.position.set(3.42, 2.48, wallZ + 0.35);
+  stage.add(med);
+
+  // Wooden A-frame chalkboard with «SHOW ME YOUR tips» + two clinking martini glasses!
+  const tipsC = document.createElement('canvas');
+  tipsC.width = 384; tipsC.height = 512;
+  const tctx = tipsC.getContext('2d');
+  tctx.fillStyle = '#181a1c';
+  tctx.fillRect(0, 0, 384, 512);
+  // Chalk dust texture
+  tctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let i = 0; i < 40; i++) tctx.fillRect((i * 47) % 384, (i * 83) % 512, 36, 12);
+  // Two drawn chalk cocktail glasses clinking on top
+  tctx.strokeStyle = 'rgba(220,232,235,0.85)';
+  tctx.lineWidth = 4;
+  // Left martini glass
+  tctx.beginPath(); tctx.moveTo(118, 86); tctx.lineTo(164, 96); tctx.lineTo(136, 132); tctx.closePath(); tctx.stroke();
+  tctx.beginPath(); tctx.moveTo(136, 132); tctx.lineTo(126, 168); tctx.moveTo(110, 166); tctx.lineTo(142, 172); tctx.stroke();
+  // Right champagne flute
+  tctx.beginPath(); tctx.moveTo(212, 92); tctx.lineTo(256, 84); tctx.lineTo(240, 132); tctx.closePath(); tctx.stroke();
+  tctx.beginPath(); tctx.moveTo(240, 132); tctx.lineTo(248, 168); tctx.moveTo(232, 172); tctx.lineTo(264, 166); tctx.stroke();
+  // Chalk text «SHOW ME / YOUR tips»
+  tctx.fillStyle = 'rgba(232, 238, 240, 0.92)';
+  tctx.font = 'bold 62px "Russo One", sans-serif';
+  tctx.textAlign = 'center';
+  tctx.fillText('SHOW ME', 192, 266);
+  tctx.textAlign = 'left';
+  tctx.fillText('YOUR', 28, 344);
+  tctx.font = 'italic 68px Georgia, serif';
+  tctx.fillText('tips', 228, 352);
+
+  const aframe = new THREE.Group();
+  aframe.position.set(3.48, 0, wallZ + 0.88);
+  aframe.rotation.y = -0.18;
+  stage.add(aframe);
+  const frontLeaf = new THREE.Group();
+  frontLeaf.position.set(0, 0.62, 0.14);
+  frontLeaf.rotation.x = -0.18;
+  aframe.add(frontLeaf);
+  part(frontLeaf, BOX1, lambert(0x7c5838), 0.78, 1.24, 0.05, 0, 0, 0, true, true);
+  part(frontLeaf, BOX1, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tipsC) }), 0.68, 1.12, 0.06, 0, 0, 0.005, false, false);
+  const backLeaf = part(aframe, BOX1, lambert(0x69492e), 0.76, 1.22, 0.04, 0, 0.61, -0.14, true, false);
+  backLeaf.rotation.x = 0.18;
+
+  // 8. Corrugated Metal Fence with Red/Turquoise Street Graffiti + Sidewalk Tables + Overhanging Trees (Photo 2 right!)
+  const grafC = document.createElement('canvas');
+  grafC.width = 512; grafC.height = 256;
+  const gr = grafC.getContext('2d');
+  gr.fillStyle = '#9aa1a8';
+  gr.fillRect(0, 0, 512, 256);
+  // Horizontal corrugated metal ribs
+  for (let y = 0; y < 256; y += 16) {
+    gr.fillStyle = 'rgba(255,255,255,0.22)';
+    gr.fillRect(0, y, 512, 5);
+    gr.fillStyle = 'rgba(30,36,44,0.26)';
+    gr.fillRect(0, y + 7, 512, 5);
+  }
+  // Wild red & turquoise street graffiti strokes matching Photo 2!
+  gr.lineCap = 'round'; gr.lineJoin = 'round';
+  gr.strokeStyle = 'rgba(225, 42, 48, 0.85)';
+  gr.lineWidth = 10;
+  for (let i = 0; i < 6; i++) {
+    const bx = 46 + i * 78;
+    gr.beginPath();
+    gr.moveTo(bx, 38); gr.lineTo(bx - 14, 218);
+    gr.moveTo(bx, 42); gr.lineTo(bx + 44, 72); gr.lineTo(bx + 12, 146); gr.lineTo(bx + 48, 214);
+    gr.stroke();
+  }
+  gr.strokeStyle = 'rgba(42, 210, 195, 0.78)';
+  gr.lineWidth = 8;
+  gr.beginPath();
+  gr.moveTo(22, 118); gr.bezierCurveTo(130, 55, 240, 190, 380, 96);
+  gr.moveTo(180, 196); gr.lineTo(470, 152);
+  gr.stroke();
+
+  const grafTex = new THREE.CanvasTexture(grafC);
+  grafTex.wrapS = THREE.RepeatWrapping;
+  grafTex.repeat.set(2.0, 1);
+  // Concrete low ledge + corrugated graffiti fence (x = 3.8 .. 12.2)
+  part(stage, BOX1, lambert(0xa7a298), 8.6, 0.62, 0.44, 8.05, 0.31, wallZ + 0.08, true, true);
+  part(stage, BOX1, new THREE.MeshLambertMaterial({ map: grafTex }), 8.5, 2.38, 0.12, 8.05, 1.78, wallZ - 0.04, true, true);
+
+  // Two sidewalk bistro tables right beside the graffiti fence!
+  addBistroSet(stage, 5.25, wallZ + 0.88, true);
+  addBistroSet(stage, 7.65, wallZ + 0.88, false);
+
+  // Big lush sunny Tbilisi courtyard trees rising behind the graffiti fence (Photo 2 top right!)
+  for (const [tx, tz, th] of [[4.8, wallZ - 0.72, 4.4], [6.6, wallZ - 0.92, 5.2], [9.2, wallZ - 0.80, 4.8]]) {
+    part(stage, CYL8, lambert(0x524030), 0.34, th, 0.34, tx, th * 0.5, tz, true, false);
+    const crownCols = [0x4c7c2c, 0x629638, 0x3b6622, 0x77ab44];
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      const sc = 1.15 + (k % 3) * 0.35;
+      part(stage, DODEC, lambert(crownCols[k % crownCols.length]),
+        sc * 1.25, sc * 0.92, sc,
+        tx + Math.cos(a) * 1.05, th - 0.25 + (k % 3) * 0.55, tz + 0.65 + Math.sin(a) * 0.75, true, false);
+    }
+  }
+
+  return stage;
+}
+
 stageGroups.birja = buildBirjaStage();
 stageGroups.buro = buildBuroStage();
 stageGroups.poddon = buildPoddonStage();
+stageGroups.soda = buildSodaStage();
 
 function setLocation(locId, clearDecals = true) {
-  selectedLocation = (locId === 'buro' || locId === 'poddon') ? locId : 'birja';
+  selectedLocation = (locId === 'buro' || locId === 'poddon' || locId === 'soda') ? locId : 'birja';
   for (const [id, grp] of Object.entries(stageGroups)) {
     grp.visible = (id === selectedLocation);
   }
@@ -4240,8 +4760,24 @@ function setLocation(locId, clearDecals = true) {
     barGlow.color.setHex(0x6ee6ec);
     barGlow.position.set(1.85, 2.0, -2.0);
     barGlow.intensity = 1.25;
+  } else if (selectedLocation === 'soda') {
+    // Golden dappled sunny Old-Tbilisi aperitivo afternoon at SODA bar!
+    scene.background.setHex(0xcbdbe8);
+    scene.fog.color.setHex(0xc7d6e2);
+    scene.fog.density = 0.011;
+    hemi.color.setHex(0xf0f6ff);
+    hemi.groundColor.setHex(0x7c7468);
+    hemi.intensity = 1.14;
+    sun.color.setHex(0xfff0cc);
+    sun.intensity = 1.58;
+    rimLight.color.setHex(0xcce8ff);
+    rimLight.intensity = 0.80;
+    lampLight.intensity = 1.35;
+    barGlow.color.setHex(0xffc978);
+    barGlow.position.set(0.25, 2.45, -2.55);
+    barGlow.intensity = 2.1;
   } else {
-    // Cool late-afternoon Tbilisi sky matching the BIRJA reference photo!
+    // Cool late-afternoon Tbilisi sky matching the Birja ² reference photo!
     scene.background.setHex(0xc5cedc);
     scene.fog.color.setHex(0xc1cad8);
     scene.fog.density = 0.014;
@@ -6676,42 +7212,46 @@ function createPasserby(type, xStart, dir, laneSign) {
     root.add(gma.group);
     pb.walkers.push({ human: gma, stride: 0.36, pace: 4.0, hunched: 0.20, cane: true });
     pb.heads.push(gma.head);
-  } else if (type === 'couple_dog') {
-    // Парочка: парень с девушкой (держатся за руки!) и весёлая собачка на поводке!
+  } else if (type === 'couple' || type === 'couple_dog') {
+    // Парочка: парень с девушкой держатся за руки (и опционально с собачкой на поводке!)
+    const withDog = type === 'couple_dog';
     pb.speed = 1.48 + Math.random() * 0.28;
     const guy = makePedestrianHuman({
       scaleY: 1.00, scaleXZ: 0.94,
-      top: pick([0x3b5978, 0x456b4e, 0x8a4738, 0x333742]),
-      pants: pick([0x2b3648, 0x47566e]),
-      hairStyle: 'short'
+      top: pick([0x3b5978, 0x456b4e, 0x8a4738, 0x333742, 0x5c4a72, 0x2d6a6a]),
+      pants: pick([0x2b3648, 0x47566e, 0x262830]),
+      hairStyle: pick(['short', 'cap']),
+      capColor: pick([0x1d2028, 0x2b5d8a, 0x4a3b2c])
     });
     guy.group.position.set(-0.27, 0, 0);
     root.add(guy.group);
 
     const girl = makePedestrianHuman({
       scaleY: 0.91, scaleXZ: 0.84, fem: true,
-      top: pick([0xd96b7e, 0xd9a148, 0x5a8c82, 0x9b6bb5]),
-      pants: pick([0x2a2d38, 0x445a78]),
+      top: pick([0xd96b7e, 0xd9a148, 0x5a8c82, 0x9b6bb5, 0xe07a5f, 0xebe4d4]),
+      pants: pick([0x2a2d38, 0x445a78, 0x1e2028]),
       skirt: Math.random() < 0.55,
       hairStyle: pick(['long', 'bun']),
-      bag: true, bagColor: 0x3a2a24
+      bag: true, bagColor: pick([0x3a2a24, 0x9e5a38, 0x222024])
     });
     girl.group.position.set(0.27, 0, -0.04);
     root.add(girl.group);
 
-    // Cute dog trotting slightly ahead on a leash!
-    const dog = makeCuteDog();
-    dog.group.position.set(0.76, 0, 0.38);
-    root.add(dog.group);
-    // Leash connecting girl's right hand to dog's collar
-    const leash = part(root, CYL16, stdMat(0xc9303e, { tex: 'leather', rough: 0.45 }), 0.016, 0.72, 0.016, 0.62, 0.66, 0.20, false, false);
-    leash.rotation.z = 0.52;
-    leash.rotation.x = 0.48;
+    if (withDog) {
+      // Cute dog trotting slightly ahead on a leash!
+      const dog = makeCuteDog();
+      dog.group.position.set(0.76, 0, 0.38);
+      root.add(dog.group);
+      // Leash connecting girl's right hand to dog's collar
+      const leash = part(root, CYL16, stdMat(0xc9303e, { tex: 'leather', rough: 0.45 }), 0.016, 0.72, 0.016, 0.62, 0.66, 0.20, false, false);
+      leash.rotation.z = 0.52;
+      leash.rotation.x = 0.48;
+      pb.dog = dog;
+    }
 
     pb.walkers.push({ human: guy, stride: 0.55, pace: 5.8, holdRight: true });
-    pb.walkers.push({ human: girl, stride: 0.55, pace: 5.8, holdLeft: true, holdLeashRight: true });
+    pb.walkers.push({ human: girl, stride: 0.55, pace: 5.8, holdLeft: true, holdLeashRight: withDog });
     pb.heads.push(guy.head, girl.head);
-    pb.dog = dog;
   } else if (type === 'elder_man') {
     // Пожилой тбилисский джентльмен в кепке-аэродроме / твидовом пиджаке
     pb.speed = 1.10 + Math.random() * 0.25;
@@ -6776,14 +7316,14 @@ function createPasserby(type, xStart, dir, laneSign) {
 }
 
 const LOCATION_PASSER_CFG = {
-  // БИРЖА — всё как было: самокатчик, курьер Wolt, бабушка, парочка с собакой, прохожие
+  // Birja ² — всё как было: самокатчик, курьер Wolt, бабушка, парочка с собакой, прохожие
   birja: {
     pool: ['scooter_kid', 'wolt_courier', 'grandma', 'couple_dog', 'casual_guy', 'casual_girl', 'elder_man'],
     max: 4,
     spawnMin: 1.9,
     spawnSpan: 2.2
   },
-  // БЮРО — без скутера Wolt и самокатчика, прохожие в 2 раза реже
+  // BURO — без скутера Wolt и самокатчика, прохожие в 2 раза реже
   buro: {
     pool: ['grandma', 'couple_dog', 'casual_guy', 'casual_girl', 'elder_man'],
     max: 2,
@@ -6796,6 +7336,13 @@ const LOCATION_PASSER_CFG = {
     max: 3,
     spawnMin: 2.0,
     spawnSpan: 2.3
+  },
+  // SODA — в основном парочки людей и пробегающие собаки с котами
+  soda: {
+    pool: ['couple', 'couple', 'couple_dog', 'stray_dog', 'stray_cat', 'stray_dog', 'stray_cat'],
+    max: 4,
+    spawnMin: 1.9,
+    spawnSpan: 2.2
   }
 };
 
@@ -6838,11 +7385,15 @@ function resetPassersbyForLocation() {
     spawnPasserby('stray_dog', -7.2, -1, 1);
     spawnPasserby('stray_cat',  6.4, -1, -1);
     passerSpawnT = 2.0;
+  } else if (selectedLocation === 'soda') {
+    spawnPasserby('couple', -6.8, -1, 1);
+    spawnPasserby(Math.random() < 0.5 ? 'stray_dog' : 'stray_cat', 6.2, -1, -1);
+    passerSpawnT = 1.9;
   } else if (selectedLocation === 'buro') {
     spawnPasserby(pick(LOCATION_PASSER_CFG.buro.pool), 5.6, -1, -1);
     passerSpawnT = 3.6;
   } else {
-    // БИРЖА: Populate the street right away so Tbilisi feels alive on load!
+    // Birja ²: Populate the street right away so Tbilisi feels alive on load!
     spawnPasserby('wolt_courier', -8.4, -1, 1);
     spawnPasserby('couple_dog', 5.2, -1, -1);
     passerSpawnT = 1.6;
@@ -7181,7 +7732,7 @@ function updateNetUi() {
   const btnRand = $('btnRand');
   const startBtn = $('btnStartFight');
   const netTag = $('hNetTag');
-  const locBtns = [$('locBirja'), $('locBuro'), $('locPoddon')];
+  const locBtns = [$('locBirja'), $('locBuro'), $('locPoddon'), $('locSoda')];
 
   if (netRole === 'offline') {
     bar.classList.add('hidden');
@@ -9154,6 +9705,7 @@ function renderRoster() {
   $('locBirja').classList.toggle('active', selectedLocation === 'birja');
   $('locBuro').classList.toggle('active', selectedLocation === 'buro');
   $('locPoddon').classList.toggle('active', selectedLocation === 'poddon');
+  $('locSoda').classList.toggle('active', selectedLocation === 'soda');
   $('tabP1').className = 'sel-tab' + (pickingSlot === 1 ? ' active-p1' : '');
   $('tabP2').className = 'sel-tab' + (pickingSlot === 2 ? ' active-p2' : '');
 
@@ -9521,7 +10073,7 @@ $('tabP2').addEventListener('click', () => {
   if (netRole === 'host' && netConnected) return;
   unlockAudio(); sfx.uiClick(); pickingSlot = 2; renderRoster();
 });
-for (const locBtn of [$('locBirja'), $('locBuro'), $('locPoddon')]) {
+for (const locBtn of [$('locBirja'), $('locBuro'), $('locPoddon'), $('locSoda')]) {
   locBtn.addEventListener('click', () => {
     if (netRole === 'guest') return;
     unlockAudio();
