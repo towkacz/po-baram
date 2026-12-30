@@ -3808,7 +3808,7 @@ function buildPoddonStage() {
   // 3. Arched Wooden Door Covered in Stickers + Black Wrought-Iron Scrollwork (doorX = -1.20)
   const doorX = -1.20;
   const doorGrp = new THREE.Group();
-  doorGrp.position.set(doorX, 0, wallZ + 0.02);
+  doorGrp.position.set(doorX, 0, wallZ + 0.085);
   stage.add(doorGrp);
 
   const woodDark = lambert(0x523722);
@@ -3816,34 +3816,34 @@ function buildPoddonStage() {
   const woodTrim = lambert(0x825a39);
   const ironBlack = lambert(0x18191e);
 
-  // Recessed stone arch jamb shadow
-  part(doorGrp, BOX1, lambert(0x3a322c), 1.66, 2.32, 0.14, 0, 1.16, -0.02, false, true);
+  // Recessed stone arch jamb shadow (cleanly in front of stone wall & joints at wallZ + 0.07)
+  part(doorGrp, BOX1, lambert(0x3a322c), 1.66, 2.32, 0.06, 0, 1.16, 0.00, false, true);
   const jambArch = new THREE.Mesh(new THREE.CircleGeometry(0.83, 24, 0, Math.PI), lambert(0x3a322c));
-  jambArch.position.set(0, 2.32, 0.04);
+  jambArch.position.set(0, 2.32, 0.036);
   doorGrp.add(jambArch);
 
   // Wooden arched door surround
-  part(doorGrp, BOX1, woodMid, 1.48, 2.30, 0.10, 0, 1.15, 0.02, false, true);
+  part(doorGrp, BOX1, woodMid, 1.48, 2.30, 0.05, 0, 1.15, 0.045, false, true);
   const doorTopWood = new THREE.Mesh(new THREE.CircleGeometry(0.74, 24, 0, Math.PI), woodMid);
-  doorTopWood.position.set(0, 2.30, 0.072);
+  doorTopWood.position.set(0, 2.30, 0.078);
   doorGrp.add(doorTopWood);
   // Sculpted wooden outer arch molding
   const archRim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.065, 8, 24, Math.PI), woodTrim);
-  archRim.position.set(0, 2.30, 0.08);
+  archRim.position.set(0, 2.30, 0.125);
   doorGrp.add(archRim);
-  // Side wooden door stiles & mid horizontal rail
-  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.12, -0.68, 1.15, 0.04, true, true);
-  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.12,  0.68, 1.15, 0.04, true, true);
-  part(doorGrp, BOX1, woodTrim, 1.48, 0.11, 0.14,  0,    1.04, 0.06, true, true);
+  // Side wooden door stiles & mid horizontal rail (cleanly proud of the glass plane)
+  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.09, -0.68, 1.15, 0.095, true, true);
+  part(doorGrp, BOX1, woodTrim, 0.11, 2.30, 0.09,  0.68, 1.15, 0.095, true, true);
+  part(doorGrp, BOX1, woodTrim, 1.48, 0.11, 0.10,  0,    1.04, 0.105, true, true);
 
-  // Lower carved wooden door panel with recessed molding & diamond boss
-  part(doorGrp, BOX1, woodDark, 1.12, 0.84, 0.05, 0, 0.52, 0.075, false, true);
-  part(doorGrp, BOX1, woodMid,  0.90, 0.64, 0.05, 0, 0.52, 0.095, false, true);
-  const boss = part(doorGrp, BOX1, woodTrim, 0.38, 0.38, 0.04, 0, 0.52, 0.11, false, false);
+  // Lower carved wooden door panel with recessed molding & diamond boss (distinct stepped Z layers)
+  part(doorGrp, BOX1, woodDark, 1.12, 0.84, 0.03, 0, 0.52, 0.088, false, true);
+  part(doorGrp, BOX1, woodMid,  0.90, 0.64, 0.03, 0, 0.52, 0.112, false, true);
+  const boss = part(doorGrp, BOX1, woodTrim, 0.38, 0.38, 0.028, 0, 0.52, 0.134, false, false);
   boss.rotation.z = Math.PI / 4;
   // Brass keyhole & tiny vintage knobs
-  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06, -0.14, 0.96, 0.12, false, false).rotation.x = Math.PI / 2;
-  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06,  0.14, 0.96, 0.12, false, false).rotation.x = Math.PI / 2;
+  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06, -0.14, 0.96, 0.155, false, false).rotation.x = Math.PI / 2;
+  part(doorGrp, CYL8, lambert(0xb89652), 0.06, 0.06, 0.06,  0.14, 0.96, 0.155, false, false).rotation.x = Math.PI / 2;
 
   // Procedural CanvasTexture: Colorful sticker-bombed arched glass + black wrought-iron scrollwork grille!
   const doorTexCanvas = document.createElement('canvas');
@@ -3934,18 +3934,18 @@ function buildPoddonStage() {
   doorGlassTex.colorSpace = THREE.SRGBColorSpace;
   const doorGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(1.18, 1.80),
-    new THREE.MeshBasicMaterial({ map: doorGlassTex, transparent: true })
+    new THREE.MeshBasicMaterial({ map: doorGlassTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })
   );
-  doorGlass.position.set(0, 1.96, 0.095);
+  doorGlass.position.set(0, 1.98, 0.105);
   doorGrp.add(doorGlass);
 
   // Two small red-and-white round stickers flanking the top of the door arch (exact photo detail!)
   for (const sx of [-0.66, 0.62]) {
     const stOuter = new THREE.Mesh(new THREE.CircleGeometry(0.10, 14), new THREE.MeshBasicMaterial({ color: 0xe6293d }));
-    stOuter.position.set(sx, 3.16, 0.075);
+    stOuter.position.set(sx, 3.16, 0.030);
     doorGrp.add(stOuter);
     const stInner = new THREE.Mesh(new THREE.CircleGeometry(0.055, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    stInner.position.set(sx, 3.16, 0.078);
+    stInner.position.set(sx, 3.16, 0.048);
     doorGrp.add(stInner);
   }
 
@@ -4084,9 +4084,9 @@ function buildPoddonStage() {
   artTex.colorSpace = THREE.SRGBColorSpace;
   const wallArt = new THREE.Mesh(
     new THREE.PlaneGeometry(3.4, 1.65),
-    new THREE.MeshBasicMaterial({ map: artTex, transparent: true })
+    new THREE.MeshBasicMaterial({ map: artTex, transparent: true, depthWrite: false })
   );
-  wallArt.position.set(2.75, 3.06, wallZ + 0.08);
+  wallArt.position.set(2.75, 3.06, wallZ + 0.105);
   stage.add(wallArt);
 
   // 6. Sticker-Bombed White Drainpipe + Dark-Grey Metal Trash Bin (left of door!)
@@ -4332,13 +4332,15 @@ function buildSodaStage() {
     }
   }
 
-  // 2. Main 2-Story Historic Old-Tbilisi Building (x = -12.4 .. +2.9)
-  // Ground floor wall (cool pale-grey weathered plaster)
-  part(stage, BOX1, plasterLower, 15.6, 3.95, 0.7, -4.75, 1.975, wallZ - 0.35, true, true);
-  // Subtle peeling plaster & exposed old brick patches on the SODA facade
-  part(stage, BOX1, brickExposed, 0.26, 0.34, 0.06, 2.02, 2.86, wallZ + 0.02, false, false);
-  part(stage, BOX1, brickExposed, 0.32, 0.22, 0.05, -1.62, 0.24, wallZ + 0.02, false, false);
-  part(stage, BOX1, lambert(0xb8bec4), 1.4, 0.26, 0.03, -3.2, 3.62, wallZ + 0.01, false, false);
+  // 2. Main 2-Story Historic Old-Tbilisi Building (x = -12.4 .. +3.0)
+  // Ground floor wall carved with a true recessed doorway/window opening (x = -1.20 .. +2.00, y = 0 .. 3.00)
+  part(stage, BOX1, plasterLower, 11.35, 3.95, 0.70, -6.875, 1.975, wallZ - 0.35, true, true); // left section
+  part(stage, BOX1, plasterLower,  1.05, 3.95, 0.70,  2.525, 1.975, wallZ - 0.35, true, true); // right section
+  part(stage, BOX1, plasterLower,  3.24, 0.95, 0.70,  0.400, 3.475, wallZ - 0.35, true, true); // lintel above doorway
+  // Subtle peeling plaster & exposed old brick patches on the SODA facade (cleanly proud of wall)
+  part(stage, BOX1, brickExposed, 0.14, 0.22, 0.03, 2.04, 3.06, wallZ + 0.198, false, false);
+  part(stage, BOX1, brickExposed, 0.28, 0.20, 0.04, -2.26, 0.22, wallZ + 0.025, false, false);
+  part(stage, BOX1, lambert(0xb8bec4), 1.4, 0.26, 0.03, -3.2, 3.62, wallZ + 0.02, false, false);
 
   // 2nd floor wall (historic warm Tbilisi cream-ochre facade!)
   part(stage, BOX1, plasterUpper, 15.8, 4.95, 0.74, -4.75, 6.38, wallZ - 0.34, true, true);
@@ -4497,39 +4499,41 @@ function buildSodaStage() {
   gctx.beginPath(); gctx.arc(92, 412, 8, 0, Math.PI * 2); gctx.stroke();
   gctx.font = 'bold 21px "Rubik", sans-serif';
   gctx.fillText('ბარი აპერიტივო', 128, 558);
-  const geoColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(geoColC) });
-  part(stage, BOX1, plasterLower, 0.92, 3.65, 0.24, -1.48, 1.825, wallZ + 0.06, true, true);
-  part(stage, BOX1, geoColMat, 0.88, 3.10, 0.02, -1.48, 2.02, wallZ + 0.19, false, true);
+  const geoColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(geoColC), polygonOffset: true, polygonOffsetFactor: -1 });
+  part(stage, BOX1, plasterLower, 0.88, 3.65, 0.24, -1.66, 1.825, wallZ + 0.06, true, true);
+  const geoColPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 3.12), geoColMat);
+  geoColPlane.position.set(-1.66, 2.02, wallZ + 0.192);
+  stage.add(geoColPlane);
 
   // 5. Center Entrance & Panorama Window of SODA Bar (Photos 1 & 2!)
   // Dark grey ribbed roller-shutter housing box across door & bar window
-  part(stage, BOX1, lambert(0x3a3f42), 3.38, 0.62, 0.44, 0.42, 3.32, wallZ + 0.22, true, true);
+  part(stage, BOX1, lambert(0x3a3f42), 3.26, 0.62, 0.44, 0.40, 3.32, wallZ + 0.22, true, true);
   for (let i = 0; i < 5; i++) {
-    part(stage, BOX1, lambert(0x282c2f), 3.39, 0.025, 0.02, 0.42, 3.08 + i * 0.11, wallZ + 0.44, false, false);
+    part(stage, BOX1, lambert(0x282c2f), 3.28, 0.025, 0.016, 0.40, 3.08 + i * 0.11, wallZ + 0.452, false, false);
   }
-  // Entrance recessed cozy glowing interior behind door & window
-  part(stage, BOX1, warmInterior, 3.06, 2.95, 0.12, 0.42, 1.48, wallZ - 0.04, false, false);
+  // Entrance recessed cozy glowing interior behind door & window (deeply recessed so ajar door never clips!)
+  part(stage, BOX1, warmInterior, 3.06, 2.95, 0.08, 0.40, 1.48, wallZ - 0.42, false, false);
   // Glowing interior bar pendant lamps + round mirror visible inside!
   for (const ix of [-0.15, 0.25, 1.05]) {
-    part(stage, SPHERE8, bulbGlow, 0.10, 0.10, 0.10, ix, 2.42, wallZ + 0.04, false, false);
+    part(stage, SPHERE8, bulbGlow, 0.10, 0.10, 0.10, ix, 2.42, wallZ - 0.22, false, false);
   }
   const mirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 18), lambert(0xd9cab0, { emissive: 0x705634, emissiveIntensity: 0.35 }));
   mirror.rotation.x = Math.PI / 2;
-  mirror.position.set(-0.08, 1.88, wallZ + 0.02);
+  mirror.position.set(-0.08, 1.88, wallZ - 0.34);
   stage.add(mirror);
 
-  // Dark green-black entrance frame + glass door (with subtle logo print)
-  part(stage, BOX1, darkFrame, 3.24, 0.12, 0.20, 0.42, 2.96, wallZ + 0.10, true, false);
-  for (const px of [-1.14, 0.22, 1.96]) {
-    part(stage, BOX1, darkFrame, 0.14, 3.02, 0.20, px, 1.51, wallZ + 0.10, true, true);
+  // Dark green-black entrance frame (cleanly tucked between columns x=-1.20..+2.00 and recessed behind z=wallZ+0.16!)
+  part(stage, BOX1, darkFrame, 3.20, 0.12, 0.16, 0.40, 2.96, wallZ + 0.08, true, false);
+  for (const px of [-1.14, 0.20, 1.94]) {
+    part(stage, BOX1, darkFrame, 0.12, 3.02, 0.16, px, 1.51, wallZ + 0.08, true, true);
   }
-  // Slightly ajar glass door leaf with delicate white bubble logo & icons (Photo 1!)
+  // Slightly ajar hollow-frame glass door leaf with delicate white bubble logo & icons (Photo 1!)
   const doorC = document.createElement('canvas');
   doorC.width = 256; doorC.height = 512;
   const dctx = doorC.getContext('2d');
-  dctx.fillStyle = 'rgba(20, 32, 28, 0.72)';
+  dctx.fillStyle = 'rgba(20, 38, 34, 0.54)';
   dctx.fillRect(0, 0, 256, 512);
-  dctx.strokeStyle = 'rgba(240, 244, 240, 0.78)';
+  dctx.strokeStyle = 'rgba(240, 244, 240, 0.85)';
   dctx.lineWidth = 3;
   dctx.beginPath();
   dctx.ellipse(128, 250, 56, 86, 0.08, 0, Math.PI * 2);
@@ -4537,19 +4541,28 @@ function buildSodaStage() {
   for (let b = 0; b < 5; b++) {
     dctx.beginPath(); dctx.arc(102, 208 + b * 22, 5, 0, Math.PI * 2); dctx.stroke();
   }
-  dctx.fillStyle = 'rgba(235, 242, 238, 0.85)';
+  dctx.fillStyle = 'rgba(235, 242, 238, 0.88)';
   dctx.font = '18px sans-serif'; dctx.textAlign = 'center';
   dctx.fillText('🍸   ☕   🍷', 128, 390);
   const doorGrp = new THREE.Group();
-  doorGrp.position.set(-1.06, 0, wallZ + 0.12);
-  doorGrp.rotation.y = 0.26; // slightly open invitingly!
+  doorGrp.position.set(-1.07, 0, wallZ + 0.09);
+  doorGrp.rotation.y = 0.24; // slightly open inward without clipping!
   stage.add(doorGrp);
-  part(doorGrp, BOX1, darkFrame, 1.18, 2.86, 0.08, 0.59, 1.43, 0, true, true);
-  part(doorGrp, BOX1, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(doorC), transparent: true }), 0.96, 2.52, 0.09, 0.59, 1.48, 0.01, false, false);
-  part(doorGrp, BOX1, lambert(0xd4b254), 0.12, 0.04, 0.14, 1.05, 1.16, 0.06, false, false); // brass door handle
+  // Hollow 4-piece door frame (left/right stiles + top/bottom rails) so glass never z-fights!
+  part(doorGrp, BOX1, darkFrame, 0.10, 2.86, 0.07, 0.05, 1.43, 0, true, true);
+  part(doorGrp, BOX1, darkFrame, 0.10, 2.86, 0.07, 1.13, 1.43, 0, true, true);
+  part(doorGrp, BOX1, darkFrame, 1.18, 0.14, 0.07, 0.59, 2.79, 0, true, true);
+  part(doorGrp, BOX1, darkFrame, 1.18, 0.22, 0.07, 0.59, 0.11, 0, true, true);
+  const doorGlassPane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.98, 2.50),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(doorC), transparent: true, side: THREE.DoubleSide, depthWrite: false })
+  );
+  doorGlassPane.position.set(0.59, 1.47, 0.01);
+  doorGrp.add(doorGlassPane);
+  part(doorGrp, BOX1, lambert(0xd4b254), 0.12, 0.04, 0.14, 1.07, 1.16, 0.06, false, false); // brass door handle
 
-  // Panorama window glass (x = 0.22 .. 1.96)
-  part(stage, BOX1, darkGlass, 1.66, 2.74, 0.06, 1.09, 1.52, wallZ + 0.10, false, false);
+  // Panorama window glass (x = 0.26 .. 1.88)
+  part(stage, BOX1, darkGlass, 1.62, 2.74, 0.04, 1.07, 1.52, wallZ + 0.06, false, false);
 
   // Outdoor High Wood Counter + White Pot (Photo 1 right) & Distressed Turquoise Wooden Trestle with 2 Black Pots (Photo 2 left!)
   const counter = new THREE.Group();
@@ -4606,9 +4619,11 @@ function buildSodaStage() {
   sctx.fillText('A', 150, 484);
   sctx.font = '500 22px "Rubik", sans-serif';
   sctx.fillText('aperitivo bar', 128, 568);
-  const sodaColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(sodaColC) });
-  part(stage, BOX1, plasterLower, 0.96, 3.68, 0.24, 2.50, 1.84, wallZ + 0.06, true, true);
-  part(stage, BOX1, sodaColMat, 0.92, 3.16, 0.02, 2.50, 2.02, wallZ + 0.19, false, true);
+  const sodaColMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(sodaColC), polygonOffset: true, polygonOffsetFactor: -1 });
+  part(stage, BOX1, plasterLower, 0.94, 3.68, 0.24, 2.52, 1.84, wallZ + 0.06, true, true);
+  const sodaColPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 3.16), sodaColMat);
+  sodaColPlane.position.set(2.52, 2.02, wallZ + 0.192);
+  stage.add(sodaColPlane);
 
   // 7. Historic Stone Gate Pillar + Iconic «SHOW ME YOUR tips» Chalkboard A-Frame (Photo 2!)
   part(stage, BOX1, lambert(0xbcb6aa), 0.72, 3.02, 0.48, 3.42, 1.51, wallZ + 0.10, true, true);
@@ -4656,7 +4671,12 @@ function buildSodaStage() {
   frontLeaf.rotation.x = -0.18;
   aframe.add(frontLeaf);
   part(frontLeaf, BOX1, lambert(0x7c5838), 0.78, 1.24, 0.05, 0, 0, 0, true, true);
-  part(frontLeaf, BOX1, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tipsC) }), 0.68, 1.12, 0.06, 0, 0, 0.005, false, false);
+  const tipsPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.68, 1.12),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tipsC) })
+  );
+  tipsPlane.position.set(0, 0, 0.032);
+  frontLeaf.add(tipsPlane);
   const backLeaf = part(aframe, BOX1, lambert(0x69492e), 0.76, 1.22, 0.04, 0, 0.61, -0.14, true, false);
   backLeaf.rotation.x = 0.18;
 
