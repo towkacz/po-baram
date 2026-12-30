@@ -2821,88 +2821,69 @@ try {
 }
 
 let highQuality = !/Mobi|Android/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 4) >= 6;
-renderer.shadowMap.enabled = highQuality;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Night bar-crawl optimization: crisp grounded contact shadows + wall AO instead of costly 2nd shadow-map render pass!
+renderer.shadowMap.enabled = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.04;
 
 const scene = new THREE.Scene();
-// Cool late-afternoon / early-dusk Tbilisi sky matching the reference photo
-scene.background = new THREE.Color(0xc5cedc);
-scene.fog = new THREE.FogExp2(0xc1cad8, 0.012);
+// Deep nocturnal Tbilisi bar-crawl night atmosphere
+scene.background = new THREE.Color(0x0b101d);
+scene.fog = new THREE.FogExp2(0x0b101d, 0.024);
 
-// Procedural Sky Dome with living clouds, golden sunset & twilight glow per location!
+// Procedural Night Sky Dome with stars, drifting night clouds & subtle Tbilisi city horizon glow per bar!
 function makeSkyTexture(mode) {
   const c = document.createElement('canvas');
-  c.width = 1024; c.height = 512;
+  c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
   if (mode === 'buro') {
-    // Deep Old-Tbilisi twilight sky with warm amber city glow at the horizon
-    g.addColorStop(0.00, '#0e1629');
-    g.addColorStop(0.32, '#1d2b47');
-    g.addColorStop(0.54, '#394662');
-    g.addColorStop(0.70, '#6a585c');
-    g.addColorStop(0.84, '#4b3f44');
-    g.addColorStop(1.00, '#2a2830');
+    g.addColorStop(0.00, '#050812');
+    g.addColorStop(0.38, '#0c1324');
+    g.addColorStop(0.68, '#1a2236');
+    g.addColorStop(0.84, '#2c2530');
+    g.addColorStop(1.00, '#12131a');
   } else if (mode === 'poddon') {
-    // Bright crisp sunny Tbilisi afternoon sky
-    g.addColorStop(0.00, '#3a78c2');
-    g.addColorStop(0.34, '#70a8e0');
-    g.addColorStop(0.62, '#bdd6ee');
-    g.addColorStop(0.78, '#e6ecee');
-    g.addColorStop(1.00, '#b7bcc2');
+    g.addColorStop(0.00, '#060a14');
+    g.addColorStop(0.38, '#0e1728');
+    g.addColorStop(0.68, '#1a2838');
+    g.addColorStop(0.84, '#222d36');
+    g.addColorStop(1.00, '#10141c');
   } else if (mode === 'soda') {
-    // Warm golden-hour Tbilisi aperitivo sky
-    g.addColorStop(0.00, '#4476b5');
-    g.addColorStop(0.34, '#7ea8d4');
-    g.addColorStop(0.60, '#d8d9d2');
-    g.addColorStop(0.76, '#f6dfc0');
-    g.addColorStop(1.00, '#bfb8ae');
+    g.addColorStop(0.00, '#070914');
+    g.addColorStop(0.36, '#12172a');
+    g.addColorStop(0.66, '#232438');
+    g.addColorStop(0.84, '#36292a');
+    g.addColorStop(1.00, '#141218');
   } else {
-    // Birja ² — cool late-afternoon sky with soft golden-peach Tbilisi dusk horizon
-    g.addColorStop(0.00, '#4e6f9e');
-    g.addColorStop(0.36, '#849fc2');
-    g.addColorStop(0.60, '#c6cbd6');
-    g.addColorStop(0.76, '#e6d3c1');
-    g.addColorStop(1.00, '#9fa4ad');
+    g.addColorStop(0.00, '#060a14');
+    g.addColorStop(0.38, '#10182b');
+    g.addColorStop(0.68, '#1e273a');
+    g.addColorStop(0.84, '#302a2e');
+    g.addColorStop(1.00, '#12141b');
   }
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillRect(0, 0, 512, 256);
 
-  // Stars for twilight BURO
-  if (mode === 'buro') {
-    for (let i = 0; i < 160; i++) {
-      const sx = hash(i, 7) % 1024;
-      const sy = hash(i, 13) % 210;
-      const r = (i % 7 === 0) ? 1.8 : 1.0;
-      ctx.fillStyle = `rgba(255,248,230,${0.25 + (hash(i, 3) % 60) / 100})`;
-      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-    }
-  } else {
-    // Soft sun halo glow
-    const sunX = mode === 'soda' ? 760 : (mode === 'poddon' ? 680 : 720);
-    const sunY = mode === 'soda' ? 285 : (mode === 'poddon' ? 195 : 275);
-    const sr = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 190);
-    sr.addColorStop(0, mode === 'soda' ? 'rgba(255,245,214,0.88)' : 'rgba(255,250,234,0.75)');
-    sr.addColorStop(0.35, mode === 'soda' ? 'rgba(255,215,155,0.34)' : 'rgba(255,235,205,0.22)');
-    sr.addColorStop(1, 'rgba(255,220,180,0)');
-    ctx.fillStyle = sr;
-    ctx.fillRect(0, 0, 1024, 512);
+  // Subtle twinkling night stars
+  for (let i = 0; i < 110; i++) {
+    const sx = hash(i, 7) % 512;
+    const sy = hash(i, 13) % 120;
+    const r = (i % 8 === 0) ? 1.3 : 0.75;
+    ctx.fillStyle = `rgba(235,244,255,${0.22 + (hash(i, 3) % 58) / 100})`;
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Soft layered atmospheric clouds
-  const cloudCol = mode === 'buro'
-    ? 'rgba(110, 118, 148, 0.16)'
-    : (mode === 'soda' ? 'rgba(255, 246, 232, 0.34)' : 'rgba(255, 255, 255, 0.32)');
-  for (let i = 0; i < 36; i++) {
-    const cx = (hash(i, 19) % 1024);
-    const cy = 95 + (hash(i, 29) % 185);
-    const rx = 55 + (hash(i, 37) % 115);
-    const ry = 12 + (hash(i, 41) % 24);
-    const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+  // Soft dark night clouds catching faint city glow
+  const cloudCol = mode === 'soda' ? 'rgba(92, 78, 96, 0.14)' : 'rgba(74, 92, 124, 0.14)';
+  for (let i = 0; i < 20; i++) {
+    const cx = (hash(i, 19) % 512);
+    const cy = 50 + (hash(i, 29) % 95);
+    const rx = 34 + (hash(i, 37) % 62);
+    const ry = 7 + (hash(i, 41) % 13);
+    const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
     cg.addColorStop(0, cloudCol);
-    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    cg.addColorStop(1, 'rgba(20,28,44,0)');
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   }
@@ -2919,16 +2900,16 @@ const SKY_TEXTURES = {
   soda:   makeSkyTexture('soda')
 };
 const skyDomeMat = new THREE.MeshBasicMaterial({ map: SKY_TEXTURES.birja, side: THREE.BackSide, depthWrite: false, fog: false });
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(110, 28, 16), skyDomeMat);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(110, 20, 12), skyDomeMat);
 scene.add(skyDome);
 
-// Procedural PMREM Tbilisi Environment Map for windows, puddles, metal, human eyes, leather & gold!
+// Night PMREM Environment Map (applied ONLY to reflective glass, metal, puddles & fighter accents for top FPS!)
 let ENV_TEX = null;
 (() => {
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x9cb4d2);
+    envScene.background = new THREE.Color(0x101828);
     const mkPanel = (col, sx, sy, x, y, z) => {
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(sx, sy),
@@ -2938,17 +2919,16 @@ let ENV_TEX = null;
       m.lookAt(0, 0, 0);
       envScene.add(m);
     };
-    mkPanel(0xfff2d2, 20, 12,  10, 12,  10); // warm late-sun highlight
-    mkPanel(0xbcd8ff, 24, 12, -12, 11,  -8); // cool sky rim
-    mkPanel(0xffb562, 16,  7,   0,  3, -12); // warm bar & streetlamp bounce
-    mkPanel(0x7c7972, 28, 28,   0, -8,   0); // stone promenade ground bounce
+    mkPanel(0xffbe6b, 14,  8,   8,  9,   8); // warm streetlamp specular highlight
+    mkPanel(0x5278b8, 22, 10, -12, 11,  -8); // cool midnight sky rim
+    mkPanel(0xff9c48, 14,  6,   0,  3, -12); // warm bar interior & doorway spill
+    mkPanel(0x1c1e24, 28, 28,   0, -8,   0); // dark wet stone ground bounce
     const rt = pmrem.fromScene(envScene, 0.04);
     ENV_TEX = rt.texture;
     pmrem.dispose();
   } catch (e) {}
 })();
 
-// Detect software WebGL rasterizers so real GPUs get 2048px shadows + Bloom while CPU WebGL stays silky-fast!
 const isSoftGL = (() => {
   try {
     const gl = renderer.getContext();
@@ -2957,185 +2937,81 @@ const isSoftGL = (() => {
     return /swiftshader|llvmpipe|software|basic render|mesa/i.test(String(r));
   } catch (e) { return false; }
 })();
-if (isSoftGL) {
-  renderer.shadowMap.type = THREE.BasicShadowMap;
-} else if (ENV_TEX) {
-  scene.environment = ENV_TEX;
-  scene.environmentIntensity = 0.82;
-}
 
 const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.3, 180);
 
-// Async Post-Processing Pipeline: HDR EffectComposer + half-res UnrealBloomPass + OutputPass
-// Automatically skipped on CPU software WebGL or if frame time stays slow (keeping full PBR + Sky + Puddles!)
-let composer = null;
-let bloomPass = null;
-let bloomAutoDisabled = false;
-let slowBloomFrames = 0;
-const BLOOM_CFG = {
-  birja:  { strength: 0.34, radius: 0.52, threshold: 0.88 },
-  buro:   { strength: 0.46, radius: 0.58, threshold: 0.82 },
-  poddon: { strength: 0.24, radius: 0.45, threshold: 0.92 },
-  soda:   { strength: 0.28, radius: 0.48, threshold: 0.90 }
-};
-
-async function initPostProcessing() {
-  if (isSoftGL) return;
-  try {
-    const [
-      { EffectComposer },
-      { RenderPass },
-      { UnrealBloomPass },
-      { OutputPass }
-    ] = await Promise.all([
-      import('three/addons/postprocessing/EffectComposer.js'),
-      import('three/addons/postprocessing/RenderPass.js'),
-      import('three/addons/postprocessing/UnrealBloomPass.js'),
-      import('three/addons/postprocessing/OutputPass.js')
-    ]);
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
-    const rt = new THREE.WebGLRenderTarget(w, h, {
-      type: THREE.HalfFloatType,
-      samples: 4
-    });
-    const comp = new EffectComposer(renderer, rt);
-    comp.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 2 : 1.15));
-    comp.setSize(w, h);
-    comp.addPass(new RenderPass(scene, camera));
-    const cfg = BLOOM_CFG[selectedLocation] || BLOOM_CFG.birja;
-    // Half-resolution Bloom pass: softer filmic glow and 4x lower GPU fill-rate cost!
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, w >> 1), Math.max(1, h >> 1)), cfg.strength, cfg.radius, cfg.threshold);
-    comp.addPass(bloomPass);
-    comp.addPass(new OutputPass());
-    composer = comp;
-  } catch (e) {
-    composer = null;
-    bloomPass = null;
-  }
-}
-initPostProcessing();
-
-// Cinematic 3-point lighting + dual warm bar/door practical lights
-const hemi = new THREE.HemisphereLight(0xdce6f7, 0x566253, 1.04);
+// Nocturnal Streetlamp & Bar-Entrance Lighting Rig (zero daylight sun, zero shadow-map bottleneck!)
+const hemi = new THREE.HemisphereLight(0x4a6696, 0x1a171c, 0.56);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff0d8, 1.48);
-sun.position.set(9, 16, 12);
-sun.castShadow = true;
-sun.shadow.mapSize.set(isSoftGL ? 512 : 2048, isSoftGL ? 512 : 2048);
-sun.shadow.radius = 2.5;
-sun.shadow.camera.near = 2;
-sun.shadow.camera.far = 45;
-sun.shadow.camera.left = -12;
-sun.shadow.camera.right = 12;
-sun.shadow.camera.top = 10;
-sun.shadow.camera.bottom = -6;
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = isSoftGL ? 0.055 : 0.028;
-scene.add(sun);
-
-// Cool sky rim light separating high-poly characters cleanly from the background!
-const rimLight = new THREE.DirectionalLight(0xbfd8ff, 0.82);
-rimLight.position.set(-8, 9, -11);
+// Cool moonlight rim separating fighter silhouettes cleanly from the dark Tbilisi night facades!
+const rimLight = new THREE.DirectionalLight(0x7aa4e6, 0.62);
+rimLight.position.set(-7, 10, -10);
 scene.add(rimLight);
 
-const lampLight = new THREE.PointLight(0xffcf87, 2.5, 16, 1.35);
-lampLight.position.set(4.8, 5.2, 0.8);
+// Primary warm overhead streetlamp illuminating the fighting promenade
+const lampLight = new THREE.PointLight(0xffca7a, 4.2, 20, 1.35);
+lampLight.position.set(4.5, 5.4, 1.4);
 scene.add(lampLight);
 
-const barGlow = new THREE.PointLight(0xff8e42, 2.2, 13, 1.45);
-barGlow.position.set(0.6, 2.7, -4.4);
+// Secondary warm streetlamp / opposite sidewalk lamp so both fighters stay crisp & dramatic at night
+const lampLight2 = new THREE.PointLight(0xffb866, 3.0, 18, 1.4);
+lampLight2.position.set(-4.8, 5.0, 2.2);
+scene.add(lampLight2);
+
+// Practical bar-interior / sign glow
+const barGlow = new THREE.PointLight(0xff9244, 3.2, 14, 1.4);
+barGlow.position.set(0.6, 2.7, -3.6);
 scene.add(barGlow);
 
-const doorGlow = new THREE.PointLight(0xffc070, 1.6, 9, 1.5);
-doorGlow.position.set(-0.2, 2.1, -2.1);
+// Warm doorway / basement spill
+const doorGlow = new THREE.PointLight(0xffb862, 2.6, 11, 1.45);
+doorGlow.position.set(2.9, 1.5, -1.9);
 scene.add(doorGlow);
 
 const fatalityLight = new THREE.PointLight(0xff3864, 0, 14, 1.2);
 fatalityLight.position.set(0, 2.6, 2.5);
 scene.add(fatalityLight);
 
-// Subtle floating atmospheric dust motes / evening light specks
-const ambientDust = (() => {
-  const count = 68;
-  const pos = new Float32Array(count * 3);
-  const seeds = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    pos[i * 3]     = (Math.random() - 0.5) * 18;
-    pos[i * 3 + 1] = 0.4 + Math.random() * 4.6;
-    pos[i * 3 + 2] = -2.4 + Math.random() * 4.6;
-    seeds[i] = Math.random() * Math.PI * 2;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+// Ultra-lightweight additive lantern glow halo (zero Bloom shader cost, instant night atmosphere!)
+const GLOW_HALO_TEX = (() => {
   const c = document.createElement('canvas');
-  c.width = 32; c.height = 32;
+  c.width = 64; c.height = 64;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
-  g.addColorStop(0, 'rgba(255,244,218,0.85)');
-  g.addColorStop(1, 'rgba(255,244,218,0)');
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  g.addColorStop(0.00, 'rgba(255,250,235,0.92)');
+  g.addColorStop(0.28, 'rgba(255,214,148,0.44)');
+  g.addColorStop(0.62, 'rgba(255,175,92,0.12)');
+  g.addColorStop(1.00, 'rgba(255,150,70,0.00)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 32, 32);
-  const mat = new THREE.PointsMaterial({
-    map: new THREE.CanvasTexture(c),
-    size: 0.11,
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+function addGlowHalo(parent, x, y, z, color = 0xffca7a, size = 2.6, opacity = 0.72) {
+  const mat = new THREE.SpriteMaterial({
+    map: GLOW_HALO_TEX,
+    color,
     transparent: true,
-    opacity: 0.48,
+    opacity,
     depthWrite: false,
     blending: THREE.AdditiveBlending
   });
-  const pts = new THREE.Points(geo, mat);
-  scene.add(pts);
-  return { pts, pos, seeds, count };
-})();
-
-// ---------- Procedural PBR Texture & Tangent-Space Normal Map Library (256x256, ~25ms total!) ----------
-function buildNormalMapFromHeight(heights, size, strength = 2.6) {
-  const c = document.createElement('canvas');
-  c.width = size; c.height = size;
-  const ctx = c.getContext('2d');
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-  const at = (x, y) => heights[((y + size) % size) * size + ((x + size) % size)];
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const tl = at(x - 1, y - 1), t = at(x, y - 1), tr = at(x + 1, y - 1);
-      const l  = at(x - 1, y),                        r  = at(x + 1, y);
-      const bl = at(x - 1, y + 1), b = at(x, y + 1), br = at(x + 1, y + 1);
-      const dx = ((tr + 2 * r + br) - (tl + 2 * l + bl)) * strength;
-      const dy = ((bl + 2 * b + br) - (tl + 2 * t + tr)) * strength;
-      const dz = 1.0;
-      const inv = 1 / Math.hypot(dx, dy, dz);
-      const idx = (y * size + x) * 4;
-      d[idx]     = Math.round((-dx * inv * 0.5 + 0.5) * 255);
-      d[idx + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
-      d[idx + 2] = Math.round(( dz * inv * 0.5 + 0.5) * 255);
-      d[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  return tex;
+  const sp = new THREE.Sprite(mat);
+  sp.position.set(x, y, z);
+  sp.scale.set(size, size, 1);
+  parent.add(sp);
+  return sp;
 }
 
-function createEnvPbrSet(kind, repeatX = 2, repeatY = 2) {
+// ---------- Fast Procedural Surface Texture Library (256x256 diffuse maps, instant load & 60 FPS!) ----------
+function createEnvTex(kind, repeatX = 2, repeatY = 2) {
   const S = 256;
-  const heights = new Float32Array(S * S);
   const diffC = document.createElement('canvas');
   diffC.width = S; diffC.height = S;
   const dctx = diffC.getContext('2d');
   const dImg = dctx.createImageData(S, S);
   const dd = dImg.data;
 
-  const roughC = document.createElement('canvas');
-  roughC.width = S; roughC.height = S;
-  const rctx = roughC.getContext('2d');
-  const rImg = rctx.createImageData(S, S);
-  const rd = rImg.data;
-
-  // Multi-octave tileable pseudo-noise
   const valNoise = (x, y, freq, seed) => {
     const fx = (x / S) * freq;
     const fy = (y / S) * freq;
@@ -3149,81 +3025,46 @@ function createEnvPbrSet(kind, repeatX = 2, repeatY = 2) {
 
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      let h = 0.5, lum = 232, rgh = 210;
+      let lum = 230;
       if (kind === 'plaster') {
-        const n1 = valNoise(x, y, 4, 1);
-        const n2 = valNoise(x, y, 12, 2);
-        const n3 = valNoise(x, y, 32, 3);
         const crack = Math.abs(valNoise(x, y, 6, 9) - 0.5) < 0.012 ? -0.22 : 0;
-        h = n1 * 0.45 + n2 * 0.35 + n3 * 0.20 + crack;
+        const h = valNoise(x, y, 4, 1) * 0.45 + valNoise(x, y, 12, 2) * 0.35 + valNoise(x, y, 32, 3) * 0.20 + crack;
         lum = Math.round(212 + h * 40 + crack * 90);
-        rgh = Math.round(195 + (1 - h) * 52);
       } else if (kind === 'stone') {
-        const n1 = valNoise(x, y, 6, 4);
-        const n2 = valNoise(x, y, 18, 5);
-        const n3 = valNoise(x, y, 48, 6);
-        const seamX = (x % 128 < 3 || x % 128 > 125) ? 0.28 : 0;
-        const seamY = (y % 128 < 3 || y % 128 > 125) ? 0.28 : 0;
-        const seam = Math.max(seamX, seamY);
-        h = Math.max(0, n1 * 0.42 + n2 * 0.34 + n3 * 0.24 - seam);
+        const seam = Math.max((x % 128 < 3 || x % 128 > 125) ? 0.28 : 0, (y % 128 < 3 || y % 128 > 125) ? 0.28 : 0);
+        const h = Math.max(0, valNoise(x, y, 6, 4) * 0.42 + valNoise(x, y, 18, 5) * 0.34 + valNoise(x, y, 48, 6) * 0.24 - seam);
         lum = Math.round(208 + h * 46 - seam * 95);
-        // Subtle damp patches where roughness dips so light glances off stone tiles!
-        const damp = valNoise(x, y, 3, 14) > 0.64 ? -55 : 0;
-        rgh = Math.max(70, Math.min(248, Math.round(188 + (1 - h) * 45 + damp)));
       } else if (kind === 'wood') {
         const warp = valNoise(x, y, 4, 11) * 14;
         const ring = Math.sin(((y + warp) / S) * Math.PI * 18) * 0.5 + 0.5;
-        const grain = valNoise(x, y, 28, 12);
-        h = ring * 0.62 + grain * 0.38;
+        const h = ring * 0.62 + valNoise(x, y, 28, 12) * 0.38;
         lum = Math.round(200 + h * 52);
-        rgh = Math.round(150 + (1 - h) * 65);
-      } else if (kind === 'metal') {
-        const brush = valNoise(x, y * 4, 16, 15);
-        const pit = valNoise(x, y, 10, 16);
-        h = brush * 0.65 + pit * 0.35;
-        lum = Math.round(218 + h * 34);
-        rgh = Math.round(78 + (1 - h) * 68);
       } else { // foliage
-        const n1 = valNoise(x, y, 8, 21);
-        const n2 = valNoise(x, y, 24, 22);
-        h = n1 * 0.55 + n2 * 0.45;
+        const h = valNoise(x, y, 8, 21) * 0.55 + valNoise(x, y, 24, 22) * 0.45;
         lum = Math.round(192 + h * 60);
-        rgh = Math.round(160 + (1 - h) * 55);
       }
-      const idx = y * S + x;
-      heights[idx] = h;
-      const p = idx * 4;
+      const p = (y * S + x) * 4;
       const cVal = Math.max(90, Math.min(255, lum));
       dd[p] = dd[p + 1] = dd[p + 2] = cVal; dd[p + 3] = 255;
-      rd[p] = rd[p + 1] = rd[p + 2] = Math.max(50, Math.min(255, rgh)); rd[p + 3] = 255;
     }
   }
   dctx.putImageData(dImg, 0, 0);
-  rctx.putImageData(rImg, 0, 0);
 
   const map = new THREE.CanvasTexture(diffC);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.repeat.set(repeatX, repeatY);
-
-  const roughnessMap = new THREE.CanvasTexture(roughC);
-  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(repeatX, repeatY);
-
-  const normalMap = buildNormalMapFromHeight(heights, S, kind === 'stone' ? 3.2 : (kind === 'metal' ? 1.4 : 2.4));
-  normalMap.repeat.set(repeatX, repeatY);
-  return { map, normalMap, roughnessMap };
+  return { map };
 }
 
 const ENV_PBR = {
-  plaster: createEnvPbrSet('plaster', 2, 2),
-  stone:   createEnvPbrSet('stone', 1, 1),
-  wood:    createEnvPbrSet('wood', 2, 2),
-  metal:   createEnvPbrSet('metal', 2, 2),
-  foliage: createEnvPbrSet('foliage', 2, 2)
+  plaster: createEnvTex('plaster', 2, 2),
+  stone:   createEnvTex('stone', 1, 1),
+  wood:    createEnvTex('wood', 2, 2),
+  foliage: createEnvTex('foliage', 2, 2)
 };
 
-// ---------- Material & Geometry Helpers (Upgraded to Full PBR + Physical Glass + Bloom-Ready Emissive!) ----------
+// ---------- Fast Night Material Helpers (Textured Lambert for walls/ground + Reflective Standard for glass/metal!) ----------
 const matCache = new Map();
 function lambert(color, opts = {}) {
   const pbr = opts.pbr || '';
@@ -3231,28 +3072,29 @@ function lambert(color, opts = {}) {
   if (matCache.has(key)) return matCache.get(key);
 
   if (pbr === 'glass') {
-    const glassCfg = {
+    const m = new THREE.MeshStandardMaterial({
       color,
-      roughness: opts.rough ?? 0.07,
-      metalness: opts.metal ?? 0.14,
-      envMap: isSoftGL ? ENV_TEX : undefined,
-      envMapIntensity: 2.1,
+      roughness: opts.rough ?? 0.08,
+      metalness: opts.metal ?? 0.16,
+      envMap: ENV_TEX || undefined,
+      envMapIntensity: 1.65,
       transparent: true,
-      opacity: opts.opacity ?? 0.78
-    };
-    const m = isSoftGL
-      ? new THREE.MeshStandardMaterial(glassCfg)
-      : new THREE.MeshPhysicalMaterial({ ...glassCfg, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+      opacity: opts.opacity ?? 0.80
+    });
     matCache.set(key, m);
     return m;
   }
 
   const em = opts.emissive || 0;
   const emI = opts.emissiveIntensity || 0;
-  // On CPU software WebGL, untextured small background props use lightweight Lambert while PBR hero surfaces keep textured detail!
-  if (isSoftGL && !pbr && opts.rough === undefined && opts.metal === undefined) {
-    const m = new THREE.MeshLambertMaterial({
+
+  if (pbr === 'metal' || opts.metal !== undefined) {
+    const m = new THREE.MeshStandardMaterial({
       color,
+      roughness: opts.rough ?? 0.34,
+      metalness: opts.metal ?? 0.72,
+      envMap: ENV_TEX || undefined,
+      envMapIntensity: 1.25,
       emissive: em,
       emissiveIntensity: emI,
       transparent: opts.opacity !== undefined && opts.opacity < 1,
@@ -3263,50 +3105,21 @@ function lambert(color, opts = {}) {
   }
 
   const set = pbr && ENV_PBR[pbr];
-  if (isSoftGL && set && pbr !== 'metal') {
-    const m = new THREE.MeshLambertMaterial({
-      color,
-      map: set.map,
-      emissive: em,
-      emissiveIntensity: emI,
-      transparent: opts.opacity !== undefined && opts.opacity < 1,
-      opacity: opts.opacity ?? 1
-    });
-    matCache.set(key, m);
-    return m;
-  }
-
-  const cfg = {
+  const m = new THREE.MeshLambertMaterial({
     color,
-    roughness: opts.rough ?? (pbr === 'metal' ? 0.34 : (pbr === 'wood' ? 0.72 : (pbr === 'stone' ? 0.80 : 0.84))),
-    metalness: opts.metal ?? (pbr === 'metal' ? 0.72 : 0.04),
-    envMap: (isSoftGL && pbr === 'metal') ? ENV_TEX : undefined,
-    envMapIntensity: pbr === 'metal' ? 1.35 : 0.85,
+    map: set ? set.map : null,
     emissive: em,
     emissiveIntensity: emI,
     transparent: opts.opacity !== undefined && opts.opacity < 1,
     opacity: opts.opacity ?? 1
-  };
-  if (em && emI >= 1.15 && !isSoftGL) cfg.toneMapped = false; // triggers clean HDR UnrealBloom halo on GPUs!
-
-  if (set && !isSoftGL) {
-    if (pbr !== 'metal') cfg.map = set.map;
-    cfg.normalMap = set.normalMap;
-    cfg.normalScale = new THREE.Vector2(
-      pbr === 'stone' ? 0.65 : (pbr === 'plaster' ? 0.50 : 0.42),
-      pbr === 'stone' ? 0.65 : (pbr === 'plaster' ? 0.50 : 0.42)
-    );
-    cfg.roughnessMap = set.roughnessMap;
-  }
-
-  const m = new THREE.MeshStandardMaterial(cfg);
+  });
   matCache.set(key, m);
   return m;
 }
 
-// Realistic wet Tbilisi pavement puddles (soft-feathered damp rim + glossy dark water sheen!)
+// Realistic wet Tbilisi night puddles (soft-feathered damp rim + warm streetlamp reflection!)
 const PUDDLE_ALPHA_TEX = (() => {
-  const S = 256;
+  const S = 128;
   const c = document.createElement('canvas');
   c.width = S; c.height = S;
   const ctx = c.getContext('2d');
@@ -3319,7 +3132,6 @@ const PUDDLE_ALPHA_TEX = (() => {
       const ang = Math.atan2(ny, nx);
       const wobble = 0.78 + Math.sin(ang * 3 + 0.7) * 0.10 + Math.cos(ang * 2 - 0.5) * 0.08 + Math.sin(ang * 5 + 1.4) * 0.04;
       const dist = Math.hypot(nx, ny) / wobble;
-      // Smooth feathered wet edge + subtle internal water-depth variation
       const edge = Math.max(0, Math.min(1, (1.0 - dist) * 2.6));
       const soft = edge * edge * (3 - 2 * edge);
       const v = Math.round(soft * 255);
@@ -3332,22 +3144,19 @@ const PUDDLE_ALPHA_TEX = (() => {
   return new THREE.CanvasTexture(c);
 })();
 const PUDDLE_GEO = new THREE.PlaneGeometry(2, 2);
-const puddleCfg = {
-  color: 0x0a131c,
-  roughness: 0.05,
-  metalness: 0.18,
+const PUDDLE_MAT = new THREE.MeshStandardMaterial({
+  color: 0x09101a,
+  roughness: 0.06,
+  metalness: 0.24,
   alphaMap: PUDDLE_ALPHA_TEX,
-  envMap: isSoftGL ? ENV_TEX : undefined,
-  envMapIntensity: 0.95,
+  envMap: ENV_TEX || undefined,
+  envMapIntensity: 1.15,
   transparent: true,
-  opacity: 0.46,
+  opacity: 0.52,
   depthWrite: false,
   polygonOffset: true,
   polygonOffsetFactor: -2
-};
-const PUDDLE_MAT = isSoftGL
-  ? new THREE.MeshStandardMaterial(puddleCfg)
-  : new THREE.MeshPhysicalMaterial({ ...puddleCfg, clearcoat: 1.0, clearcoatRoughness: 0.03 });
+});
 
 function addPuddles(stage, specs) {
   for (const [px, pz, rx, rz, rot = 0] of specs) {
@@ -3356,7 +3165,6 @@ function addPuddles(stage, specs) {
     mesh.rotation.z = rot;
     mesh.scale.set(rx * 1.15, rz * 1.15, 1);
     mesh.position.set(px, 0.008, pz);
-    mesh.receiveShadow = true;
     stage.add(mesh);
   }
 }
@@ -3423,15 +3231,9 @@ function buildBirjaStage() {
   // 1. Wide light-grey tiled stone promenade (InstancedMesh mosaic matching the photo)
   const cols = 30, rows = 8;
   const tileGeo = new THREE.BoxGeometry(0.76, 0.14, 0.62);
-  const tileMat = new THREE.MeshStandardMaterial({
+  const tileMat = new THREE.MeshLambertMaterial({
     color: 0xffffff,
-    map: ENV_PBR.stone.map,
-    normalMap: ENV_PBR.stone.normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
-    roughnessMap: ENV_PBR.stone.roughnessMap,
-    roughness: 0.82,
-    metalness: 0.05,
-    envMapIntensity: 0.95
+    map: ENV_PBR.stone.map
   });
   const tiles = new THREE.InstancedMesh(tileGeo, tileMat, cols * rows);
   tiles.receiveShadow = true;
@@ -3765,19 +3567,26 @@ function buildBirjaStage() {
   makeTree(7.7, -4.0, 1.15);
   makeTree(10.2, -2.9, 1.30);
 
-  // 6. Modern Dark-Grey Curved Streetlamp on the Right
-  const lamp = new THREE.Group();
-  lamp.position.set(6.45, 0, 1.65);
+  // 6. Modern Dark-Grey Curved Night Streetlamps Flanking the Birja ² Promenade
   const poleMat = lambert(0x23252a, { pbr: 'metal' });
-  part(lamp, CYL8, poleMat, 0.28, 1.6, 0.28, 0, 0.8, 0, true, false);
-  part(lamp, CYL8, poleMat, 0.16, 4.8, 0.16, 0, 3.8, 0, false, false);
-  const arm = part(lamp, BOX1, poleMat, 1.8, 0.10, 0.12, -0.82, 5.9, -0.35, false, false);
-  arm.rotation.z = 0.22;
-  arm.rotation.y = -0.35;
-  part(lamp, BOX1, lambert(0xfff1c9, { emissive: 0xffd17a, emissiveIntensity: 2.2 }), 0.46, 0.08, 0.22, -1.65, 5.72, -0.68, false, false);
-  stage.add(lamp);
+  const bulbMat = lambert(0xfff1c9, { emissive: 0xffd17a, emissiveIntensity: 1.8 });
+  for (const [lx, dir] of [[6.45, -1], [-6.65, 1]]) {
+    const lamp = new THREE.Group();
+    lamp.position.set(lx, 0, 1.65);
+    part(lamp, CYL8, poleMat, 0.28, 1.6, 0.28, 0, 0.8, 0, false, false);
+    part(lamp, CYL8, poleMat, 0.16, 4.8, 0.16, 0, 3.8, 0, false, false);
+    const arm = part(lamp, BOX1, poleMat, 1.8, 0.10, 0.12, dir * 0.82, 5.9, -0.35, false, false);
+    arm.rotation.z = -dir * 0.22;
+    arm.rotation.y = dir * 0.35;
+    part(lamp, BOX1, bulbMat, 0.46, 0.08, 0.22, dir * 1.65, 5.72, -0.68, false, false);
+    addGlowHalo(lamp, dir * 1.65, 5.65, -0.68, 0xffd07a, 3.8, 0.72);
+    stage.add(lamp);
+  }
+  // Warm glow spilling out of the Birja ² underground stairs & main upper doorway
+  addGlowHalo(stage, 3.85, 1.35, -2.25, 0xffa64d, 3.4, 0.48);
+  addGlowHalo(stage, 0.20, 2.55, -4.35, 0xffb866, 3.2, 0.42);
 
-  // Contact AO along stairs/curbs & reflective Tbilisi dusk puddles on stone tiles
+  // Contact AO along stairs/curbs & reflective wet Tbilisi night puddles on stone tiles
   addWallAO(stage, 0, -2.15, 22, 0.95);
   addPuddles(stage, [
     [-4.2,  0.95, 1.15, 0.48,  0.15],
@@ -4202,7 +4011,17 @@ function buildBuroStage() {
     part(stage, DODEC, lambert(0x3a6832, { pbr: 'foliage' }), 0.95, 0.95, 0.95, side * 7.4, 0.95, -2.55, false, false);
   }
 
-  // Atmospheric twilight puddles reflecting the BURO chandelier & neon + wall contact AO!
+  // Nocturnal glow halos on BURO arch keystone lantern, interior chandelier, cyan sign & flanking wall lanterns
+  addGlowHalo(stage, 0.0, 4.05, archZ + 0.55, 0xffe09a, 2.8, 0.68);
+  addGlowHalo(stage, 0.1, 3.65, archZ - 1.15, 0xffc66e, 3.6, 0.55);
+  addGlowHalo(stage, -2.55, 2.35, archZ + 0.48, 0x52e5ec, 2.6, 0.40);
+  for (const side of [-1, 1]) {
+    part(stage, BOX1, darkIron, 0.18, 0.28, 0.22, side * 5.2, 3.55, archZ + 0.44, false, false);
+    part(stage, BOX1, lambert(0xffe6b0, { emissive: 0xffc266, emissiveIntensity: 1.6 }), 0.12, 0.20, 0.12, side * 5.2, 3.53, archZ + 0.54, false, false);
+    addGlowHalo(stage, side * 5.2, 3.53, archZ + 0.62, 0xffc872, 2.6, 0.62);
+  }
+
+  // Atmospheric night puddles reflecting the BURO chandelier & street lanterns + wall contact AO!
   addWallAO(stage, 0, -3.15, 22, 1.05);
   addPuddles(stage, [
     [-3.1,  0.65, 1.25, 0.52,  0.18],
@@ -4219,18 +4038,12 @@ function buildPoddonStage() {
   const stage = new THREE.Group();
   scene.add(stage);
 
-  // 1. Blue-grey stone courtyard paving tiles (InstancedMesh with PBR stone normalMap & roughnessMap)
+  // 1. Blue-grey stone courtyard paving tiles (fast textured Lambert)
   const cols = 30, rows = 9;
   const tileGeo = new THREE.BoxGeometry(0.76, 0.14, 0.62);
-  const tileMat = new THREE.MeshStandardMaterial({
+  const tileMat = new THREE.MeshLambertMaterial({
     color: 0xffffff,
-    map: ENV_PBR.stone.map,
-    normalMap: ENV_PBR.stone.normalMap,
-    normalScale: new THREE.Vector2(0.58, 0.58),
-    roughnessMap: ENV_PBR.stone.roughnessMap,
-    roughness: 0.80,
-    metalness: 0.05,
-    envMapIntensity: 0.95
+    map: ENV_PBR.stone.map
   });
   const tiles = new THREE.InstancedMesh(tileGeo, tileMat, cols * rows);
   tiles.receiveShadow = true;
@@ -4701,15 +4514,38 @@ function buildPoddonStage() {
   part(neigh, DODEC, lambert(0x7ca63d, { pbr: 'foliage' }), 0.96, 0.86, 0.92, -0.92, 0.88, 0.78, true, true);
   part(neigh, DODEC, lambert(0x95bf4e, { pbr: 'foliage' }), 0.66, 0.62, 0.66, -0.78, 1.04, 0.92, false, false);
 
-  // Upper Old-Tbilisi wooden shuttered windows & wrought-iron balcony above PODDON (great for 3D orbit!)
+  // Upper Old-Tbilisi wooden shuttered windows (warm night glow!) & wrought-iron balconies above PODDON
   for (const wx of [-2.2, 2.2, 6.2]) {
-    part(stage, BOX1, lambert(0x4a382b, { pbr: 'wood' }), 1.55, 2.15, 0.16, wx, 6.3, wallZ + 0.04, false, false);
-    part(stage, BOX1, lambert(0x446078, { pbr: 'glass', opacity: 0.88 }), 1.24, 1.82, 0.10, wx, 6.3, wallZ + 0.10, false, false);
+    part(stage, BOX1, lambert(0x3a2c22, { pbr: 'wood' }), 1.55, 2.15, 0.16, wx, 6.3, wallZ + 0.04, false, false);
+    const isLit = wx !== 6.2;
+    part(stage, BOX1, isLit
+      ? lambert(0xffcf80, { emissive: 0xffa03d, emissiveIntensity: 0.72 })
+      : lambert(0x1b2738, { pbr: 'glass', opacity: 0.88 }),
+      1.24, 1.82, 0.10, wx, 6.3, wallZ + 0.10, false, false);
     part(stage, BOX1, lambert(0x18191e, { pbr: 'metal' }), 1.85, 0.08, 0.55, wx, 5.20, wallZ + 0.30, false, false);
     part(stage, BOX1, lambert(0x18191e, { pbr: 'metal' }), 1.85, 0.05, 0.05, wx, 5.95, wallZ + 0.55, false, false);
   }
 
-  // Contact AO along courtyard wall/steps + subtle courtyard rainwater puddles
+  // Nocturnal Tbilisi courtyard wall lanterns (over arched sticker door & pallet sign) + streetlamp on left!
+  const ironPole = lambert(0x1b1e24, { pbr: 'metal' });
+  const warmBulb = lambert(0xfff0c4, { emissive: 0xffc668, emissiveIntensity: 1.8 });
+  // Wall lantern right above the PODDON arched doorway
+  part(stage, BOX1, ironPole, 0.10, 0.08, 0.36, -0.35, 3.65, wallZ + 0.22, false, false);
+  part(stage, CYL6, warmBulb, 0.22, 0.26, 0.22, -0.35, 3.52, wallZ + 0.36, false, false);
+  addGlowHalo(stage, -0.35, 3.52, wallZ + 0.44, 0xffca72, 3.2, 0.72);
+  // Subtle turquoise-white bar accent glow over the PODDON painted pallet
+  addGlowHalo(stage, 1.95, 1.85, wallZ + 0.55, 0x62e6ee, 2.8, 0.38);
+  // Tall night streetlamp on the right edge of the courtyard
+  const pLamp = new THREE.Group();
+  pLamp.position.set(6.4, 0, 1.25);
+  part(pLamp, CYL8, ironPole, 0.22, 1.4, 0.22, 0, 0.7, 0, false, false);
+  part(pLamp, CYL8, ironPole, 0.12, 4.6, 0.12, 0, 3.4, 0, false, false);
+  part(pLamp, BOX1, ironPole, 1.15, 0.08, 0.10, -0.52, 5.55, -0.18, false, false);
+  part(pLamp, CYL6, warmBulb, 0.34, 0.24, 0.34, -1.05, 5.42, -0.25, false, false);
+  addGlowHalo(pLamp, -1.05, 5.42, -0.25, 0xffcc78, 3.8, 0.72);
+  stage.add(pLamp);
+
+  // Contact AO along courtyard wall/steps + reflective wet night courtyard puddles
   addWallAO(stage, 0.5, wallZ + 0.04, 18, 0.90);
   addPuddles(stage, [
     [-3.6,  0.80, 0.95, 0.42,  0.12],
@@ -4728,18 +4564,12 @@ function buildSodaStage() {
   const CYL12 = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
   const SPHERE8 = new THREE.SphereGeometry(0.5, 10, 8);
 
-  // 1. Old-Tbilisi grey stone sidewalk slabs + curb + sunny asphalt foreground (with PBR stone normalMap!)
+  // 1. Old-Tbilisi grey stone sidewalk slabs + curb + dark night asphalt foreground (fast textured Lambert!)
   const cols = 30, rows = 8;
   const tileGeo = new THREE.BoxGeometry(0.82, 0.14, 0.64);
-  const tileMat = new THREE.MeshStandardMaterial({
+  const tileMat = new THREE.MeshLambertMaterial({
     color: 0xffffff,
-    map: ENV_PBR.stone.map,
-    normalMap: ENV_PBR.stone.normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
-    roughnessMap: ENV_PBR.stone.roughnessMap,
-    roughness: 0.78,
-    metalness: 0.06,
-    envMapIntensity: 1.0
+    map: ENV_PBR.stone.map
   });
   const tiles = new THREE.InstancedMesh(tileGeo, tileMat, cols * rows);
   tiles.receiveShadow = true;
@@ -5263,7 +5093,24 @@ function buildSodaStage() {
     }
   }
 
-  // Contact AO strip along historic building facade + reflective aperitivo sidewalk puddles
+  // Nocturnal Edison sconce halos, warm aperitivo doorway glow & sidewalk night streetlamp
+  addGlowHalo(stage, -1.52, 3.25, wallZ + 0.34, 0xffcc72, 2.6, 0.65);
+  addGlowHalo(stage,  1.22, 3.25, wallZ + 0.34, 0xffcc72, 2.6, 0.65);
+  addGlowHalo(stage, -0.25, 2.15, wallZ + 0.38, 0xffb85c, 3.2, 0.45);
+  addGlowHalo(stage, -4.40, 2.25, wallZ + 0.34, 0xffad52, 2.8, 0.42);
+  // Classic wrought-iron streetlamp near the SODA sidewalk bistro tables
+  const sLamp = new THREE.Group();
+  sLamp.position.set(6.55, 0, 1.35);
+  const sPole = lambert(0x1b1e24, { pbr: 'metal' });
+  const sBulb = lambert(0xfff0c4, { emissive: 0xffc668, emissiveIntensity: 1.8 });
+  part(sLamp, CYL8, sPole, 0.22, 1.4, 0.22, 0, 0.7, 0, false, false);
+  part(sLamp, CYL8, sPole, 0.12, 4.6, 0.12, 0, 3.4, 0, false, false);
+  part(sLamp, BOX1, sPole, 1.15, 0.08, 0.10, -0.52, 5.55, -0.18, false, false);
+  part(sLamp, CYL6, sBulb, 0.34, 0.24, 0.34, -1.05, 5.42, -0.25, false, false);
+  addGlowHalo(sLamp, -1.05, 5.42, -0.25, 0xffcc76, 3.8, 0.72);
+  stage.add(sLamp);
+
+  // Contact AO strip along historic building facade + reflective wet night aperitivo puddles
   addWallAO(stage, -0.5, wallZ + 0.04, 24, 0.95);
   addPuddles(stage, [
     [-4.8, 0.92, 1.05, 0.44, 0.14],
@@ -5284,106 +5131,99 @@ function setLocation(locId, clearDecals = true) {
   for (const [id, grp] of Object.entries(stageGroups)) {
     grp.visible = (id === selectedLocation);
   }
-  // Switch dynamic Sky Dome & Bloom preset per location
   if (skyDomeMat && SKY_TEXTURES[selectedLocation]) {
     skyDomeMat.map = SKY_TEXTURES[selectedLocation];
     skyDomeMat.needsUpdate = true;
   }
-  if (bloomPass) {
-    const bcfg = BLOOM_CFG[selectedLocation] || BLOOM_CFG.birja;
-    bloomPass.strength = bcfg.strength;
-    bloomPass.radius = bcfg.radius;
-    bloomPass.threshold = bcfg.threshold;
-  }
 
   if (selectedLocation === 'buro') {
-    // Cozy twilight Old-Tbilisi courtyard mood with warm golden chandelier glow!
-    scene.background.setHex(0x404858);
-    scene.fog.color.setHex(0x3a4354);
-    scene.fog.density = 0.015;
-    scene.environmentIntensity = 0.52;
-    hemi.color.setHex(0xc4d5f0);
-    hemi.groundColor.setHex(0x52453a);
-    hemi.intensity = 0.92;
-    sun.color.setHex(0xffe6c2);
-    sun.intensity = 1.24;
-    rimLight.color.setHex(0x9fd0ff);
-    rimLight.intensity = 0.88;
-    lampLight.intensity = 1.35;
-    barGlow.color.setHex(0xffb454);
-    barGlow.position.set(0.1, 2.8, -2.6);
-    barGlow.intensity = 2.8;
-    doorGlow.color.setHex(0xffaa44);
-    doorGlow.position.set(-2.4, 2.1, -2.5);
-    doorGlow.intensity = 2.2;
-    ambientDust.pts.material.color.setHex(0xffdfaa);
-    ambientDust.pts.material.opacity = 0.58;
+    // Deep nocturnal Old-Tbilisi courtyard lit by BURO golden chandelier, arch lantern & cyan neon!
+    scene.background.setHex(0x090d18);
+    scene.fog.color.setHex(0x090d18);
+    scene.fog.density = 0.025;
+    hemi.color.setHex(0x4a6494);
+    hemi.groundColor.setHex(0x181418);
+    hemi.intensity = 0.56;
+    rimLight.color.setHex(0x7ca6e8);
+    rimLight.intensity = 0.64;
+    lampLight.color.setHex(0xffc978);
+    lampLight.position.set(4.8, 4.6, 1.4);
+    lampLight.intensity = 3.8;
+    lampLight2.color.setHex(0xffb562);
+    lampLight2.position.set(-4.8, 4.6, 1.6);
+    lampLight2.intensity = 3.2;
+    barGlow.color.setHex(0xffb24c);
+    barGlow.position.set(0.1, 2.8, -2.2);
+    barGlow.intensity = 4.2;
+    doorGlow.color.setHex(0x52e0e8);
+    doorGlow.position.set(-2.5, 2.2, -2.2);
+    doorGlow.intensity = 2.6;
   } else if (selectedLocation === 'poddon') {
-    // Bright sunny Old-Tbilisi afternoon courtyard with warm stone bounce & turquoise pallet accent!
-    scene.background.setHex(0xd6e2ee);
-    scene.fog.color.setHex(0xd2dce6);
-    scene.fog.density = 0.010;
-    scene.environmentIntensity = 0.68;
-    hemi.color.setHex(0xeef5ff);
-    hemi.groundColor.setHex(0x82786d);
-    hemi.intensity = 1.15;
-    sun.color.setHex(0xfff4de);
-    sun.intensity = 1.56;
-    rimLight.color.setHex(0xbbeeff);
-    rimLight.intensity = 0.82;
-    lampLight.intensity = 0.95;
-    barGlow.color.setHex(0x6ee6ec);
-    barGlow.position.set(1.85, 2.0, -2.0);
-    barGlow.intensity = 1.35;
-    doorGlow.color.setHex(0xffc87a);
-    doorGlow.position.set(0.65, 1.95, -2.25);
-    doorGlow.intensity = 1.65;
-    ambientDust.pts.material.color.setHex(0xfff6df);
-    ambientDust.pts.material.opacity = 0.34;
+    // Moody midnight Old-Tbilisi courtyard lit by yard streetlamp, arched doorway lantern & turquoise pallet!
+    scene.background.setHex(0x080d17);
+    scene.fog.color.setHex(0x080d17);
+    scene.fog.density = 0.024;
+    hemi.color.setHex(0x486492);
+    hemi.groundColor.setHex(0x17181d);
+    hemi.intensity = 0.58;
+    rimLight.color.setHex(0x7eaee6);
+    rimLight.intensity = 0.64;
+    lampLight.color.setHex(0xffcc78);
+    lampLight.position.set(5.2, 5.2, 1.4);
+    lampLight.intensity = 4.4;
+    lampLight2.color.setHex(0xffbb68);
+    lampLight2.position.set(-4.2, 4.6, 2.0);
+    lampLight2.intensity = 3.1;
+    barGlow.color.setHex(0x5ee4ec);
+    barGlow.position.set(1.9, 2.0, -1.8);
+    barGlow.intensity = 2.8;
+    doorGlow.color.setHex(0xffbe64);
+    doorGlow.position.set(-0.35, 3.0, -1.8);
+    doorGlow.intensity = 3.4;
   } else if (selectedLocation === 'soda') {
-    // Golden dappled sunny Old-Tbilisi aperitivo afternoon at SODA bar!
-    scene.background.setHex(0xcbdbe8);
-    scene.fog.color.setHex(0xc9d7e0);
-    scene.fog.density = 0.010;
-    scene.environmentIntensity = 0.66;
-    hemi.color.setHex(0xf0f6ff);
-    hemi.groundColor.setHex(0x7c7468);
-    hemi.intensity = 1.12;
-    sun.color.setHex(0xfff0cc);
-    sun.intensity = 1.60;
-    rimLight.color.setHex(0xcce8ff);
-    rimLight.intensity = 0.82;
-    lampLight.intensity = 1.4;
-    barGlow.color.setHex(0xffc978);
-    barGlow.position.set(0.25, 2.45, -2.55);
-    barGlow.intensity = 2.3;
-    doorGlow.color.setHex(0xffba60);
-    doorGlow.position.set(-0.25, 2.05, -2.25);
-    doorGlow.intensity = 2.0;
-    ambientDust.pts.material.color.setHex(0xffeec4);
-    ambientDust.pts.material.opacity = 0.42;
+    // Warm late-night Old-Tbilisi aperitivo street lit by Edison sconces, streetlamp & ajar SODA doorway!
+    scene.background.setHex(0x0b0d18);
+    scene.fog.color.setHex(0x0b0d18);
+    scene.fog.density = 0.024;
+    hemi.color.setHex(0x506694);
+    hemi.groundColor.setHex(0x1c1718);
+    hemi.intensity = 0.56;
+    rimLight.color.setHex(0x82a8e4);
+    rimLight.intensity = 0.62;
+    lampLight.color.setHex(0xffc974);
+    lampLight.position.set(5.4, 5.2, 1.5);
+    lampLight.intensity = 4.4;
+    lampLight2.color.setHex(0xffb862);
+    lampLight2.position.set(-4.5, 4.6, 1.9);
+    lampLight2.intensity = 3.2;
+    barGlow.color.setHex(0xffbc62);
+    barGlow.position.set(0.0, 2.6, -2.0);
+    barGlow.intensity = 3.8;
+    doorGlow.color.setHex(0xffa94d);
+    doorGlow.position.set(-3.8, 2.2, -1.8);
+    doorGlow.intensity = 2.8;
   } else {
-    // Cool late-afternoon Tbilisi sky matching the Birja ² reference photo!
-    scene.background.setHex(0xc5cedc);
-    scene.fog.color.setHex(0xc1cad8);
-    scene.fog.density = 0.013;
-    scene.environmentIntensity = 0.62;
-    hemi.color.setHex(0xdce6f7);
-    hemi.groundColor.setHex(0x566253);
-    hemi.intensity = 1.05;
-    sun.color.setHex(0xfff0d8);
-    sun.intensity = 1.44;
-    rimLight.color.setHex(0xbfd8ff);
-    rimLight.intensity = 0.80;
-    lampLight.intensity = 2.35;
-    barGlow.color.setHex(0xff8e42);
-    barGlow.position.set(0.6, 2.7, -4.4);
-    barGlow.intensity = 2.0;
-    doorGlow.color.setHex(0xffb55c);
-    doorGlow.position.set(2.9, 1.45, -1.9);
-    doorGlow.intensity = 1.75;
-    ambientDust.pts.material.color.setHex(0xffe6c2);
-    ambientDust.pts.material.opacity = 0.44;
+    // Birja ² — nocturnal Tbilisi promenade lit by twin boulevard streetlamps & warm basement bar glow!
+    scene.background.setHex(0x0a0f1c);
+    scene.fog.color.setHex(0x0a0f1c);
+    scene.fog.density = 0.024;
+    hemi.color.setHex(0x4c6898);
+    hemi.groundColor.setHex(0x17181d);
+    hemi.intensity = 0.58;
+    rimLight.color.setHex(0x7ca6e8);
+    rimLight.intensity = 0.62;
+    lampLight.color.setHex(0xffcc78);
+    lampLight.position.set(4.8, 5.4, 1.4);
+    lampLight.intensity = 4.5;
+    lampLight2.color.setHex(0xffc06c);
+    lampLight2.position.set(-5.0, 5.4, 1.4);
+    lampLight2.intensity = 3.8;
+    barGlow.color.setHex(0xff9644);
+    barGlow.position.set(0.4, 2.7, -3.4);
+    barGlow.intensity = 3.2;
+    doorGlow.color.setHex(0xffb256);
+    doorGlow.position.set(3.6, 1.5, -1.7);
+    doorGlow.intensity = 3.4;
   }
   if (clearDecals && typeof clearBloodDecals === 'function') clearBloodDecals();
   if (clearDecals && typeof resetPassersbyForLocation === 'function') resetPassersbyForLocation();
@@ -10403,21 +10243,8 @@ const _velDir = new THREE.Vector3();
 function update(rawDt) {
   clock += rawDt;
 
-  // Slow living sky cloud drift & gentle evening dust motes
-  skyDome.rotation.y += rawDt * 0.0045;
-  if (ambientDust.pts.visible) {
-    const posArr = ambientDust.pos;
-    const seeds = ambientDust.seeds;
-    for (let i = 0; i < ambientDust.count; i++) {
-      const idx = i * 3;
-      posArr[idx]     += Math.sin(clock * 0.45 + seeds[i]) * rawDt * 0.09;
-      posArr[idx + 1] += (0.045 + Math.cos(clock * 0.7 + seeds[i]) * 0.03) * rawDt;
-      if (posArr[idx + 1] > 5.1) posArr[idx + 1] = 0.45;
-      if (posArr[idx] > 9.5) posArr[idx] = -9.5;
-      else if (posArr[idx] < -9.5) posArr[idx] = 9.5;
-    }
-    ambientDust.pts.geometry.attributes.position.needsUpdate = true;
-  }
+  // Subtle slow night sky rotation
+  skyDome.rotation.y += rawDt * 0.003;
 
   if (flashAlpha > 0) {
     flashAlpha = Math.max(0, flashAlpha - rawDt * 1.8);
@@ -10774,18 +10601,8 @@ $('btnSnd').addEventListener('click', () => {
 });
 $('btnQual').addEventListener('click', () => {
   highQuality = !highQuality;
-  if (highQuality) { bloomAutoDisabled = false; slowBloomFrames = 0; }
-  renderer.shadowMap.enabled = highQuality;
-  sun.castShadow = highQuality;
-  ambientDust.pts.visible = highQuality;
-  if (!isSoftGL && ENV_TEX) scene.environment = highQuality ? ENV_TEX : null;
-  const pr = Math.min(window.devicePixelRatio || 1, isSoftGL ? 1 : (highQuality ? 2 : 1.15));
+  const pr = Math.min(window.devicePixelRatio || 1, isSoftGL ? 1 : (highQuality ? 1.5 : 1.0));
   renderer.setPixelRatio(pr);
-  if (composer) {
-    composer.setPixelRatio(pr);
-    composer.setSize(window.innerWidth, window.innerHeight);
-    if (bloomPass) bloomPass.resolution.set(Math.max(1, window.innerWidth >> 1), Math.max(1, window.innerHeight >> 1));
-  }
   $('btnQual').textContent = highQuality ? 'HD' : 'ЭКО';
   $('btnQual').classList.toggle('active', !highQuality);
 });
@@ -11005,42 +10822,25 @@ $('hudShotBtn').addEventListener('pointerdown', e => {
 // ---------- Resize & Main Loop ----------
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  const pr = Math.min(window.devicePixelRatio || 1, isSoftGL ? 1 : (highQuality ? 2 : 1.15));
+  const pr = Math.min(window.devicePixelRatio || 1, isSoftGL ? 1 : (highQuality ? 1.5 : 1.0));
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
-  if (composer) {
-    composer.setPixelRatio(pr);
-    composer.setSize(w, h);
-    if (bloomPass) bloomPass.resolution.set(Math.max(1, w >> 1), Math.max(1, h >> 1));
-  }
 }
 addEventListener('resize', resize);
 
 let last = 0;
 function frame(t) {
-  const rawMs = last ? (t - last) : 16;
-  const dt = Math.min(0.05, rawMs / 1000 || 0.016);
+  const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
   last = t;
   update(dt);
   updateCamera(dt);
-  if (composer && highQuality && !bloomAutoDisabled) {
-    composer.render();
-    if (rawMs > 120) {
-      slowBloomFrames++;
-      if (slowBloomFrames >= 10) bloomAutoDisabled = true;
-    } else {
-      slowBloomFrames = 0;
-    }
-  } else {
-    renderer.render(scene, camera);
-  }
+  renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
 window.__poBaramLoaded = true;
-ambientDust.pts.visible = highQuality;
 $('btnQual').textContent = highQuality ? 'HD' : 'ЭКО';
 resize();
 openCharacterSelect(true);
